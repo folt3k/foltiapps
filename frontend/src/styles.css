@@ -1,5 +1,7 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where([tuitheme=dark], [tuitheme=dark] *));
+
 @theme {
   --color-primary-100: #ebf7f0;
   --color-primary-200: #c0ebcc;
@@ -10,6 +12,15 @@
   --color-primary-700: #069952;
   --color-primary-800: #056937;
   --color-primary: var(--color-primary-500);
+
+  /* Semantic surface/content tokens — mapped once to the active Taiga theme so
+     templates reference only Tailwind tokens (bg-surface, text-content, ...). */
+  --color-surface: var(--tui-background-base);
+  --color-surface-raised: var(--tui-background-elevation-1);
+  --color-surface-hover: var(--tui-background-neutral-1);
+  --color-content: var(--tui-text-primary);
+  --color-content-muted: var(--tui-text-secondary);
+  --color-line: var(--tui-border-normal);
 }
 
 :root {
@@ -17,8 +28,25 @@
   --tui-background-accent-1: #36ad64;
   --tui-background-accent-1-hover: #4cbb76;
   --tui-background-accent-1-pressed: #158540;
+  --tui-text-action: #36ad64;
+  --tui-text-action-hover: #4cbb76;
+}
+
+[tuiTheme=dark] {
+  --color-surface: var(--tui-background-base);
+  --color-surface-raised: var(--tui-background-elevation-1);
+  --color-surface-hover: var(--tui-background-neutral-1);
+  --color-content: var(--tui-text-primary);
+  --color-content-muted: var(--tui-text-secondary);
+  --color-line: var(--tui-border-normal);
+  --tui-text-action: #36ad64;
+  --tui-text-action-hover: #4cbb76;
 }
 
 :root tui-root {
   font: var(--tui-typography-body-m);
+}
+
+button {
+  cursor: pointer;
 }

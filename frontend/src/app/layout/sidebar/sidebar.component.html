@@ -1,0 +1,40 @@
+<!-- Backdrop for the mobile off-canvas drawer -->
+@if (store.sidebarOpen()) {
+  <button
+    type="button"
+    aria-label="Zamknij menu"
+    class="fixed inset-0 z-30 bg-black/40 md:hidden"
+    (click)="store.closeSidebar()"
+  ></button>
+}
+
+<aside
+  class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col border-r border-line bg-surface-raised transition-transform duration-300 md:static md:translate-x-0"
+  [class.translate-x-0]="store.sidebarOpen()"
+>
+  <div
+    class="flex h-16 shrink-0 items-center gap-2 border-b border-line px-6"
+  >
+    <span
+      class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-500 text-white"
+    >
+      <tui-icon icon="@tui.layout-dashboard" />
+    </span>
+    <span class="text-lg font-semibold text-content">FoltiApps</span>
+  </div>
+
+  <nav class="flex flex-1 flex-col gap-1 overflow-y-auto p-3" aria-label="Menu główne">
+    @for (item of store.items; track item.id) {
+      <button
+        type="button"
+        class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-colors"
+        [class]="itemClass(item.id)"
+        [attr.aria-current]="store.active() === item.id ? 'page' : null"
+        (click)="store.select(item.id)"
+      >
+        <tui-icon [icon]="item.icon" />
+        <span>{{ item.label }}</span>
+      </button>
+    }
+  </nav>
+</aside>

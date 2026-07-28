@@ -1,0 +1,32 @@
+<header
+  class="flex h-16 shrink-0 items-center gap-3 border-b border-line bg-surface-raised px-4 md:px-6"
+>
+  <button
+    tuiIconButton
+    appearance="flat-grayscale"
+    size="s"
+    type="button"
+    iconStart="@tui.menu"
+    class="md:hidden"
+    (click)="store.toggleSidebar()"
+  >
+    Otwórz menu
+  </button>
+
+  <h1 class="text-base font-semibold text-content">
+    {{ title() }}
+  </h1>
+
+  <button
+    tuiIconButton
+    appearance="flat-grayscale"
+    size="s"
+    type="button"
+    class="ml-auto"
+    [iconStart]="darkMode() ? '@tui.sun' : '@tui.moon'"
+    [attr.aria-label]="darkMode() ? 'Włącz jasny motyw' : 'Włącz ciemny motyw'"
+    (click)="toggleTheme()"
+  >
+    Zmień motyw
+  </button>
+</header>

@@ -1,8 +1,13 @@
 <tui-root>
-  <div class="w-1.5 h-1.5 bg-primary">asd</div>
-  <div class="mt-10">
-    <button appearance="primary" tuiButton size="m" type="button" (click)="toggle()">Primary</button>
+  <div class="flex h-screen overflow-hidden bg-surface">
+    <fa-sidebar />
 
-    <button appearance="accent" tuiButton type="button">Accent</button>
+    <div class="flex min-w-0 flex-1 flex-col">
+      <fa-header />
+
+      <main class="flex-1 overflow-y-auto p-4 text-content md:p-6">
+        <router-outlet />
+      </main>
+    </div>
   </div>
 </tui-root>
