@@ -1,3 +1,24 @@
-/* You can add global styles to this file, and also import other style files */
-
 @import 'tailwindcss';
+
+@theme {
+  --color-primary-100: #ebf7f0;
+  --color-primary-200: #c0ebcc;
+  --color-primary-300: #86ca9d;
+  --color-primary-400: #71bb87;
+  --color-primary-500: #36ad64;
+  --color-primary-600: #069f55;
+  --color-primary-700: #069952;
+  --color-primary-800: #056937;
+  --color-primary: var(--color-primary-500);
+}
+
+:root {
+  --tui-typography-family-text: 'Poppins', system-ui, sans-serif;
+  --tui-background-accent-1: #36ad64;
+  --tui-background-accent-1-hover: #4cbb76;
+  --tui-background-accent-1-pressed: #158540;
+}
+
+:root tui-root {
+  font: var(--tui-typography-body-m);
+}
