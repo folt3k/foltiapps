@@ -1,0 +1,35 @@
+@import '@taiga-ui/styles/utils.less';
+
+:root {
+  --tui-typography-family-text: 'Poppins', system-ui, sans-serif;
+  --tui-background-accent-1: #36ad64;
+  --tui-background-accent-1-hover: #4cbb76;
+  --tui-background-accent-1-pressed: #158540;
+  --tui-text-action: #36ad64;
+  --tui-text-action-hover: #4cbb76;
+}
+
+:root tui-root {
+  font: var(--tui-typography-body-m);
+}
+
+[tuiAppearance][data-appearance='surface'] {
+  color: var(--color-content-muted);
+
+  .appearance-hover({
+    color: var(--tui-text-primary);
+    background-color: var(--color-surface-hover);
+  });
+}
+
+[tuiTheme=dark] {
+  --color-surface: var(--tui-background-base);
+  --color-surface-raised: var(--tui-background-elevation-1);
+  --color-surface-hover: var(--tui-background-neutral-1);
+  --color-content: var(--tui-text-primary);
+  --color-content-muted: var(--tui-text-secondary);
+  --color-line: var(--tui-border-normal);
+  --tui-text-action: #36ad64;
+  --tui-text-action-hover: #4cbb76;
+}
+
