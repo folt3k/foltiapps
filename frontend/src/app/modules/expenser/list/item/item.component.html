@@ -1,1 +1,83 @@
-<p>item works!</p>
+<div
+  class="flex items-center gap-3 rounded-xl px-4 py-3 transition-all shadow-md border border-line"
+  [class.opacity-40]="expense().completed && !editing()"
+>
+  <span class="w-5">{{ index() + 1 }}.</span>
+
+  @if (editing()) {
+    <form class="flex flex-1 gap-3 items-center" [formGroup]="editForm" (ngSubmit)="onSubmitEditForm()">
+      <tui-textfield class="flex-1 shadow-none!">
+        <input [formControlName]="'name'" tuiInput placeholder="Nazwa.." />
+      </tui-textfield>
+
+      <tui-textfield class="w-36 shadow-none!">
+        <input [formControlName]="'amount'" tuiInputNumber postfix=" zł" placeholder="Kwota.." />
+      </tui-textfield>
+
+      <button
+        tuiIconButton
+        appearance="primary"
+        type="submit"
+        iconStart="@tui.check"
+        size="s"
+        (click)="confirm()"
+      >
+        Zapisz
+      </button>
+
+      <button
+        tuiIconButton
+        appearance="surface"
+        type="button"
+        iconStart="@tui.x"
+        size="s"
+        (click)="cancelEdit()"
+      >
+        Anuluj
+      </button>
+    </form>
+  } @else {
+    <div class="flex-1 flex flex-col">
+      @if (expense().name) {
+        <span class="flex items-center gap-1.5" [class.line-through]="expense().completed">
+          <span class="text-content-muted"> {{ expense().name }}</span>
+          @if (expense().completed) {
+            <span
+              class="inline-flex items-center justify-center w-4 h-4 rounded-full no-underline"
+              title="Zrealizowany"
+            >
+              <tui-icon icon="@tui.circle-check" class="text-green-600 text-xs ml-2" />
+            </span>
+          }
+        </span>
+      }
+      <span class="font-semibold flex items-center gap-1.5" [class.line-through]="expense().completed">
+        {{ expense().amount | number: '1.2-2' }} zł
+      </span>
+    </div>
+
+    <button tuiIconButton appearance="surface" type="button" iconStart="@tui.check" size="s">
+      Oznacz jako ukończone
+    </button>
+
+    <button
+      tuiIconButton
+      appearance="surface"
+      type="button"
+      iconStart="@tui.ellipsis-vertical"
+      size="s"
+      [tuiDropdown]="dropdown"
+      [(tuiDropdownOpen)]="isEditMenuOpen"
+    >
+      Otwórz menu
+    </button>
+    <ng-template #dropdown let-close>
+      <tui-data-list>
+        <tui-opt-group>
+          <button tuiOption type="button" (click)="startEdit(); close()">Edytuj</button>
+          <button tuiOption type="button">Usuń</button>
+        </tui-opt-group>
+      </tui-data-list>
+    </ng-template>
+  }
+</div>
