@@ -7,11 +7,16 @@
   --tui-background-accent-1-pressed: #158540;
   --tui-text-action: #36ad64;
   --tui-text-action-hover: #4cbb76;
+
+  tui-root {
+    font: var(--tui-typography-body-m);
+  }
+
+  [tuiLabel] {
+    font-weight: 600;
+  }
 }
 
-:root tui-root {
-  font: var(--tui-typography-body-m);
-}
 
 [tuiAppearance][data-appearance='surface'] {
   color: var(--color-content-muted);
