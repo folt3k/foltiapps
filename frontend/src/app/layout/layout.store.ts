@@ -1,24 +1,30 @@
-import { Service, signal } from '@angular/core';
+import { effect, inject, Service, signal } from '@angular/core';
+import { Router } from '@angular/router';
 
 export interface NavItem {
   readonly id: string;
   readonly label: string;
+  readonly path: string;
   readonly icon: string;
 }
 
 @Service()
 export class LayoutStore {
   readonly items: NavItem[] = [
-    { id: 'notatki', label: 'Notatki', icon: '@tui.notebook-pen' },
-    { id: 'wydatki', label: 'Wydatki miesięczne', icon: '@tui.wallet' },
-    { id: 'zadania', label: 'Lista zadań', icon: '@tui.list-checks' },
+    { id: 'notes', label: 'Notatki', path: 'notatki', icon: '@tui.notebook-pen' },
+    { id: 'expenser', label: 'Wydatki miesięczne', path: 'wydatki-miesieczne', icon: '@tui.wallet' },
+    { id: 'tasks', label: 'Lista zadań', path: 'zadania', icon: '@tui.list-checks' },
   ];
-
-  /** Currently selected navigation item. */
-  readonly active = signal<string>(this.items[0].id);
-
-  /** Whether the off-canvas sidebar is open on small screens. */
+  readonly active = signal<string>(this.items[1].id);
   readonly sidebarOpen = signal(false);
+
+  private router = inject(Router);
+
+  constructor() {
+    effect(() => {
+      this.navigateToActive();
+    });
+  }
 
   select(id: string): void {
     this.active.set(id);
@@ -31,5 +37,12 @@ export class LayoutStore {
 
   closeSidebar(): void {
     this.sidebarOpen.set(false);
+  }
+
+  private navigateToActive(): void {
+    const activeItem = this.items.find((item) => item.id === this.active());
+    if (activeItem) {
+      this.router.navigate([activeItem.path]);
+    }
   }
 }
