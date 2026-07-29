@@ -1,6 +1,6 @@
-import { Component, computed, input } from '@angular/core';
-import { Expense } from '../expenser.models';
+import { Component, inject } from '@angular/core';
 import { ExpenserListItemComponent } from './item/item.component';
+import { ExpenserStore } from '../expenser.store';
 
 @Component({
   selector: 'fa-expenser-list',
@@ -8,12 +8,5 @@ import { ExpenserListItemComponent } from './item/item.component';
   templateUrl: './list.component.html',
 })
 export class ExpenserListComponent {
-  expenses = input<Expense[]>([]);
-
-  sortedExpenses = computed(() => {
-    const list = this.expenses();
-    const pending = list.filter((e) => !e.completed);
-    const completed = list.filter((e) => e.completed);
-    return [...pending, ...completed];
-  });
+  store = inject(ExpenserStore);
 }

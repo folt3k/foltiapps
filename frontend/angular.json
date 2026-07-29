@@ -12,6 +12,9 @@
         "@schematics/angular:component": {
           "type": "component",
           "style": "none"
+        },
+        "@schematics/angular:service": {
+          "type": "service"
         }
       },
       "root": "",

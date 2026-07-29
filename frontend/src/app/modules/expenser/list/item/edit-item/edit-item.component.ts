@@ -1,8 +1,9 @@
-import { Component, input, OnInit, output } from '@angular/core';
+import { Component, inject, input, OnInit, output } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TuiButton, TuiInput, TuiTextfield } from '@taiga-ui/core';
 import { TuiInputNumber } from '@taiga-ui/kit';
 import { Expense } from '../../../expenser.models';
+import { ExpenserService } from '../../../expenser.service';
 
 @Component({
   selector: 'fa-expenser-list-edit-item',
@@ -23,6 +24,8 @@ export class ExpenserListEditItemComponent implements OnInit {
     name: new FormControl(''),
   });
 
+  private expenserService = inject(ExpenserService);
+
   ngOnInit(): void {
     this.editForm = new FormGroup({
       amount: new FormControl(this.expense().amount),
@@ -30,12 +33,16 @@ export class ExpenserListEditItemComponent implements OnInit {
     });
   }
 
-  onSubmitEditForm(): void {
-    console.log(this.editForm.value);
-  }
-
-  confirm(): void {
-    this.confirmed.emit();
+  submit(): void {
+    this.expenserService
+      .editItem({
+        id: this.expense().id,
+        amount: this.editForm.value.amount!,
+        name: this.editForm.value.name!,
+      })
+      .subscribe(() => {
+        this.confirmed.emit();
+      });
   }
 
   cancel(): void {
