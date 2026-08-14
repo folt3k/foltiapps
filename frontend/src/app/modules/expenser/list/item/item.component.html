@@ -1,6 +1,6 @@
 <div
   class="flex items-center gap-3 rounded-xl px-4 py-3 transition-all shadow-md border border-line"
-  [class.opacity-40]="expense().completed && !editing()"
+  [class.opacity-40]="expense().done && !editing()"
 >
   <span class="w-5">{{ index() + 1 }}.</span>
 
@@ -12,9 +12,9 @@
     />
   } @else {
     <div class="flex-1 flex flex-col">
-      <span class="flex items-center gap-1.5" [class.line-through]="expense().completed">
+      <span class="flex items-center gap-1.5" [class.line-through]="expense().done">
         <span class="text-content-muted"> {{ expense().name }}</span>
-        @if (expense().completed) {
+        @if (expense().done) {
           <span
             class="inline-flex items-center justify-center w-4 h-4 rounded-full no-underline"
             title="Zrealizowany"
@@ -23,8 +23,8 @@
           </span>
         }
       </span>
-      <span class="font-semibold flex items-center gap-1.5" [class.line-through]="expense().completed">
-        {{ expense().amount | number: '1.2-2' }} zł
+      <span class="font-semibold flex items-center gap-1.5" [class.line-through]="expense().done">
+        {{ expense().value | number: '1.2-2' }} zł
       </span>
     </div>
 

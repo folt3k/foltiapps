@@ -1,53 +1,38 @@
 import { computed, Service, signal } from '@angular/core';
-import { Expense } from './expenser.models';
+import { ExpenserItem } from '@api';
 
-export interface StoreExpense extends Expense {
+export interface UiExpenserItem extends ExpenserItem {
   loading?: boolean;
 }
 
 @Service()
 export class ExpenserStore {
-  private _expenses = signal<StoreExpense[]>([
-    {
-      id: '1',
-      amount: 2000,
-      name: 'Procesor',
-      completed: true,
-    },
-    {
-      id: '2',
-      amount: 4050,
-      name: 'Kanapa do salonu',
-      completed: false,
-    },
-    {
-      id: '3',
-      amount: 1000,
-      name: 'Nosidełko',
-      completed: false,
-    },
-  ]);
+  private _expenses = signal<UiExpenserItem[]>([]);
   expenses = this._expenses.asReadonly();
   sortedExpenses = computed(() => {
     const list = this._expenses();
-    const pending = list.filter((e) => !e.completed);
-    const completed = list.filter((e) => e.completed);
+    const pending = list.filter((e) => !e.done);
+    const completed = list.filter((e) => e.done);
     return [...pending, ...completed];
   });
 
-  updateItem(item: StoreExpense): void {
+  setItems(items: ExpenserItem[]) {
+    this._expenses.set(items);
+  }
+
+  updateItem(item: UiExpenserItem): void {
     this._expenses.update((curr) => {
       return curr.map((e) => (e.id === item.id ? item : e));
     });
   }
 
-  removeItem(itemId: string): void {
+  removeItem(itemId: number): void {
     this._expenses.update((curr) => {
       return curr.filter((e) => e.id !== itemId);
     });
   }
 
-  setItemLoading(itemId: string): void {
+  setItemLoading(itemId: number): void {
     this._expenses.update((curr) => {
       return curr.map((e) => (e.id === itemId ? { ...e, loading: true } : e));
     });

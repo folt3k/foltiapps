@@ -1,8 +1,10 @@
 package folti.apps.expenser.entity;
 
+import folti.apps.shared.ts.TsType;
 import jakarta.persistence.*;
 import lombok.*;
 
+@TsType
 @Getter
 @Setter
 @NoArgsConstructor

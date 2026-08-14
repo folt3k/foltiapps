@@ -29,6 +29,8 @@
 	<properties>
 		<java.version>25</java.version>
 		<org.mapstruct.version>1.6.3</org.mapstruct.version>
+		<typescript-generator.version>4.1.1</typescript-generator.version>
+		<typescript-generator.skip>false</typescript-generator.skip>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -55,7 +57,6 @@
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-devtools</artifactId>
-			<scope>runtime</scope>
 			<optional>true</optional>
 		</dependency>
 
@@ -106,6 +107,38 @@
 							<version>0.2.0</version>
 						</path>
 					</annotationProcessorPaths>
+				</configuration>
+			</plugin>
+
+			<plugin>
+				<groupId>cz.habarta.typescript-generator</groupId>
+				<artifactId>typescript-generator-maven-plugin</artifactId>
+				<version>${typescript-generator.version}</version>
+				<executions>
+					<execution>
+						<id>generate-frontend-api-model</id>
+						<goals>
+							<goal>generate</goal>
+						</goals>
+						<phase>compile</phase>
+					</execution>
+				</executions>
+				<configuration>
+					<skip>${typescript-generator.skip}</skip>
+					<jsonLibrary>jackson3</jsonLibrary>
+					<classesWithAnnotations>
+						<annotation>folti.apps.shared.ts.TsType</annotation>
+					</classesWithAnnotations>
+					<scanningAcceptedPackages>
+						<package>folti.apps</package>
+					</scanningAcceptedPackages>
+					<outputFile>${project.basedir}/../frontend/src/app/shared/api/api-model.ts</outputFile>
+					<outputFileType>implementationFile</outputFileType>
+					<outputKind>module</outputKind>
+					<mapClasses>asInterfaces</mapClasses>
+					<noFileComment>true</noFileComment>
+					<sortDeclarations>true</sortDeclarations>
+					<sortTypeDeclarations>true</sortTypeDeclarations>
 				</configuration>
 			</plugin>
 		</plugins>

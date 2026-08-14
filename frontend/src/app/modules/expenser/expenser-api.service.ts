@@ -2,10 +2,19 @@ import { inject, Service } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { EditExpenseItemDto } from './expenser.dto';
 import { map, Observable, timer } from 'rxjs';
+import { ExpenserItem } from '@api';
 
 @Service()
 export class ExpenserApiService {
   private http = inject(HttpClient);
+
+  findBudget(): Observable<number> {
+    return this.http.get<number>(`/expenser/budget`);
+  }
+
+  findAllItems(): Observable<ExpenserItem[]> {
+    return this.http.get<ExpenserItem[]>(`/expenser/items`);
+  }
 
   editItem(dto: EditExpenseItemDto): Observable<void> {
     console.log('Editing item with DTO:', dto);

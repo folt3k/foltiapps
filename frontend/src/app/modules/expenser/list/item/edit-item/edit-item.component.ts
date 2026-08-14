@@ -2,8 +2,8 @@ import { Component, inject, input, OnInit, output } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TuiButton, TuiInput, TuiTextfield } from '@taiga-ui/core';
 import { TuiInputNumber } from '@taiga-ui/kit';
-import { Expense } from '../../../expenser.models';
 import { ExpenserService } from '../../../expenser.service';
+import { UiExpenserItem } from '../../../expenser.store';
 
 @Component({
   selector: 'fa-expenser-list-edit-item',
@@ -17,7 +17,7 @@ export class ExpenserListEditItemComponent implements OnInit {
   confirmed = output<void>();
   cancelled = output<void>();
 
-  expense = input.required<Expense>();
+  expense = input.required<UiExpenserItem>();
 
   editForm = new FormGroup({
     amount: new FormControl(0),
@@ -28,7 +28,7 @@ export class ExpenserListEditItemComponent implements OnInit {
 
   ngOnInit(): void {
     this.editForm = new FormGroup({
-      amount: new FormControl(this.expense().amount),
+      amount: new FormControl(this.expense().value),
       name: new FormControl(this.expense().name ?? ''),
     });
   }
