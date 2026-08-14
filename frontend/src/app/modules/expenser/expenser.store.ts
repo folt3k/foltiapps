@@ -16,6 +16,8 @@ export class ExpenserStore {
     return [...pending, ...completed];
   });
 
+
+
   setItems(items: ExpenserItem[]) {
     this._expenses.set(items);
   }
