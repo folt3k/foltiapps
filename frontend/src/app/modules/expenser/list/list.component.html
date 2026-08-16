@@ -1,11 +1,11 @@
 <div class="rounded-2xl flex flex-col gap-4">
   <h2 class="text-sm font-semibold">Wydatki</h2>
 
-  @if (store.expenses().length === 0) {
+  @if (store.items().length === 0) {
     <p class="text-white/30 text-sm text-center py-4">Brak wydatków</p>
   } @else {
     <div class="flex flex-col gap-2">
-      @for (expense of store.sortedExpenses(); track expense.id; let i = $index) {
+      @for (expense of store.sortedItems(); track expense.id; let i = $index) {
         <fa-expenser-list-item [expense]="expense" [index]="i" />
       }
     </div>

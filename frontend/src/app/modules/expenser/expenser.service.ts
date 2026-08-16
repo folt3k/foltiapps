@@ -1,15 +1,28 @@
 import { inject, Service } from '@angular/core';
 import { ExpenserStore } from './expenser.store';
-import { EditExpenseItemDto } from './expenser.dto';
 import { ExpenserApiService } from './expenser-api.service';
 import { Observable, tap } from 'rxjs';
-import { Expense } from './expenser.models';
-import { ExpenserItem } from '@api';
+import { ExpenserItem, UpsertExpenserBudgetDto } from '@api';
 
 @Service()
 export class ExpenserService {
   private apiService = inject(ExpenserApiService);
   private store = inject(ExpenserStore);
+
+  findBudget(): Observable<number> {
+    return this.apiService.findBudget().pipe(
+      tap((value) => {
+        this.store.setBudget(value);
+      }),
+    );
+  }
+
+  updateBudget(value: number): Observable<void> {
+    const dto: UpsertExpenserBudgetDto = { value };
+
+    this.store.setBudget(dto.value);
+    return this.apiService.updateBudget(dto);
+  }
 
   findItems(): Observable<ExpenserItem[]> {
     return this.apiService.findAllItems().pipe(

@@ -2,6 +2,8 @@ import { Component, inject, OnInit } from '@angular/core';
 import { ExpenserBudgetComponent } from './budget/budget.component';
 import { ExpenserListComponent } from './list/list.component';
 import { ExpenserService } from './expenser.service';
+import { forkJoin } from 'rxjs';
+import { ExpenserStore } from './expenser.store';
 
 @Component({
   selector: 'fa-expenser',
@@ -10,8 +12,11 @@ import { ExpenserService } from './expenser.service';
 })
 export class ExpenserContainer implements OnInit {
   private service = inject(ExpenserService);
+  private store = inject(ExpenserStore);
 
   ngOnInit(): void {
-    this.service.findItems().subscribe();
+    forkJoin([this.service.findBudget(), this.service.findItems()]).subscribe(() => {
+      this.store.setInitialized();
+    });
   }
 }
