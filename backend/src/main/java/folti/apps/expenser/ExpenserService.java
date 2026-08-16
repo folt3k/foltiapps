@@ -1,13 +1,17 @@
 package folti.apps.expenser;
 
-import folti.apps.expenser.dto.CreateExpenserItemDto;
+import folti.apps.expenser.dto.UpdateExpenserItemDoneStatusDto;
+import folti.apps.expenser.dto.UpsertExpenserItemDto;
 import folti.apps.expenser.dto.UpsertExpenserBudgetDto;
 import folti.apps.expenser.entity.ExpenserBudget;
 import folti.apps.expenser.entity.ExpenserItem;
 import folti.apps.expenser.repository.ExpenserBudgetRepository;
 import folti.apps.expenser.repository.ExpenserItemRepository;
+import jakarta.transaction.Transactional;
 import lombok.*;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
@@ -24,19 +28,43 @@ public class ExpenserService {
     return expenserMapper.toBudgetValue(budget);
   }
 
-  public List<ExpenserItem> findAllItems() {
-    return expenserItemRepository.findAll();
-  }
-
-  public void saveItem(CreateExpenserItemDto dto) {
-    var expenserItem = expenserMapper.createItemFromDto(dto);
-    expenserItemRepository.save(expenserItem);
-  }
-
   public void saveBudget(UpsertExpenserBudgetDto dto) {
     var budget = findExistingBudget().orElseGet(ExpenserBudget::new);
     budget.setValue(dto.value());
     expenserBudgetRepository.save(budget);
+  }
+
+  public List<ExpenserItem> findAllItems() {
+    return expenserItemRepository.findAll();
+  }
+
+  public void saveItem(UpsertExpenserItemDto dto) {
+    var item = expenserMapper.createItemFromDto(dto);
+    expenserItemRepository.save(item);
+  }
+
+  @Transactional
+  public void updateItem(Long id, UpsertExpenserItemDto dto) {
+    var item = expenserItemRepository
+      .findById(id)
+      .orElseThrow(() ->  new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+    expenserMapper.updateItemFromDto(dto, item);
+    expenserItemRepository.save(item);
+  }
+
+  @Transactional
+  public void updateItemDoneStatus(Long id, UpdateExpenserItemDoneStatusDto dto) {
+    var item = expenserItemRepository
+      .findById(id)
+      .orElseThrow(() ->  new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+    expenserMapper.updateItemDoneStatus(dto, item);
+    expenserItemRepository.save(item);
+  }
+
+  public void deleteItem(Long id) {
+    expenserItemRepository.deleteById(id);
   }
 
   private Optional<ExpenserBudget> findExistingBudget() {
@@ -45,39 +73,4 @@ public class ExpenserService {
       .stream()
       .findFirst();
   }
-
 }
-
-//
-//  public List<EmployeeTaskListDto> findAllTasks() {
-//    return employeeTaskRepository.findAll().stream()
-//      .map(employeeTaskMapper::toListDto)
-//      .toList();
-//  }
-//
-//  public Optional<Employee> findById(Long id) {
-//    return employeeRepository.findById(id);
-//  }
-//
-//  public EmployeeFullDto save(CreateEmployeeDto dto) {
-//    Employee newEmployee = employeeMapper.createEmployeeFromDto(dto);
-//    var savedEmployee = employeeRepository.save(newEmployee);
-//
-//    return employeeMapper.toFullDto(savedEmployee);
-//  }
-//
-//  public EmployeeFullDto update(Long employeeId, UpdateEmployeeDto dto) {
-//    Optional<Employee> employee = employeeRepository.findById(employeeId);
-//
-//    return employee.map(e -> {
-//      employeeMapper.updateEmployeeFromDto(dto, e);
-//      return employeeMapper.toFullDto(employeeRepository.save(e));
-//    }).orElseThrow(() ->
-//      new ResponseStatusException(HttpStatus.NOT_FOUND, "Employee was not found.")
-//    );
-//  }
-//
-//  @Transactional
-//  public void deleteById(Long id) {
-//    employeeRepository.deleteById(id);
-//  }
