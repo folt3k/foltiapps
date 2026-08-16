@@ -1,6 +1,8 @@
 <div class="mx-auto max-w-2xl">
-  <fa-expenser-budget />
-  <div class="mt-10">
-    <fa-expenser-list />
-  </div>
+  @if (store.initialized()) {
+    <fa-expenser-budget />
+    <div class="mt-10">
+      <fa-expenser-list />
+    </div>
+  }
 </div>

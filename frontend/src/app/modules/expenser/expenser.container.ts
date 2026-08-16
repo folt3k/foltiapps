@@ -12,7 +12,7 @@ import { ExpenserStore } from './expenser.store';
 })
 export class ExpenserContainer implements OnInit {
   private service = inject(ExpenserService);
-  private store = inject(ExpenserStore);
+  public store = inject(ExpenserStore);
 
   ngOnInit(): void {
     forkJoin([this.service.findBudget(), this.service.findItems()]).subscribe(() => {
