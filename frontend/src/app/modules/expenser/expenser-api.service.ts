@@ -25,7 +25,7 @@ export class ExpenserApiService {
     return timer(2000).pipe(map(() => undefined));
   }
 
-  removeItem(itemId: string): void {
-    console.log('Removing item with ID:', itemId);
+  removeItem(itemId: number): Observable<void> {
+    return this.http.delete<void>(`/expenser/items/${itemId}`);
   }
 }

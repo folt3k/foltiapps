@@ -41,7 +41,11 @@ export class ExpenserService {
     );
   }
 
-  removeItem(itemId: string): void {
-    this.apiService.removeItem(itemId);
+  removeItem(itemId: number): Observable<void> {
+    return this.apiService.removeItem(itemId).pipe(
+      tap(() => {
+        this.store.removeItem(itemId);
+      }),
+    );
   }
 }
