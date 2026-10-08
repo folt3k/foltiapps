@@ -31,8 +31,8 @@ public class ExpenserController {
   }
 
   @PostMapping("/items")
-  void create(@RequestBody UpsertExpenserItemDto dto) {
-    this.expenserService.saveItem(dto);
+  ExpenserItem create(@RequestBody UpsertExpenserItemDto dto) {
+    return this.expenserService.saveItem(dto);
   }
 
   @PutMapping("/items/{id}")

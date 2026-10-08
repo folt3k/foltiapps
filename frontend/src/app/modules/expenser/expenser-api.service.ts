@@ -2,7 +2,7 @@ import { inject, Service } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { EditExpenseItemDto } from './expenser.dto';
 import { map, Observable, timer } from 'rxjs';
-import { ExpenserItem, UpsertExpenserBudgetDto } from '@api';
+import { ExpenserItem, UpsertExpenserBudgetDto, UpsertExpenserItemDto } from '@api';
 
 @Service()
 export class ExpenserApiService {
@@ -18,6 +18,10 @@ export class ExpenserApiService {
 
   findAllItems(): Observable<ExpenserItem[]> {
     return this.http.get<ExpenserItem[]>(`/expenser/items`);
+  }
+
+  addItem(dto: UpsertExpenserItemDto): Observable<ExpenserItem> {
+    return this.http.post<ExpenserItem>(`/expenser/items`, dto);
   }
 
   editItem(dto: EditExpenseItemDto): Observable<void> {

@@ -2,7 +2,7 @@ import { inject, Service } from '@angular/core';
 import { ExpenserStore } from './expenser.store';
 import { ExpenserApiService } from './expenser-api.service';
 import { Observable, tap } from 'rxjs';
-import { ExpenserItem, UpsertExpenserBudgetDto } from '@api';
+import { ExpenserItem, UpsertExpenserBudgetDto, UpsertExpenserItemDto } from '@api';
 
 @Service()
 export class ExpenserService {
@@ -28,6 +28,14 @@ export class ExpenserService {
     return this.apiService.findAllItems().pipe(
       tap((items: ExpenserItem[]) => {
         this.store.setItems(items);
+      }),
+    );
+  }
+
+  addItem(dto: UpsertExpenserItemDto): Observable<ExpenserItem> {
+    return this.apiService.addItem(dto).pipe(
+      tap((addedItem) => {
+        this.store.setItems([...this.store.items(), addedItem]);
       }),
     );
   }

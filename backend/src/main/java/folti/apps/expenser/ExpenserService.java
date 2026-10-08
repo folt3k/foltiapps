@@ -38,9 +38,9 @@ public class ExpenserService {
     return expenserItemRepository.findAll();
   }
 
-  public void saveItem(UpsertExpenserItemDto dto) {
+  public ExpenserItem saveItem(UpsertExpenserItemDto dto) {
     var item = expenserMapper.createItemFromDto(dto);
-    expenserItemRepository.save(item);
+    return expenserItemRepository.save(item);
   }
 
   @Transactional

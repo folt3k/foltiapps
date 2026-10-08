@@ -2,12 +2,20 @@
   <h2 class="text-sm font-semibold">Wydatki</h2>
 
   @if (store.items().length === 0) {
-    <p class="text-white/30 text-sm text-center py-4">Brak wydatków</p>
+    <p class="dark:text-white/30 text-content-muted text-sm text-center py-4">Brak wydatków</p>
   } @else {
     <div class="flex flex-col gap-2">
       @for (expense of store.sortedItems(); track expense.id; let i = $index) {
         <fa-expenser-list-item [expense]="expense" [index]="i" />
       }
     </div>
+  }
+
+  @if (adding()) {
+    <fa-expenser-list-add-item (cancelled)="adding.set(false)" />
+  } @else {
+    <button tuiButton appearance="surface" type="button" iconStart="@tui.plus" size="m" (click)="adding.set(true)">
+      Dodaj wydatek
+    </button>
   }
 </div>
