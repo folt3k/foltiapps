@@ -1,13 +1,19 @@
 <form class="flex w-full gap-3 items-center" [formGroup]="editForm" (ngSubmit)="submit()">
   <tui-textfield class="flex-1 shadow-none!">
-    <input [formControlName]="'name'" tuiInput placeholder="Nazwa.." />
+    <input [formControlName]="'name'" tuiInput placeholder="Nazwa.." aria-label="Nazwa wydatku" />
   </tui-textfield>
 
   <tui-textfield class="w-36 shadow-none!">
-    <input [formControlName]="'amount'" tuiInputNumber postfix=" zł" placeholder="Kwota.." />
+    <input
+      [formControlName]="'value'"
+      tuiInputNumber
+      postfix=" zł"
+      placeholder="Kwota.."
+      aria-label="Kwota wydatku"
+    />
   </tui-textfield>
 
-  <button tuiIconButton appearance="primary" type="submit" iconStart="@tui.check" size="s">Zapisz</button>
+  <button tuiIconButton appearance="primary" type="submit" iconStart="@tui.check" size="s" [disabled]="expense().loading">Zapisz</button>
 
   <button tuiIconButton appearance="surface" type="button" iconStart="@tui.x" size="s" (click)="cancel()">
     Anuluj

@@ -35,9 +35,9 @@ export class ExpenserStore {
     this._items.set(items);
   }
 
-  updateItem(item: UiExpenserItem): void {
+  patchItem(itemId: number, changes: Partial<UiExpenserItem>): void {
     this._items.update((curr) => {
-      return curr.map((e) => (e.id === item.id ? item : e));
+      return curr.map((e) => (e.id === itemId ? { ...e, ...changes } : e));
     });
   }
 
@@ -47,10 +47,8 @@ export class ExpenserStore {
     });
   }
 
-  setItemLoading(itemId: number): void {
-    this._items.update((curr) => {
-      return curr.map((e) => (e.id === itemId ? { ...e, loading: true } : e));
-    });
+  setItemLoading(itemId: number, loading: boolean): void {
+    this.patchItem(itemId, { loading });
   }
 
   setBudget(budget: number): void {

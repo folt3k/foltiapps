@@ -1,8 +1,12 @@
 import { inject, Service } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { EditExpenseItemDto } from './expenser.dto';
-import { map, Observable, timer } from 'rxjs';
-import { ExpenserItem, UpsertExpenserBudgetDto, UpsertExpenserItemDto } from '@api';
+import { Observable } from 'rxjs';
+import {
+  ExpenserItem,
+  UpdateExpenserItemDoneStatusDto,
+  UpsertExpenserBudgetDto,
+  UpsertExpenserItemDto,
+} from '@api';
 
 @Service()
 export class ExpenserApiService {
@@ -24,9 +28,12 @@ export class ExpenserApiService {
     return this.http.post<ExpenserItem>(`/expenser/items`, dto);
   }
 
-  editItem(dto: EditExpenseItemDto): Observable<void> {
-    console.log('Editing item with DTO:', dto);
-    return timer(2000).pipe(map(() => undefined));
+  editItem(itemId: number, dto: UpsertExpenserItemDto): Observable<void> {
+    return this.http.put<void>(`/expenser/items/${itemId}`, dto);
+  }
+
+  updateItemDoneStatus(itemId: number, dto: UpdateExpenserItemDoneStatusDto): Observable<void> {
+    return this.http.patch<void>(`/expenser/items/${itemId}/done`, dto);
   }
 
   removeItem(itemId: number): Observable<void> {

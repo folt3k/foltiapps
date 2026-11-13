@@ -1,5 +1,5 @@
 import { Component, inject, input, OnInit, output } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TuiButton, TuiInput, TuiTextfield } from '@taiga-ui/core';
 import { TuiInputNumber } from '@taiga-ui/kit';
 import { ExpenserService } from '../../../expenser.service';
@@ -20,25 +20,29 @@ export class ExpenserListEditItemComponent implements OnInit {
   expense = input.required<UiExpenserItem>();
 
   editForm = new FormGroup({
-    amount: new FormControl(0),
-    name: new FormControl(''),
+    value: new FormControl<number | null>(null, [Validators.required]),
+    name: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
   });
 
   private expenserService = inject(ExpenserService);
 
   ngOnInit(): void {
-    this.editForm = new FormGroup({
-      amount: new FormControl(this.expense().value),
-      name: new FormControl(this.expense().name ?? ''),
+    this.editForm.setValue({
+      value: this.expense().value,
+      name: this.expense().name ?? '',
     });
   }
 
   submit(): void {
+    if (this.editForm.invalid) {
+      this.editForm.markAllAsTouched();
+      return;
+    }
+
     this.expenserService
-      .editItem({
-        id: this.expense().id,
-        amount: this.editForm.value.amount!,
+      .editItem(this.expense().id, {
         name: this.editForm.value.name!,
+        value: this.editForm.value.value!,
       })
       .subscribe(() => {
         this.confirmed.emit();

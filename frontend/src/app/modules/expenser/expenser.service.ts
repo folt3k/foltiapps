@@ -1,8 +1,13 @@
 import { inject, Service } from '@angular/core';
 import { ExpenserStore } from './expenser.store';
 import { ExpenserApiService } from './expenser-api.service';
-import { Observable, tap } from 'rxjs';
-import { ExpenserItem, UpsertExpenserBudgetDto, UpsertExpenserItemDto } from '@api';
+import { finalize, Observable, tap } from 'rxjs';
+import {
+  ExpenserItem,
+  UpdateExpenserItemDoneStatusDto,
+  UpsertExpenserBudgetDto,
+  UpsertExpenserItemDto,
+} from '@api';
 
 @Service()
 export class ExpenserService {
@@ -40,11 +45,28 @@ export class ExpenserService {
     );
   }
 
-  editItem(dto: any): Observable<void> {
-    this.store.setItemLoading(dto.id);
-    return this.apiService.editItem(dto).pipe(
+  editItem(itemId: number, dto: UpsertExpenserItemDto): Observable<void> {
+    this.store.setItemLoading(itemId, true);
+    return this.apiService.editItem(itemId, dto).pipe(
       tap(() => {
-        this.store.updateItem({ ...dto, done: false });
+        this.store.patchItem(itemId, dto);
+      }),
+      finalize(() => {
+        this.store.setItemLoading(itemId, false);
+      }),
+    );
+  }
+
+  updateItemDoneStatus(itemId: number, isDone: boolean): Observable<void> {
+    const dto: UpdateExpenserItemDoneStatusDto = { isDone };
+
+    this.store.setItemLoading(itemId, true);
+    return this.apiService.updateItemDoneStatus(itemId, dto).pipe(
+      tap(() => {
+        this.store.patchItem(itemId, { done: dto.isDone });
+      }),
+      finalize(() => {
+        this.store.setItemLoading(itemId, false);
       }),
     );
   }

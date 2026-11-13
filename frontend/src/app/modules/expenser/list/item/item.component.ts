@@ -33,6 +33,10 @@ export class ExpenserListItemComponent {
     this.editing.set(true);
   }
 
+  toggleDone(): void {
+    this.expenserService.updateItemDoneStatus(this.expense().id, !this.expense().done).subscribe();
+  }
+
   remove(): void {
     this.expenserService.removeItem(this.expense().id).subscribe();
   }

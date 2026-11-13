@@ -28,8 +28,16 @@
       </span>
     </div>
 
-    <button tuiIconButton appearance="surface" type="button" iconStart="@tui.check" size="s">
-      Oznacz jako ukończone
+    <button
+      tuiIconButton
+      appearance="surface"
+      type="button"
+      [iconStart]="expense().done ? '@tui.undo-2' : '@tui.check'"
+      size="s"
+      [disabled]="expense().loading"
+      (click)="toggleDone()"
+    >
+      {{ expense().done ? 'Oznacz jako nieukończone' : 'Oznacz jako ukończone' }}
     </button>
 
     <button
