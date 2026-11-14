@@ -1,0 +1,27 @@
+@if (store.items().length === 0) {
+  <div class="text-content-muted text-center py-10">
+    <p>Twoja lista jest pusta.</p>
+    <p class="mt-1 text-sm">Dodaj pierwszy produkt powyżej.</p>
+  </div>
+} @else if (store.grouped()) {
+  <div class="flex flex-col gap-6">
+    @for (group of store.groupedItems(); track group.category) {
+      <fa-shopping-list-category-group [category]="group.category" [items]="group.items" />
+    }
+    @if (store.doneItems().length > 0) {
+      <fa-shopping-list-category-group [items]="store.doneItems()" />
+    }
+  </div>
+} @else {
+  <div class="flex flex-col gap-2">
+    @for (item of store.openItems(); track item.id) {
+      <fa-shopping-list-item [item]="item" />
+    }
+    @if (store.openItems().length > 0 && store.doneItems().length > 0) {
+      <hr class="my-2 border-line" />
+    }
+    @for (item of store.doneItems(); track item.id) {
+      <fa-shopping-list-item [item]="item" />
+    }
+  </div>
+}

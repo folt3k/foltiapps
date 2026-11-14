@@ -136,6 +136,7 @@
 					<outputFileType>implementationFile</outputFileType>
 					<outputKind>module</outputKind>
 					<mapClasses>asInterfaces</mapClasses>
+					<mapEnum>asEnum</mapEnum>
 					<noFileComment>true</noFileComment>
 					<sortDeclarations>true</sortDeclarations>
 					<sortTypeDeclarations>true</sortTypeDeclarations>

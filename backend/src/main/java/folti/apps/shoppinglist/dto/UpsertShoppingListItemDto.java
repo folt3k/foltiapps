@@ -1,0 +1,6 @@
+package folti.apps.shoppinglist.dto;
+
+import folti.apps.shared.ts.TsType;
+
+@TsType
+public record UpsertShoppingListItemDto(String name) {}

@@ -1,0 +1,45 @@
+<div
+  class="flex items-center gap-3 rounded-xl px-4 py-3 transition-all shadow-md border border-line"
+  [class.opacity-40]="item().done && !editing()"
+>
+  @if (editing()) {
+    <fa-shopping-list-edit-item [item]="item()" (cancelled)="editing.set(false)" (confirmed)="editing.set(false)" />
+  } @else {
+    <input
+      tuiCheckbox
+      type="checkbox"
+      size="m"
+      [attr.aria-label]="isDone() ? 'Oznacz jako niezrobione' : 'Oznacz jako zrobione'"
+      [ngModel]="isDone()"
+      [disabled]="!!item().loading"
+      (ngModelChange)="toggleDone()"
+    />
+
+    <span class="flex-1 break-words" [class.line-through]="isDone()" [class.text-content-muted]="isDone()">
+      {{ nameParts().text }}
+      @if (nameParts().badge) {
+        <span tuiBadge appearance="neutral" size="s" class="ml-1 align-middle">{{ nameParts().badge }}</span>
+      }
+    </span>
+
+    <button
+      tuiIconButton
+      appearance="surface"
+      type="button"
+      iconStart="@tui.ellipsis-vertical"
+      size="s"
+      [tuiDropdown]="dropdown"
+      [(tuiDropdownOpen)]="isEditMenuOpen"
+    >
+      Otwórz menu
+    </button>
+    <ng-template #dropdown let-close>
+      <tui-data-list>
+        <tui-opt-group>
+          <button tuiOption type="button" (click)="startEdit(); close()">Edytuj</button>
+          <button tuiOption type="button" (click)="remove()">Usuń</button>
+        </tui-opt-group>
+      </tui-data-list>
+    </ng-template>
+  }
+</div>

@@ -1,4 +1,10 @@
-# Najlepsze praktyki TypeScript i Angular
+# Zasady ogólne
+- Zawsze odpowiadaj w języku polskim.
+- Nie dodawaj komentarzy w kodzie.
+
+# Backend
+
+# Frontend
 
 Jesteś ekspertem w TypeScript, Angular i tworzeniu skalowalnych aplikacji webowych. Piszesz funkcjonalny, łatwy w utrzymaniu, wydajny i dostępny kod zgodny z najlepszymi praktykami Angular i TypeScript.
 
@@ -19,7 +25,7 @@ Jesteś ekspertem w TypeScript, Angular i tworzeniu skalowalnych aplikacji webow
 - NIE używaj dekoratorów `@HostBinding` i `@HostListener`. Umieść wiązania hosta wewnątrz obiektu `host` dekoratora `@Component` lub `@Directive`
 - Używaj `NgOptimizedImage` dla wszystkich obrazów statycznych.
   - `NgOptimizedImage` nie działa dla obrazów wbudowanych w base64.
-
+  
 ### Komponenty
 - Utrzymuj komponenty małe i skoncentrowane na jednej odpowiedzialności
 - Używaj funkcji `input()` i `output()` zamiast dekoratorów
@@ -32,6 +38,7 @@ Jesteś ekspertem w TypeScript, Angular i tworzeniu skalowalnych aplikacji webow
 - Gdy używasz zewnętrznych szablonów/stylów, używaj ścieżek względem pliku TS komponentu.
 - Konwencje nazewnictwa: dodaj sufiksy charakterystyczne dla elementów (np. *.component.ts, *.directive.ts, *.pipe.ts) do nazw plików komponentów, dyrektyw i potoków. Ułatwia to identyfikację typu pliku na pierwszy rzut oka.
 - Zawsze twórz plik *.component.html.
+- Zawsze umieszczaj pliki komponentu w owijającym je katalogu z nazwą komponentu
 
 ## Zarządzanie stanem
 

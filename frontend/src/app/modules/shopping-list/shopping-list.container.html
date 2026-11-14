@@ -1,0 +1,29 @@
+<div
+  class="mx-auto max-w-2xl"
+  faPullToRefresh
+  #ptr="faPullToRefresh"
+  [refreshing]="refreshing()"
+  (refreshed)="refresh()"
+>
+  @if (ptr.pull() > 0 || refreshing()) {
+    <div
+      class="flex justify-center overflow-hidden"
+      [style.height.px]="refreshing() ? ptr.threshold / 2 : ptr.pull() / 2"
+      [style.opacity]="refreshing() ? 1 : ptr.pull() / ptr.threshold"
+    >
+      <tui-loader size="s" />
+    </div>
+  }
+
+  @if (store.initialized()) {
+    <fa-shopping-list-toolbar />
+    <div class="mt-4">
+      <fa-shopping-list-add-item />
+    </div>
+    <div class="mt-8">
+      <fa-shopping-list-list />
+    </div>
+  } @else {
+    <tui-loader class="mt-10" size="l" />
+  }
+</div>

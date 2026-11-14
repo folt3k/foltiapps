@@ -1,0 +1,34 @@
+<div class="flex items-center gap-2">
+  <h2 class="text-sm font-semibold">
+    Produkty
+    <span class="text-content-muted font-normal">· {{ store.openItems().length }}/{{ store.items().length }}</span>
+  </h2>
+
+  <button
+    tuiButton
+    appearance="flat"
+    type="button"
+    iconStart="@tui.sparkles"
+    size="s"
+    class="ml-auto"
+    title="Kategoryzuj"
+    [loading]="store.categorizing()"
+    [disabled]="store.openItems().length === 0"
+    (click)="categorize()"
+  >
+    Kategoryzuj
+  </button>
+
+  <button
+    tuiIconButton
+    appearance="surface"
+    type="button"
+    iconStart="@tui.trash-2"
+    size="s"
+    title="Wyczyść listę"
+    [disabled]="store.items().length === 0"
+    (click)="clearAll()"
+  >
+    Wyczyść listę
+  </button>
+</div>

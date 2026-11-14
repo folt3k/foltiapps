@@ -1,0 +1,20 @@
+<form
+  class="flex w-full gap-3 items-center"
+  [formGroup]="addForm"
+  (ngSubmit)="submit()"
+>
+  <tui-textfield class="flex-1">
+    <input
+      #nameInputEl
+      [formControlName]="'name'"
+      tuiInput
+      placeholder="Dodaj produkt.."
+      aria-label="Nazwa produktu"
+      autocomplete="off"
+      autocapitalize="sentences"
+      enterkeyhint="done"
+    />
+  </tui-textfield>
+
+  <button tuiIconButton appearance="primary" type="submit" iconStart="@tui.plus" size="s">Dodaj</button>
+</form>
