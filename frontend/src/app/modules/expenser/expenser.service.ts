@@ -49,7 +49,7 @@ export class ExpenserService {
     this.store.setItemLoading(itemId, true);
     return this.apiService.editItem(itemId, dto).pipe(
       tap(() => {
-        this.store.patchItem(itemId, dto);
+        this.store.editItem(itemId, dto);
       }),
       finalize(() => {
         this.store.setItemLoading(itemId, false);
@@ -63,7 +63,7 @@ export class ExpenserService {
     this.store.setItemLoading(itemId, true);
     return this.apiService.updateItemDoneStatus(itemId, dto).pipe(
       tap(() => {
-        this.store.patchItem(itemId, { done: dto.isDone });
+        this.store.editItem(itemId, { done: dto.isDone });
       }),
       finalize(() => {
         this.store.setItemLoading(itemId, false);

@@ -29,7 +29,7 @@ export class ShoppingListService {
     this.store.setItemLoading(itemId, true);
     return this.apiService.editItem(itemId, dto).pipe(
       tap((editedItem) => {
-        this.store.patchItem(itemId, { name: editedItem.name });
+        this.store.editItem(itemId, { name: editedItem.name });
       }),
       finalize(() => {
         this.store.setItemLoading(itemId, false);
@@ -43,7 +43,7 @@ export class ShoppingListService {
     this.store.setItemLoading(itemId, true);
     return this.apiService.updateItemDoneStatus(itemId, dto).pipe(
       tap(() => {
-        this.store.patchItem(itemId, { done: dto.isDone });
+        this.store.editItem(itemId, { done: dto.isDone });
       }),
       finalize(() => {
         this.store.setItemLoading(itemId, false);

@@ -1,0 +1,26 @@
+<div class="rounded-xl bg-surface-raised p-2">
+  @if (open()) {
+    <form class="flex w-full items-center gap-2" [formGroup]="addForm" (ngSubmit)="submit()">
+      <tui-textfield tuiTextfieldSize="s" [tuiTextfieldCleaner]="false" class="flex-1">
+        <input
+          #nameInputEl
+          [formControlName]="'name'"
+          tuiInput
+          placeholder="Nazwa sekcji.."
+          aria-label="Nazwa sekcji"
+          autocomplete="off"
+          autocapitalize="sentences"
+          enterkeyhint="done"
+          (keydown.escape)="close()"
+          (blur)="onBlur()"
+        />
+      </tui-textfield>
+
+      <button tuiIconButton appearance="primary" type="submit" iconStart="@tui.check" size="s">Dodaj</button>
+    </form>
+  } @else {
+    <button tuiButton appearance="surface" type="button" iconStart="@tui.square-plus" size="s" class="w-full justify-start" (click)="start()">
+      Dodaj sekcję
+    </button>
+  }
+</div>

@@ -1,7 +1,7 @@
 import { Service } from '@angular/core';
 
 @Service()
-export class ShoppingListSoundService {
+export class CheckSoundService {
   private context: AudioContext | null = null;
 
   playCheck(): void {

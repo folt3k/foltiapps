@@ -48,7 +48,7 @@ export class ShoppingListStore {
     this._items.update((curr) => [...curr, item]);
   }
 
-  patchItem(itemId: number, changes: Partial<UiShoppingListItem>): void {
+  editItem(itemId: number, changes: Partial<UiShoppingListItem>): void {
     this._items.update((curr) => {
       return curr.map((e) => (e.id === itemId ? { ...e, ...changes } : e));
     });
@@ -61,6 +61,6 @@ export class ShoppingListStore {
   }
 
   setItemLoading(itemId: number, loading: boolean): void {
-    this.patchItem(itemId, { loading });
+    this.editItem(itemId, { loading });
   }
 }

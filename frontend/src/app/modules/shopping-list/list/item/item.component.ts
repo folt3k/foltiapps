@@ -6,15 +6,15 @@ import { TuiButton, TuiCheckbox, TuiDataList, TuiDropdown } from '@taiga-ui/core
 import { TuiBadge } from '@taiga-ui/kit';
 import { UiShoppingListItem } from '../../shopping-list.store';
 import { ShoppingListService } from '../../shopping-list.service';
-import { ShoppingListSoundService } from '../../shopping-list-sound.service';
+import { CheckSoundService } from '../../../../shared/services/check-sound.service';
 import { parseShoppingItemName } from '../../shopping-list.utils';
 import { ShoppingListEditItemComponent } from './edit-item/edit-item.component';
 import { PolymorpheusComponent } from '@taiga-ui/polymorpheus';
 import { ToastService } from '../../../../shared/services/toast.service';
-import { ShoppingListUndoToastComponent, ShoppingListUndoToastData } from './undo-toast/undo-toast.component';
+import { UndoToastComponent, UndoToastData } from '../../../../shared/components/undo-toast/undo-toast.component';
 
 const MOVE_DELAY_MS = 200;
-const UNDO_TOAST = new PolymorpheusComponent(ShoppingListUndoToastComponent);
+const UNDO_TOAST = new PolymorpheusComponent(UndoToastComponent);
 
 @Component({
   selector: 'fa-shopping-list-item',
@@ -40,7 +40,7 @@ export class ShoppingListItemComponent {
   nameParts = computed(() => parseShoppingItemName(this.item().name));
 
   private shoppingListService = inject(ShoppingListService);
-  private sound = inject(ShoppingListSoundService);
+  private sound = inject(CheckSoundService);
   private toast = inject(ToastService);
   private destroyRef = inject(DestroyRef);
   private pendingCheck: Subscription | null = null;
@@ -80,7 +80,7 @@ export class ShoppingListItemComponent {
   }
 
   private showUndoToast(id: number, name: string): void {
-    const data: ShoppingListUndoToastData = {
+    const data: UndoToastData = {
       message: `Ukończono: ${name}`,
       undo: () => this.shoppingListService.updateItemDoneStatus(id, false).subscribe(),
     };

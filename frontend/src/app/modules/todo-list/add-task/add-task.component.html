@@ -1,0 +1,32 @@
+@if (open()) {
+  <form class="flex w-full items-center gap-2" [formGroup]="addForm" (ngSubmit)="submit()">
+    <tui-textfield [tuiTextfieldCleaner]="false" class="flex-1">
+      <input
+        #nameInputEl
+        [formControlName]="'name'"
+        tuiInput
+        placeholder="Nazwa zadania.."
+        aria-label="Nazwa zadania"
+        autocomplete="off"
+        autocapitalize="sentences"
+        enterkeyhint="done"
+        (keydown.escape)="close()"
+        (blur)="onBlur()"
+      />
+    </tui-textfield>
+
+    <button tuiIconButton appearance="primary" type="submit" iconStart="@tui.check" size="s">Dodaj</button>
+  </form>
+} @else {
+  <button
+    tuiButton
+    appearance="surface"
+    type="button"
+    iconStart="@tui.plus"
+    size="m"
+    class="w-full justify-start"
+    (click)="start()"
+  >
+    Dodaj zadanie
+  </button>
+}

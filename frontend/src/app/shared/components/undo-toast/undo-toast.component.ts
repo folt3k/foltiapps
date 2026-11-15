@@ -4,18 +4,18 @@ import { TuiShrinkWrap, TuiToastDirective, TuiToastOptions } from '@taiga-ui/kit
 import { TuiPortalContext } from '@taiga-ui/cdk/portals';
 import { injectContext } from '@taiga-ui/polymorpheus';
 
-export interface ShoppingListUndoToastData {
+export interface UndoToastData {
   message: string;
   undo: () => void;
 }
 
 @Component({
-  selector: 'fa-shopping-list-undo-toast',
+  selector: 'fa-undo-toast',
   imports: [TuiButton, TuiToastDirective, TuiShrinkWrap],
   templateUrl: './undo-toast.component.html',
 })
-export class ShoppingListUndoToastComponent {
-  protected context = injectContext<TuiPortalContext<TuiToastOptions<ShoppingListUndoToastData>>>();
+export class UndoToastComponent {
+  protected context = injectContext<TuiPortalContext<TuiToastOptions<UndoToastData>>>();
 
   undo(): void {
     this.context.data?.undo();

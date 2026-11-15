@@ -10,4 +10,8 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./modules/shopping-list/shopping-list.container').then((m) => m.ShoppingListContainer),
   },
+  {
+    path: 'zadania',
+    loadComponent: () => import('./modules/todo-list/todo-list.container').then((m) => m.TodoListContainer),
+  },
 ];

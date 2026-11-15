@@ -35,7 +35,7 @@ export class ExpenserStore {
     this._items.set(items);
   }
 
-  patchItem(itemId: number, changes: Partial<UiExpenserItem>): void {
+  editItem(itemId: number, changes: Partial<UiExpenserItem>): void {
     this._items.update((curr) => {
       return curr.map((e) => (e.id === itemId ? { ...e, ...changes } : e));
     });
@@ -48,7 +48,7 @@ export class ExpenserStore {
   }
 
   setItemLoading(itemId: number, loading: boolean): void {
-    this.patchItem(itemId, { loading });
+    this.editItem(itemId, { loading });
   }
 
   setBudget(budget: number): void {

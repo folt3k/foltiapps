@@ -1,0 +1,50 @@
+<div
+  cdkDrag
+  class="flex cursor-grab select-none items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3 shadow-md transition-opacity active:cursor-grabbing"
+  [class.opacity-40]="pendingDone()"
+  [cdkDragData]="task().id"
+  [cdkDragDisabled]="dragDisabled()"
+  [cdkDragStartDelay]="dragStartDelay"
+  cdkDragPreviewContainer="parent"
+>
+  <div *cdkDragPlaceholder class="h-12 rounded-xl border-2 border-dashed border-line"></div>
+
+  @if (editing()) {
+    <fa-todo-list-edit-task [task]="task()" (cancelled)="editing.set(false)" (confirmed)="editing.set(false)" />
+  } @else {
+    <input
+      tuiCheckbox
+      type="checkbox"
+      size="m"
+      class="rounded-full!"
+      aria-label="Oznacz jako ukończone"
+      [ngModel]="pendingDone()"
+      [disabled]="!!task().loading"
+      (ngModelChange)="toggleDone()"
+    />
+
+    <span class="flex-1 break-words" [class.line-through]="pendingDone()" [class.text-content-muted]="pendingDone()">
+      {{ task().name }}
+    </span>
+
+    <button
+      tuiIconButton
+      appearance="surface"
+      type="button"
+      iconStart="@tui.ellipsis-vertical"
+      size="s"
+      [tuiDropdown]="dropdown"
+      [(tuiDropdownOpen)]="isMenuOpen"
+    >
+      Menu zadania {{ task().name }}
+    </button>
+    <ng-template #dropdown let-close>
+      <tui-data-list>
+        <tui-opt-group>
+          <button tuiOption type="button" (click)="startEdit(); close()">Edytuj</button>
+          <button tuiOption type="button" (click)="remove(); close()">Usuń</button>
+        </tui-opt-group>
+      </tui-data-list>
+    </ng-template>
+  }
+</div>

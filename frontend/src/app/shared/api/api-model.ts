@@ -8,6 +8,11 @@ export interface ExpenserItem {
     value: number;
 }
 
+export interface MoveTodoTaskDto {
+    index: number;
+    sectionId: number;
+}
+
 export interface ShoppingListItem {
     category: ShoppingCategory;
     done: boolean;
@@ -15,11 +20,33 @@ export interface ShoppingListItem {
     name: string;
 }
 
+export interface TodoBoardDto {
+    sections: TodoSection[];
+    tasks: TodoTask[];
+}
+
+export interface TodoSection {
+    id: number;
+    name: string;
+}
+
+export interface TodoTask {
+    done: boolean;
+    id: number;
+    name: string;
+    position: number;
+    sectionId: number;
+}
+
 export interface UpdateExpenserItemDoneStatusDto {
     isDone: boolean;
 }
 
 export interface UpdateShoppingListItemDoneStatusDto {
+    isDone: boolean;
+}
+
+export interface UpdateTodoTaskDoneStatusDto {
     isDone: boolean;
 }
 
@@ -33,6 +60,14 @@ export interface UpsertExpenserItemDto {
 }
 
 export interface UpsertShoppingListItemDto {
+    name: string;
+}
+
+export interface UpsertTodoSectionDto {
+    name: string;
+}
+
+export interface UpsertTodoTaskDto {
     name: string;
 }
 

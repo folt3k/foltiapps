@@ -1,0 +1,27 @@
+<form class="flex w-full items-center gap-3" [formGroup]="editForm" (ngSubmit)="submit()">
+  <tui-textfield tuiTextfieldSize="s" [tuiTextfieldCleaner]="false" class="flex-1 shadow-none!">
+    <input
+      [formControlName]="'name'"
+      tuiInput
+      placeholder="Nazwa.."
+      aria-label="Nazwa zadania"
+      autocomplete="off"
+      (keydown.escape)="cancel()"
+    />
+  </tui-textfield>
+
+  <button
+    tuiIconButton
+    appearance="primary"
+    type="submit"
+    iconStart="@tui.check"
+    size="s"
+    [disabled]="task().loading"
+  >
+    Zapisz
+  </button>
+
+  <button tuiIconButton appearance="surface" type="button" iconStart="@tui.x" size="s" (click)="cancel()">
+    Anuluj
+  </button>
+</form>
