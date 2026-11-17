@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideTaiga } from '@taiga-ui/core';
 import { TuiMonth } from '@taiga-ui/cdk';
 import { HomeBudgetCategory, HomeBudgetItem } from '@api';
+import { HOME_BUDGET_CATEGORIES, HOME_BUDGET_CATEGORY_META } from '../home-budget.models';
 import { HomeBudgetService } from '../home-budget.service';
 import { HomeBudgetStore } from '../home-budget.store';
 import { HomeBudgetTableComponent } from './table.component';
@@ -64,5 +65,36 @@ describe('HomeBudgetTableComponent', () => {
     await fixture.whenStable();
     expect(el.querySelectorAll('fa-home-budget-add-item').length).toBe(0);
     expect(el.querySelector('caption')?.textContent).toContain('Październik 2026');
+  });
+
+  it('nadaje nagłówkom, stopce, kolumnom i ikonom klasy kategorii', () => {
+    const headers = Array.from(el.querySelectorAll('thead th'));
+    const footer = Array.from(el.querySelectorAll('tfoot td'));
+    const cols = Array.from(el.querySelectorAll('colgroup col'));
+    const icons = Array.from(el.querySelectorAll('thead th tui-icon'));
+    expect(cols.length).toBe(4);
+    HOME_BUDGET_CATEGORIES.forEach((category, i) => {
+      const meta = HOME_BUDGET_CATEGORY_META[category];
+      for (const cls of meta.headerClass.split(' ')) {
+        expect(headers[i].classList).toContain(cls);
+        expect(footer[i].classList).toContain(cls);
+      }
+      expect(headers[i].classList).toContain('px-3');
+      expect(cols[i].getAttribute('class')).toBe(meta.columnClass);
+      expect(icons[i].classList).toContain(meta.iconClass);
+    });
+  });
+
+  it('oddziela kolumny pionowymi liniami', async () => {
+    store.setItems([item(1, 10, HomeBudgetCategory.FIXED_COSTS)]);
+    await fixture.whenStable();
+    const table = el.querySelector('table')!;
+    expect(table.classList).toContain('border-collapse');
+    const rows = Array.from(el.querySelectorAll('tr'));
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) {
+      expect(row.classList).toContain('divide-x');
+      expect(row.classList).toContain('divide-line');
+    }
   });
 });

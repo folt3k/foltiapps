@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 
 @custom-variant dark (&:where([tuitheme=dark], [tuitheme=dark] *));
+@custom-variant hover-none (@media (hover: none));
 
 @theme {
   --color-primary-100: #ebf7f0;
@@ -21,4 +22,12 @@
   --color-content: var(--tui-text-primary);
   --color-content-muted: var(--tui-text-secondary);
   --color-line: var(--tui-border-normal);
+  --color-category-fixed: var(--tui-status-info);
+  --color-category-fixed-pale: var(--tui-status-info-pale);
+  --color-category-entertainment: var(--tui-status-warning);
+  --color-category-entertainment-pale: var(--tui-status-warning-pale);
+  --color-category-culture: var(--tui-status-positive);
+  --color-category-culture-pale: var(--tui-status-positive-pale);
+  --color-category-unexpected: var(--tui-status-negative);
+  --color-category-unexpected-pale: var(--tui-status-negative-pale);
 }

@@ -1,5 +1,11 @@
-<div #regionEl class="overflow-x-auto" role="region" aria-label="Tabela wydatków" tabindex="0">
-  <table class="w-full min-w-[56rem] table-fixed border-separate border-spacing-2">
+<div
+  #regionEl
+  class="overflow-x-auto rounded-xl border border-line"
+  role="region"
+  aria-label="Tabela wydatków"
+  tabindex="0"
+>
+  <table class="w-full min-w-[56rem] table-fixed border-collapse" (mouseleave)="hoveredColumn.set(null)">
     <caption class="sr-only">
       Wydatki w miesiącu
       {{
@@ -7,20 +13,31 @@
       }}
     </caption>
 
+    <colgroup>
+      @for (column of store.columns(); track column.category) {
+        <col />
+      }
+    </colgroup>
+
     <thead>
-      <tr>
+      <tr class="divide-x divide-line border-b border-line">
         @for (column of store.columns(); track column.category) {
           <th
             scope="col"
-            class="rounded-xl border border-line bg-surface-raised px-3 py-2 text-left align-top"
+            class="px-3 py-3 text-left align-top"
+            [class]="column.meta.headerClass"
+            (mouseenter)="hoveredColumn.set(column.category)"
           >
-            <span class="flex items-center gap-2 font-semibold">
-              <tui-icon [icon]="column.meta.icon" aria-hidden="true" />
+            <span
+              class="flex w-fit items-center gap-2 font-semibold text-content"
+              [tuiHint]="column.meta.description"
+              tuiHintAppearance="floating"
+              [tuiHintShowDelay]="0"
+            >
+              <tui-icon [icon]="column.meta.icon" [class]="column.meta.iconClass" aria-hidden="true" />
               {{ column.meta.label }}
             </span>
-            <span class="mt-1 block text-sm font-normal text-content-muted">{{
-              column.meta.description
-            }}</span>
+            <span class="sr-only">{{ column.meta.description }}</span>
           </th>
         }
       </tr>
@@ -28,14 +45,14 @@
 
     <tbody>
       @if (store.rows().length === 0) {
-        <tr>
+        <tr class="divide-x divide-line">
           <td colspan="4" class="px-3 py-4 text-center text-content-muted">Brak wydatków w tym miesiącu.</td>
         </tr>
       } @else {
         @for (row of store.rows(); track $index) {
-          <tr>
+          <tr class="divide-x divide-line">
             @for (cell of row; track cell.key) {
-              <td class="align-top">
+              <td class="px-2 align-top" (mouseenter)="hoveredColumn.set(cell.category)">
                 @if (cell.item; as item) {
                   <fa-home-budget-item [item]="item" (detached)="focusRegion()" />
                 }
@@ -46,9 +63,13 @@
       }
 
       @if (store.isCurrentMonth()) {
-        <tr>
+        <tr class="divide-x divide-line">
           @for (column of store.columns(); track column.category) {
-            <td class="align-top">
+            <td
+              class="group px-2 py-1 align-top"
+              [attr.data-hovered]="hoveredColumn() === column.category"
+              (mouseenter)="hoveredColumn.set(column.category)"
+            >
               <fa-home-budget-add-item [category]="column.category" />
             </td>
           }
@@ -57,9 +78,13 @@
     </tbody>
 
     <tfoot>
-      <tr>
+      <tr class="divide-x divide-line border-t border-line">
         @for (column of store.columns(); track column.category) {
-          <td class="rounded-xl border border-line bg-surface-raised px-3 py-2">
+          <td
+            class="px-3 py-2"
+            [class]="column.meta.headerClass"
+            (mouseenter)="hoveredColumn.set(column.category)"
+          >
             <span class="block text-sm text-content-muted">Suma</span>
             <span class="font-semibold">{{ column.total | number: '1.2-2' }} zł</span>
           </td>

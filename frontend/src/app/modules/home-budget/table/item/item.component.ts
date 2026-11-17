@@ -1,7 +1,6 @@
 import {
   afterNextRender,
   Component,
-  computed,
   ElementRef,
   inject,
   Injector,
@@ -11,16 +10,14 @@ import {
   viewChild,
 } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
-import { TuiButton, TuiDataList, TuiDropdown, TuiIcon } from '@taiga-ui/core';
-import { HomeBudgetCategory } from '@api';
-import { HOME_BUDGET_CATEGORIES, HOME_BUDGET_CATEGORY_META } from '../../home-budget.models';
+import { TuiButton, TuiDataList, TuiDropdown } from '@taiga-ui/core';
 import { HomeBudgetService } from '../../home-budget.service';
 import { UiHomeBudgetItem } from '../../home-budget.store';
 import { HomeBudgetEditItemComponent } from './edit-item/edit-item.component';
 
 @Component({
   selector: 'fa-home-budget-item',
-  imports: [DecimalPipe, TuiButton, TuiDropdown, TuiDataList, TuiIcon, HomeBudgetEditItemComponent],
+  imports: [DecimalPipe, TuiButton, TuiDropdown, TuiDataList, HomeBudgetEditItemComponent],
   templateUrl: './item.component.html',
 })
 export class HomeBudgetItemComponent {
@@ -30,13 +27,6 @@ export class HomeBudgetItemComponent {
   editing = signal(false);
   isEditMenuOpen = signal(false);
   menuButtonEl = viewChild<ElementRef<HTMLButtonElement>>('menuButtonEl');
-
-  moveTargets = computed(() =>
-    HOME_BUDGET_CATEGORIES.filter((category) => category !== this.item().category).map((category) => ({
-      category,
-      ...HOME_BUDGET_CATEGORY_META[category],
-    })),
-  );
 
   private service = inject(HomeBudgetService);
   private injector = inject(Injector);
@@ -53,12 +43,6 @@ export class HomeBudgetItemComponent {
       },
       { injector: this.injector },
     );
-  }
-
-  move(category: HomeBudgetCategory): void {
-    this.service.moveItem(this.item(), category).subscribe(() => {
-      this.detached.emit();
-    });
   }
 
   remove(): void {

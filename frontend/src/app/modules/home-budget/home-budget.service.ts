@@ -1,9 +1,9 @@
 import { inject, Service } from '@angular/core';
 import { EMPTY, finalize, Observable, tap } from 'rxjs';
 import { TuiMonth } from '@taiga-ui/cdk';
-import { HomeBudgetCategory, HomeBudgetItem, UpsertHomeBudgetItemDto } from '@api';
+import { HomeBudgetItem, UpsertHomeBudgetItemDto } from '@api';
 import { HomeBudgetApiService } from './home-budget-api.service';
-import { HomeBudgetStore, UiHomeBudgetItem } from './home-budget.store';
+import { HomeBudgetStore } from './home-budget.store';
 
 @Service()
 export class HomeBudgetService {
@@ -51,10 +51,6 @@ export class HomeBudgetService {
         this.store.setItemLoading(itemId, false);
       }),
     );
-  }
-
-  moveItem(item: UiHomeBudgetItem, category: HomeBudgetCategory): Observable<HomeBudgetItem> {
-    return this.editItem(item.id, { name: item.name, amount: item.amount, category });
   }
 
   removeItem(itemId: number): Observable<void> {

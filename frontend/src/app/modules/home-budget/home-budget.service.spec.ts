@@ -197,22 +197,6 @@ describe('HomeBudgetService', () => {
     });
   });
 
-  describe('moveItem', () => {
-    it('wysyła edycję z nową kategorią i przenosi wydatek do innej kolumny', () => {
-      const source = item(1, { name: 'Kino', amount: 30 });
-      store.setItems([source]);
-      api.editItem.mockReturnValue(of({ ...source, category: HomeBudgetCategory.CULTURE_DEVELOPMENT }));
-      service.moveItem(source, HomeBudgetCategory.CULTURE_DEVELOPMENT).subscribe();
-      expect(api.editItem).toHaveBeenCalledWith(1, {
-        name: 'Kino',
-        amount: 30,
-        category: HomeBudgetCategory.CULTURE_DEVELOPMENT,
-      });
-      expect(store.columns()[0].items).toEqual([]);
-      expect(store.columns()[2].items.map((e) => e.id)).toEqual([1]);
-    });
-  });
-
   describe('removeItem', () => {
     it('usuwa wydatek ze store', () => {
       store.setItems([item(1), item(2)]);
