@@ -22,7 +22,7 @@ Prowadź listę kroków (TaskCreate/TodoWrite, jeśli dostępne), aby użytkowni
 ## Krok 1 - Plan (`plan-agent`)
 
 1. Uruchom subagenta `plan-agent`, przekazując mu pełny opis zadania.
-2. Pokaż użytkownikowi otrzymany plan w całości (bez skracania).
+2. Pokaż użytkownikowi otrzymany plan w pigułce (nie prezentuj zbyt wielu szczegółów implementacyjnych).
 3. Zapytaj o akceptację narzędziem AskUserQuestion z opcjami:
    - „Akceptuję plan”
    - „Chcę wprowadzić zmiany” (użytkownik opisuje zmiany w polu „Other”/odpowiedzi)

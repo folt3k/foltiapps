@@ -1,0 +1,15 @@
+@if (store.initialized()) {
+  <div class="mx-auto max-w-6xl">
+    <fa-home-budget-month-switcher />
+    <tui-loader class="mt-6" [overlay]="true" [loading]="store.loading()">
+      <fa-home-budget-table />
+    </tui-loader>
+  </div>
+} @else if (loadError()) {
+  <div class="mx-auto mt-10 flex max-w-md flex-col items-center gap-4 text-center" role="alert">
+    <p>Nie udało się wczytać wydatków.</p>
+    <button tuiButton appearance="primary" type="button" size="m" (click)="load()">Spróbuj ponownie</button>
+  </div>
+} @else {
+  <tui-loader class="mt-10" size="l" />
+}

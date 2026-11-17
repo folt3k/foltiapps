@@ -15,6 +15,7 @@ export class LayoutStore {
     { id: 'expenser', label: 'Wydatki miesięczne', path: 'wydatki-miesieczne', icon: '@tui.wallet' },
     { id: 'shopping-list', label: 'Lista zakupów', path: 'lista-zakupow', icon: '@tui.shopping-cart' },
     { id: 'tasks', label: 'Lista zadań', path: 'zadania', icon: '@tui.list-checks' },
+    { id: 'home-budget', label: 'Budżet domowy', path: 'budzet-domowy', icon: '@tui.piggy-bank' },
   ];
   readonly active = signal<string>('');
   readonly sidebarOpen = signal(false);

@@ -137,6 +137,10 @@
 					<outputKind>module</outputKind>
 					<mapClasses>asInterfaces</mapClasses>
 					<mapEnum>asEnum</mapEnum>
+					<nonConstEnums>true</nonConstEnums>
+					<customTypeMappings>
+						<mapping>java.time.LocalDate:string</mapping>
+					</customTypeMappings>
 					<noFileComment>true</noFileComment>
 					<sortDeclarations>true</sortDeclarations>
 					<sortTypeDeclarations>true</sortTypeDeclarations>

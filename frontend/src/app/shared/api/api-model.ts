@@ -8,6 +8,14 @@ export interface ExpenserItem {
     value: number;
 }
 
+export interface HomeBudgetItem {
+    amount: number;
+    category: HomeBudgetCategory;
+    id: number;
+    name: string;
+    spentOn: string;
+}
+
 export interface MoveTodoTaskDto {
     index: number;
     sectionId: number;
@@ -59,6 +67,12 @@ export interface UpsertExpenserItemDto {
     value: number;
 }
 
+export interface UpsertHomeBudgetItemDto {
+    amount: number;
+    category: HomeBudgetCategory;
+    name: string;
+}
+
 export interface UpsertShoppingListItemDto {
     name: string;
 }
@@ -69,6 +83,13 @@ export interface UpsertTodoSectionDto {
 
 export interface UpsertTodoTaskDto {
     name: string;
+}
+
+export enum HomeBudgetCategory {
+    FIXED_COSTS = "FIXED_COSTS",
+    ENTERTAINMENT = "ENTERTAINMENT",
+    CULTURE_DEVELOPMENT = "CULTURE_DEVELOPMENT",
+    UNEXPECTED = "UNEXPECTED",
 }
 
 export enum ShoppingCategory {

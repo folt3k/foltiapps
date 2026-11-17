@@ -1,0 +1,74 @@
+<div #regionEl class="overflow-x-auto" role="region" aria-label="Tabela wydatków" tabindex="0">
+  <table class="w-full min-w-[56rem] table-fixed border-separate border-spacing-2">
+    <caption class="sr-only">
+      Wydatki w miesiącu
+      {{
+        store.monthLabel()
+      }}
+    </caption>
+
+    <thead>
+      <tr>
+        @for (column of store.columns(); track column.category) {
+          <th
+            scope="col"
+            class="rounded-xl border border-line bg-surface-raised px-3 py-2 text-left align-top"
+          >
+            <span class="flex items-center gap-2 font-semibold">
+              <tui-icon [icon]="column.meta.icon" aria-hidden="true" />
+              {{ column.meta.label }}
+            </span>
+            <span class="mt-1 block text-sm font-normal text-content-muted">{{
+              column.meta.description
+            }}</span>
+          </th>
+        }
+      </tr>
+    </thead>
+
+    <tbody>
+      @if (store.rows().length === 0) {
+        <tr>
+          <td colspan="4" class="px-3 py-4 text-center text-content-muted">Brak wydatków w tym miesiącu.</td>
+        </tr>
+      } @else {
+        @for (row of store.rows(); track $index) {
+          <tr>
+            @for (cell of row; track cell.key) {
+              <td class="align-top">
+                @if (cell.item; as item) {
+                  <fa-home-budget-item [item]="item" (detached)="focusRegion()" />
+                }
+              </td>
+            }
+          </tr>
+        }
+      }
+
+      @if (store.isCurrentMonth()) {
+        <tr>
+          @for (column of store.columns(); track column.category) {
+            <td class="align-top">
+              <fa-home-budget-add-item [category]="column.category" />
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+
+    <tfoot>
+      <tr>
+        @for (column of store.columns(); track column.category) {
+          <td class="rounded-xl border border-line bg-surface-raised px-3 py-2">
+            <span class="block text-sm text-content-muted">Suma</span>
+            <span class="font-semibold">{{ column.total | number: '1.2-2' }} zł</span>
+          </td>
+        }
+      </tr>
+    </tfoot>
+  </table>
+</div>
+
+<p class="mt-4 text-right text-lg">
+  Razem w miesiącu: <span class="font-semibold">{{ store.total() | number: '1.2-2' }} zł</span>
+</p>

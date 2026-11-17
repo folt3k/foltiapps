@@ -14,4 +14,9 @@ export const routes: Routes = [
     path: 'zadania',
     loadComponent: () => import('./modules/todo-list/todo-list.container').then((m) => m.TodoListContainer),
   },
+  {
+    path: 'budzet-domowy',
+    loadComponent: () =>
+      import('./modules/home-budget/home-budget.container').then((m) => m.HomeBudgetContainer),
+  },
 ];

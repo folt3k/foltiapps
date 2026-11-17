@@ -1,0 +1,45 @@
+<div
+  class="rounded-xl border border-line bg-surface px-3 py-2 shadow-md transition-all"
+  [class.opacity-40]="item().loading"
+>
+  @if (editing()) {
+    <fa-home-budget-edit-item [item]="item()" (cancelled)="stopEdit()" (confirmed)="stopEdit()" />
+  } @else {
+    <div class="flex items-center gap-2">
+      <div class="flex min-w-0 flex-1 flex-col">
+        <span class="break-words text-content-muted">{{ item().name }}</span>
+        <span class="font-semibold">{{ item().amount | number: '1.2-2' }} zł</span>
+      </div>
+
+      <button
+        #menuButtonEl
+        tuiIconButton
+        appearance="surface"
+        type="button"
+        iconStart="@tui.ellipsis-vertical"
+        size="s"
+        [disabled]="item().loading"
+        [tuiDropdown]="dropdown"
+        [(tuiDropdownOpen)]="isEditMenuOpen"
+      >
+        Menu wydatku {{ item().name }}
+      </button>
+      <ng-template #dropdown let-close>
+        <tui-data-list>
+          <tui-opt-group>
+            <button tuiOption type="button" (click)="startEdit(); close()">Edytuj</button>
+            <button tuiOption type="button" (click)="remove(); close()">Usuń</button>
+          </tui-opt-group>
+          <tui-opt-group label="Przenieś do">
+            @for (target of moveTargets(); track target.category) {
+              <button tuiOption type="button" (click)="move(target.category); close()">
+                <tui-icon [icon]="target.icon" aria-hidden="true" />
+                {{ target.label }}
+              </button>
+            }
+          </tui-opt-group>
+        </tui-data-list>
+      </ng-template>
+    </div>
+  }
+</div>

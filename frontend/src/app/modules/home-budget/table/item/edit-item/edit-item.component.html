@@ -1,0 +1,39 @@
+<form class="flex flex-col gap-2" [formGroup]="editForm" (ngSubmit)="submit()">
+  <tui-textfield class="shadow-none!">
+    <input
+      [formControlName]="'name'"
+      tuiInput
+      placeholder="Nazwa.."
+      aria-label="Nazwa wydatku"
+      (keydown.escape)="cancel()"
+    />
+  </tui-textfield>
+
+  <tui-textfield class="shadow-none!">
+    <input
+      [formControlName]="'amount'"
+      tuiInputNumber
+      postfix=" zł"
+      [tuiNumberFormat]="{ precision: 2 }"
+      placeholder="Kwota.."
+      aria-label="Kwota wydatku"
+      (keydown.escape)="cancel()"
+    />
+  </tui-textfield>
+
+  <div class="flex justify-end gap-2">
+    <button
+      tuiIconButton
+      appearance="primary"
+      type="submit"
+      iconStart="@tui.check"
+      size="s"
+      [disabled]="editForm.invalid || item().loading"
+    >
+      Zapisz
+    </button>
+    <button tuiIconButton appearance="surface" type="button" iconStart="@tui.x" size="s" (click)="cancel()">
+      Anuluj
+    </button>
+  </div>
+</form>

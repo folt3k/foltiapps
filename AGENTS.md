@@ -32,8 +32,7 @@ Jesteś ekspertem w TypeScript, Angular i tworzeniu skalowalnych aplikacji webow
 - Używaj funkcji `input()` i `output()` zamiast dekoratorów
 - Używaj `computed()` dla stanu pochodnego
 - Preferuj szablony wbudowane dla małych komponentów
-- Preferuj Signal Forms (`@angular/forms/signals`) dla nowych formularzy. Są stabilne w Angular v22+ i zapewniają stan oparty na sygnałach, bezpieczny dla typów dostęp do pól oraz walidację opartą na schemacie
-- Gdy nie używasz Signal Forms, preferuj Reactive forms zamiast Template-driven
+- Preferuj ReactiveForms. Nie używaj nigdy Singal Forms.
 - NIE używaj `ngClass`, zamiast tego używaj wiązań `class`
 - NIE używaj `ngStyle`, zamiast tego używaj wiązań `style`
 - Gdy używasz zewnętrznych szablonów/stylów, używaj ścieżek względem pliku TS komponentu.
