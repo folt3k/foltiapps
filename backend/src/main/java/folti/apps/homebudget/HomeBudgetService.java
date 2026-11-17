@@ -1,8 +1,11 @@
 package folti.apps.homebudget;
 
+import folti.apps.homebudget.dto.CreateHomeBudgetPeriodDto;
 import folti.apps.homebudget.dto.UpsertHomeBudgetItemDto;
 import folti.apps.homebudget.entity.HomeBudgetItem;
+import folti.apps.homebudget.entity.HomeBudgetPeriod;
 import folti.apps.homebudget.repository.HomeBudgetItemRepository;
+import folti.apps.homebudget.repository.HomeBudgetPeriodRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -11,9 +14,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.DateTimeException;
 import java.time.LocalDate;
-import java.time.YearMonth;
 import java.time.ZoneOffset;
 import java.util.List;
 
@@ -25,16 +26,43 @@ public class HomeBudgetService {
   private static final BigDecimal MAX_AMOUNT_EXCLUSIVE = new BigDecimal("9999999999.995");
 
   private final HomeBudgetItemRepository itemRepository;
+  private final HomeBudgetPeriodRepository periodRepository;
   private final HomeBudgetMapper mapper;
 
-  public List<HomeBudgetItem> findItems(int year, int month) {
-    var yearMonth = toYearMonth(year, month);
-    return itemRepository.findAllBySpentOnBetweenOrderByIdAsc(yearMonth.atDay(1), yearMonth.atEndOfMonth());
+  public List<HomeBudgetPeriod> findPeriods() {
+    return periodRepository.findAllByOrderByStartDateAsc();
   }
 
   @Transactional
-  public HomeBudgetItem createItem(UpsertHomeBudgetItemDto dto) {
+  public HomeBudgetPeriod createPeriod(CreateHomeBudgetPeriodDto dto) {
+    if (dto.startDate() == null || dto.endDate() == null) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Daty okresu są wymagane.");
+    }
+    if (dto.startDate().isAfter(dto.endDate())) {
+      throw new ResponseStatusException(
+        HttpStatus.BAD_REQUEST,
+        "Data początku musi być wcześniejsza lub równa dacie końca."
+      );
+    }
+    if (periodRepository.existsByStartDateLessThanEqualAndEndDateGreaterThanEqual(dto.endDate(), dto.startDate())) {
+      throw new ResponseStatusException(HttpStatus.CONFLICT, "Okres nakłada się na istniejący okres.");
+    }
+    var period = new HomeBudgetPeriod();
+    period.setStartDate(dto.startDate());
+    period.setEndDate(dto.endDate());
+    return periodRepository.save(period);
+  }
+
+  public List<HomeBudgetItem> findItems(Long periodId) {
+    ensurePeriodExists(periodId);
+    return itemRepository.findAllByPeriodIdOrderByIdAsc(periodId);
+  }
+
+  @Transactional
+  public HomeBudgetItem createItem(Long periodId, UpsertHomeBudgetItemDto dto) {
+    ensurePeriodExists(periodId);
     var item = mapper.createItemFromDto(normalize(dto));
+    item.setPeriodId(periodId);
     item.setSpentOn(LocalDate.now(ZoneOffset.UTC));
     return itemRepository.save(item);
   }
@@ -52,11 +80,9 @@ public class HomeBudgetService {
     itemRepository.deleteById(id);
   }
 
-  private YearMonth toYearMonth(int year, int month) {
-    try {
-      return YearMonth.of(year, month);
-    } catch (DateTimeException e) {
-      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Niepoprawny miesiąc.");
+  private void ensurePeriodExists(Long periodId) {
+    if (!periodRepository.existsById(periodId)) {
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND);
     }
   }
 

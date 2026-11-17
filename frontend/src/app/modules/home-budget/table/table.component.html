@@ -7,9 +7,9 @@
 >
   <table class="w-full min-w-[56rem] table-fixed border-collapse" (mouseleave)="hoveredColumn.set(null)">
     <caption class="sr-only">
-      Wydatki w miesiącu
+      Wydatki w okresie
       {{
-        store.monthLabel()
+        store.periodLabel()
       }}
     </caption>
 
@@ -46,7 +46,7 @@
     <tbody>
       @if (store.rows().length === 0) {
         <tr class="divide-x divide-line">
-          <td colspan="4" class="px-3 py-4 text-center text-content-muted">Brak wydatków w tym miesiącu.</td>
+          <td colspan="4" class="px-3 py-4 text-center text-content-muted">Brak wydatków w tym okresie.</td>
         </tr>
       } @else {
         @for (row of store.rows(); track $index) {
@@ -62,7 +62,7 @@
         }
       }
 
-      @if (store.isCurrentMonth()) {
+      @if (store.selectedPeriod()) {
         <tr class="divide-x divide-line">
           @for (column of store.columns(); track column.category) {
             <td
@@ -95,5 +95,5 @@
 </div>
 
 <p class="mt-4 text-right text-lg">
-  Razem w miesiącu: <span class="font-semibold">{{ store.total() | number: '1.2-2' }} zł</span>
+  Razem w okresie: <span class="font-semibold">{{ store.total() | number: '1.2-2' }} zł</span>
 </p>

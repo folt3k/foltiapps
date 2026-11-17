@@ -2,12 +2,19 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { TuiButton, TuiLoader } from '@taiga-ui/core';
 import { HomeBudgetService } from './home-budget.service';
 import { HomeBudgetStore } from './home-budget.store';
-import { HomeBudgetMonthSwitcherComponent } from './month-switcher/month-switcher.component';
+import { HomeBudgetPeriodSwitcherComponent } from './period-switcher/period-switcher.component';
+import { HomeBudgetAddPeriodComponent } from './add-period/add-period.component';
 import { HomeBudgetTableComponent } from './table/table.component';
 
 @Component({
   selector: 'fa-home-budget',
-  imports: [TuiLoader, TuiButton, HomeBudgetMonthSwitcherComponent, HomeBudgetTableComponent],
+  imports: [
+    TuiLoader,
+    TuiButton,
+    HomeBudgetPeriodSwitcherComponent,
+    HomeBudgetAddPeriodComponent,
+    HomeBudgetTableComponent,
+  ],
   templateUrl: './home-budget.container.html',
 })
 export class HomeBudgetContainer implements OnInit {
@@ -22,7 +29,7 @@ export class HomeBudgetContainer implements OnInit {
 
   load(): void {
     this.loadError.set(false);
-    this.service.loadItems().subscribe({
+    this.service.init().subscribe({
       next: () => {
         this.store.setInitialized();
       },

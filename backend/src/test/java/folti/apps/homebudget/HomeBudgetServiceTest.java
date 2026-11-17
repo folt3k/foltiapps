@@ -1,9 +1,12 @@
 package folti.apps.homebudget;
 
+import folti.apps.homebudget.dto.CreateHomeBudgetPeriodDto;
 import folti.apps.homebudget.dto.UpsertHomeBudgetItemDto;
 import folti.apps.homebudget.entity.HomeBudgetCategory;
 import folti.apps.homebudget.entity.HomeBudgetItem;
+import folti.apps.homebudget.entity.HomeBudgetPeriod;
 import folti.apps.homebudget.repository.HomeBudgetItemRepository;
+import folti.apps.homebudget.repository.HomeBudgetPeriodRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -35,15 +38,20 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class HomeBudgetServiceTest {
+  private static final Long PERIOD_ID = 7L;
+
   @Mock
   private HomeBudgetItemRepository itemRepository;
+
+  @Mock
+  private HomeBudgetPeriodRepository periodRepository;
 
   private HomeBudgetService service;
   private TimeZone defaultTimeZone;
 
   @BeforeEach
   void setUp() {
-    service = new HomeBudgetService(itemRepository, new HomeBudgetMapperImpl());
+    service = new HomeBudgetService(itemRepository, periodRepository, new HomeBudgetMapperImpl());
     defaultTimeZone = TimeZone.getDefault();
   }
 
@@ -59,7 +67,20 @@ class HomeBudgetServiceTest {
     item.setAmount(new BigDecimal(amount));
     item.setCategory(category);
     item.setSpentOn(spentOn);
+    item.setPeriodId(PERIOD_ID);
     return item;
+  }
+
+  private void periodExists() {
+    when(periodRepository.existsById(PERIOD_ID)).thenReturn(true);
+  }
+
+  private static HomeBudgetPeriod period(Long id, String start, String end) {
+    var period = new HomeBudgetPeriod();
+    period.setId(id);
+    period.setStartDate(LocalDate.parse(start));
+    period.setEndDate(LocalDate.parse(end));
+    return period;
   }
 
   private static void assertStatus(Runnable action, HttpStatus status, String reason) {
@@ -70,35 +91,109 @@ class HomeBudgetServiceTest {
       });
   }
 
-  @ParameterizedTest
-  @CsvSource({
-    "2026, 11, 2026-11-01, 2026-11-30",
-    "2026, 1, 2026-01-01, 2026-01-31",
-    "2026, 12, 2026-12-01, 2026-12-31",
-    "2024, 2, 2024-02-01, 2024-02-29",
-    "2026, 2, 2026-02-01, 2026-02-28"
-  })
-  void findItemsUsesWholeMonthRange(int year, int month, LocalDate from, LocalDate to) {
-    var items = List.of(item(1L, "Czynsz", "100.00", HomeBudgetCategory.FIXED_COSTS, from));
-    when(itemRepository.findAllBySpentOnBetweenOrderByIdAsc(from, to)).thenReturn(items);
+  @Test
+  void findPeriodsReturnsPeriodsSortedByRepository() {
+    var periods = List.of(period(1L, "2026-10-13", "2026-11-14"));
+    when(periodRepository.findAllByOrderByStartDateAsc()).thenReturn(periods);
 
-    assertThat(service.findItems(year, month)).isSameAs(items);
+    assertThat(service.findPeriods()).isSameAs(periods);
   }
 
   @ParameterizedTest
-  @ValueSource(ints = {0, 13, -1})
-  void findItemsRejectsInvalidMonth(int month) {
-    assertStatus(() -> service.findItems(2026, month), HttpStatus.BAD_REQUEST, "Niepoprawny miesiąc.");
+  @CsvSource({
+    "2026-10-13, 2026-11-14",
+    "2026-11-15, 2026-11-15",
+    "2025-12-31, 2026-01-01"
+  })
+  void createPeriodSavesPeriodWhenNoOverlap(LocalDate start, LocalDate end) {
+    when(periodRepository.existsByStartDateLessThanEqualAndEndDateGreaterThanEqual(end, start)).thenReturn(false);
+    when(periodRepository.save(any(HomeBudgetPeriod.class))).thenAnswer(inv -> inv.getArgument(0));
+
+    var result = service.createPeriod(new CreateHomeBudgetPeriodDto(start, end));
+
+    var captor = ArgumentCaptor.forClass(HomeBudgetPeriod.class);
+    verify(periodRepository).save(captor.capture());
+    assertThat(captor.getValue()).isSameAs(result);
+    assertThat(result.getId()).isNull();
+    assertThat(result.getStartDate()).isEqualTo(start);
+    assertThat(result.getEndDate()).isEqualTo(end);
+  }
+
+  @Test
+  void createPeriodChecksOverlapWithInclusiveBoundaries() {
+    var start = LocalDate.of(2026, 11, 15);
+    var end = LocalDate.of(2026, 12, 14);
+    when(periodRepository.existsByStartDateLessThanEqualAndEndDateGreaterThanEqual(end, start)).thenReturn(true);
+
+    assertStatus(
+      () -> service.createPeriod(new CreateHomeBudgetPeriodDto(start, end)),
+      HttpStatus.CONFLICT,
+      "Okres nakłada się na istniejący okres."
+    );
+    verify(periodRepository).existsByStartDateLessThanEqualAndEndDateGreaterThanEqual(end, start);
+    verify(periodRepository, never()).save(any());
+  }
+
+  @Test
+  void createPeriodRejectsStartAfterEnd() {
+    assertStatus(
+      () -> service.createPeriod(new CreateHomeBudgetPeriodDto(LocalDate.of(2026, 11, 15), LocalDate.of(2026, 11, 14))),
+      HttpStatus.BAD_REQUEST,
+      "Data początku musi być wcześniejsza lub równa dacie końca."
+    );
+    verifyNoInteractions(periodRepository);
+  }
+
+  @ParameterizedTest
+  @CsvSource(value = {
+    "null, 2026-11-14",
+    "2026-10-13, null",
+    "null, null"
+  }, nullValues = "null")
+  void createPeriodRejectsMissingDates(LocalDate start, LocalDate end) {
+    assertStatus(
+      () -> service.createPeriod(new CreateHomeBudgetPeriodDto(start, end)),
+      HttpStatus.BAD_REQUEST,
+      "Daty okresu są wymagane."
+    );
+    verifyNoInteractions(periodRepository);
+  }
+
+  @Test
+  void findItemsReturnsItemsOfPeriod() {
+    periodExists();
+    var items = List.of(item(1L, "Czynsz", "100.00", HomeBudgetCategory.FIXED_COSTS, LocalDate.of(2026, 11, 1)));
+    when(itemRepository.findAllByPeriodIdOrderByIdAsc(PERIOD_ID)).thenReturn(items);
+
+    assertThat(service.findItems(PERIOD_ID)).isSameAs(items);
+  }
+
+  @Test
+  void findItemsReturnsNotFoundForMissingPeriod() {
+    when(periodRepository.existsById(99L)).thenReturn(false);
+
+    assertThatThrownBy(() -> service.findItems(99L))
+      .isInstanceOfSatisfying(ResponseStatusException.class, e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND));
+    verifyNoInteractions(itemRepository);
+  }
+
+  @Test
+  void createItemReturnsNotFoundForMissingPeriod() {
+    when(periodRepository.existsById(99L)).thenReturn(false);
+
+    assertThatThrownBy(() -> service.createItem(99L, new UpsertHomeBudgetItemDto("A", BigDecimal.ONE, HomeBudgetCategory.FIXED_COSTS)))
+      .isInstanceOfSatisfying(ResponseStatusException.class, e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND));
     verifyNoInteractions(itemRepository);
   }
 
   @Test
   void createItemSetsUtcDateAndNormalizesData() {
+    periodExists();
     TimeZone.setDefault(TimeZone.getTimeZone("Pacific/Kiritimati"));
     when(itemRepository.save(any(HomeBudgetItem.class))).thenAnswer(inv -> inv.getArgument(0));
 
     var before = LocalDate.now(ZoneOffset.UTC);
-    var result = service.createItem(new UpsertHomeBudgetItemDto("  Kawa  ", new BigDecimal("12.345"), HomeBudgetCategory.ENTERTAINMENT));
+    var result = service.createItem(PERIOD_ID, new UpsertHomeBudgetItemDto("  Kawa  ", new BigDecimal("12.345"), HomeBudgetCategory.ENTERTAINMENT));
     var after = LocalDate.now(ZoneOffset.UTC);
 
     var captor = ArgumentCaptor.forClass(HomeBudgetItem.class);
@@ -110,6 +205,7 @@ class HomeBudgetServiceTest {
     assertThat(saved.getAmount()).isEqualTo(new BigDecimal("12.35"));
     assertThat(saved.getCategory()).isEqualTo(HomeBudgetCategory.ENTERTAINMENT);
     assertThat(saved.getSpentOn()).isBetween(before, after);
+    assertThat(saved.getPeriodId()).isEqualTo(PERIOD_ID);
   }
 
   @ParameterizedTest
@@ -122,9 +218,10 @@ class HomeBudgetServiceTest {
     "0.01, 0.01"
   })
   void createItemRoundsAmountHalfUpToScale2(String input, String expected) {
+    periodExists();
     when(itemRepository.save(any(HomeBudgetItem.class))).thenAnswer(inv -> inv.getArgument(0));
 
-    var result = service.createItem(new UpsertHomeBudgetItemDto("A", new BigDecimal(input), HomeBudgetCategory.UNEXPECTED));
+    var result = service.createItem(PERIOD_ID, new UpsertHomeBudgetItemDto("A", new BigDecimal(input), HomeBudgetCategory.UNEXPECTED));
 
     assertThat(result.getAmount()).isEqualTo(new BigDecimal(expected));
     assertThat(result.getAmount().scale()).isEqualTo(2);
@@ -134,8 +231,9 @@ class HomeBudgetServiceTest {
   @NullAndEmptySource
   @ValueSource(strings = {"   ", "\t\n"})
   void createItemRejectsBlankName(String name) {
+    periodExists();
     assertStatus(
-      () -> service.createItem(new UpsertHomeBudgetItemDto(name, BigDecimal.TEN, HomeBudgetCategory.FIXED_COSTS)),
+      () -> service.createItem(PERIOD_ID, new UpsertHomeBudgetItemDto(name, BigDecimal.TEN, HomeBudgetCategory.FIXED_COSTS)),
       HttpStatus.BAD_REQUEST,
       "Nazwa jest wymagana."
     );
@@ -145,8 +243,9 @@ class HomeBudgetServiceTest {
   @ParameterizedTest
   @ValueSource(strings = {"0", "0.00", "-1", "-0.01"})
   void createItemRejectsNonPositiveAmount(String amount) {
+    periodExists();
     assertStatus(
-      () -> service.createItem(new UpsertHomeBudgetItemDto("A", new BigDecimal(amount), HomeBudgetCategory.FIXED_COSTS)),
+      () -> service.createItem(PERIOD_ID, new UpsertHomeBudgetItemDto("A", new BigDecimal(amount), HomeBudgetCategory.FIXED_COSTS)),
       HttpStatus.BAD_REQUEST,
       "Kwota musi być większa od zera."
     );
@@ -155,8 +254,9 @@ class HomeBudgetServiceTest {
 
   @Test
   void createItemRejectsNullAmount() {
+    periodExists();
     assertStatus(
-      () -> service.createItem(new UpsertHomeBudgetItemDto("A", null, HomeBudgetCategory.FIXED_COSTS)),
+      () -> service.createItem(PERIOD_ID, new UpsertHomeBudgetItemDto("A", null, HomeBudgetCategory.FIXED_COSTS)),
       HttpStatus.BAD_REQUEST,
       "Kwota musi być większa od zera."
     );
@@ -165,8 +265,9 @@ class HomeBudgetServiceTest {
 
   @Test
   void createItemRejectsMissingCategory() {
+    periodExists();
     assertStatus(
-      () -> service.createItem(new UpsertHomeBudgetItemDto("A", BigDecimal.ONE, null)),
+      () -> service.createItem(PERIOD_ID, new UpsertHomeBudgetItemDto("A", BigDecimal.ONE, null)),
       HttpStatus.BAD_REQUEST,
       "Kategoria jest wymagana."
     );
@@ -189,6 +290,7 @@ class HomeBudgetServiceTest {
     assertThat(result.getAmount()).isEqualTo(new BigDecimal("30.56"));
     assertThat(result.getCategory()).isEqualTo(HomeBudgetCategory.CULTURE_DEVELOPMENT);
     assertThat(result.getSpentOn()).isEqualTo(spentOn);
+    assertThat(result.getPeriodId()).isEqualTo(PERIOD_ID);
   }
 
   @Test
@@ -216,18 +318,20 @@ class HomeBudgetServiceTest {
 
   @Test
   void createItemAcceptsNameWithMaxLength() {
+    periodExists();
     when(itemRepository.save(any(HomeBudgetItem.class))).thenAnswer(inv -> inv.getArgument(0));
     var name = "a".repeat(255);
 
-    var result = service.createItem(new UpsertHomeBudgetItemDto("  " + name + "  ", BigDecimal.ONE, HomeBudgetCategory.FIXED_COSTS));
+    var result = service.createItem(PERIOD_ID, new UpsertHomeBudgetItemDto("  " + name + "  ", BigDecimal.ONE, HomeBudgetCategory.FIXED_COSTS));
 
     assertThat(result.getName()).isEqualTo(name);
   }
 
   @Test
   void createItemRejectsTooLongName() {
+    periodExists();
     assertStatus(
-      () -> service.createItem(new UpsertHomeBudgetItemDto("a".repeat(256), BigDecimal.ONE, HomeBudgetCategory.FIXED_COSTS)),
+      () -> service.createItem(PERIOD_ID, new UpsertHomeBudgetItemDto("a".repeat(256), BigDecimal.ONE, HomeBudgetCategory.FIXED_COSTS)),
       HttpStatus.BAD_REQUEST,
       "Nazwa jest za długa."
     );
@@ -237,8 +341,9 @@ class HomeBudgetServiceTest {
   @ParameterizedTest
   @ValueSource(strings = {"0.004", "0.001", "-0.004"})
   void createItemRejectsAmountRoundedToZero(String amount) {
+    periodExists();
     assertStatus(
-      () -> service.createItem(new UpsertHomeBudgetItemDto("A", new BigDecimal(amount), HomeBudgetCategory.FIXED_COSTS)),
+      () -> service.createItem(PERIOD_ID, new UpsertHomeBudgetItemDto("A", new BigDecimal(amount), HomeBudgetCategory.FIXED_COSTS)),
       HttpStatus.BAD_REQUEST,
       "Kwota musi być większa od zera."
     );
@@ -251,9 +356,10 @@ class HomeBudgetServiceTest {
     "9999999999.994, 9999999999.99"
   })
   void createItemAcceptsMaxAmount(String input, String expected) {
+    periodExists();
     when(itemRepository.save(any(HomeBudgetItem.class))).thenAnswer(inv -> inv.getArgument(0));
 
-    var result = service.createItem(new UpsertHomeBudgetItemDto("A", new BigDecimal(input), HomeBudgetCategory.FIXED_COSTS));
+    var result = service.createItem(PERIOD_ID, new UpsertHomeBudgetItemDto("A", new BigDecimal(input), HomeBudgetCategory.FIXED_COSTS));
 
     assertThat(result.getAmount()).isEqualTo(new BigDecimal(expected));
   }
@@ -261,8 +367,9 @@ class HomeBudgetServiceTest {
   @ParameterizedTest
   @ValueSource(strings = {"9999999999.995", "10000000000", "1E+20"})
   void createItemRejectsTooLargeAmount(String amount) {
+    periodExists();
     assertStatus(
-      () -> service.createItem(new UpsertHomeBudgetItemDto("A", new BigDecimal(amount), HomeBudgetCategory.FIXED_COSTS)),
+      () -> service.createItem(PERIOD_ID, new UpsertHomeBudgetItemDto("A", new BigDecimal(amount), HomeBudgetCategory.FIXED_COSTS)),
       HttpStatus.BAD_REQUEST,
       "Kwota jest za duża."
     );

@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { of, Subject, throwError } from 'rxjs';
-import { TuiMonth } from '@taiga-ui/cdk';
-import { HomeBudgetCategory, HomeBudgetItem } from '@api';
+import { TuiDay, TuiDayRange } from '@taiga-ui/cdk';
+import { HomeBudgetCategory, HomeBudgetItem, HomeBudgetPeriod } from '@api';
 import { HomeBudgetApiService } from './home-budget-api.service';
 import { HomeBudgetService } from './home-budget.service';
 import { HomeBudgetStore } from './home-budget.store';
@@ -13,14 +13,27 @@ function item(id: number, overrides: Partial<HomeBudgetItem> = {}): HomeBudgetIt
     amount: 10,
     category: HomeBudgetCategory.FIXED_COSTS,
     spentOn: '2026-11-16',
+    periodId: 1,
     ...overrides,
   };
 }
+
+function period(id: number, startDate: string, endDate: string): HomeBudgetPeriod {
+  return { id, startDate, endDate };
+}
+
+const PERIODS = [
+  period(1, '2026-09-13', '2026-10-12'),
+  period(2, '2026-10-13', '2026-11-14'),
+  period(3, '2026-11-15', '2026-12-14'),
+];
 
 describe('HomeBudgetService', () => {
   let service: HomeBudgetService;
   let store: HomeBudgetStore;
   let api: {
+    findPeriods: ReturnType<typeof vi.fn>;
+    addPeriod: ReturnType<typeof vi.fn>;
     findItems: ReturnType<typeof vi.fn>;
     addItem: ReturnType<typeof vi.fn>;
     editItem: ReturnType<typeof vi.fn>;
@@ -29,8 +42,10 @@ describe('HomeBudgetService', () => {
 
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(new Date('2026-11-16T12:00:00Z'));
+    vi.setSystemTime(new Date(2026, 10, 16, 12));
     api = {
+      findPeriods: vi.fn(() => of([])),
+      addPeriod: vi.fn(),
       findItems: vi.fn(() => of([])),
       addItem: vi.fn(),
       editItem: vi.fn(),
@@ -47,91 +62,195 @@ describe('HomeBudgetService', () => {
     vi.useRealTimers();
   });
 
+  describe('init', () => {
+    it('bez okresów nie pobiera wydatków i nie wybiera okresu', () => {
+      let result: HomeBudgetItem[] | undefined;
+      service.init().subscribe((e) => (result = e));
+      expect(result).toEqual([]);
+      expect(api.findItems).not.toHaveBeenCalled();
+      expect(store.periods()).toEqual([]);
+      expect(store.selectedPeriodId()).toBeNull();
+      expect(store.items()).toEqual([]);
+    });
+
+    it('wybiera okres obejmujący dzisiejszy dzień', () => {
+      api.findPeriods.mockReturnValue(of([PERIODS[2], PERIODS[0], PERIODS[1]]));
+      api.findItems.mockReturnValue(of([item(1, { periodId: 3 })]));
+      service.init().subscribe();
+      expect(store.periods().map((e) => e.id)).toEqual([1, 2, 3]);
+      expect(api.findItems).toHaveBeenCalledWith(3);
+      expect(store.selectedPeriodId()).toBe(3);
+      expect(store.items().map((e) => e.id)).toEqual([1]);
+    });
+
+    it('traktuje granice okresu włącznie', () => {
+      vi.setSystemTime(new Date(2026, 10, 14, 23));
+      api.findPeriods.mockReturnValue(of(PERIODS));
+      service.init().subscribe();
+      expect(api.findItems).toHaveBeenCalledWith(2);
+
+      vi.setSystemTime(new Date(2026, 9, 13, 0, 30));
+      service.init().subscribe();
+      expect(api.findItems).toHaveBeenLastCalledWith(2);
+    });
+
+    it('wybiera ostatni okres, gdy żaden nie obejmuje dzisiejszego dnia', () => {
+      api.findPeriods.mockReturnValue(of([PERIODS[1], PERIODS[0]]));
+      service.init().subscribe();
+      expect(api.findItems).toHaveBeenCalledWith(2);
+      expect(store.selectedPeriodId()).toBe(2);
+    });
+
+    it('przekazuje błąd pobierania okresów', () => {
+      api.findPeriods.mockReturnValue(throwError(() => new Error('x')));
+      let failed = false;
+      service.init().subscribe({ error: () => (failed = true) });
+      expect(failed).toBe(true);
+      expect(api.findItems).not.toHaveBeenCalled();
+    });
+
+    it('przekazuje błąd pobierania wydatków i zdejmuje loading', () => {
+      api.findPeriods.mockReturnValue(of(PERIODS));
+      api.findItems.mockReturnValue(throwError(() => new Error('x')));
+      let failed = false;
+      service.init().subscribe({ error: () => (failed = true) });
+      expect(failed).toBe(true);
+      expect(store.loading()).toBe(false);
+      expect(store.selectedPeriodId()).toBeNull();
+    });
+  });
+
   describe('loadItems', () => {
-    it('pobiera wydatki z numerem miesiąca liczonym od 1 i zapisuje je w store', () => {
-      api.findItems.mockReturnValue(of([item(1)]));
-      service.loadItems().subscribe();
-      expect(api.findItems).toHaveBeenCalledWith(2026, 11);
+    it('ustawia loading na czas żądania i wybiera okres dopiero po sukcesie', () => {
+      store.setPeriods(PERIODS);
+      store.selectPeriod(1);
+      const response = new Subject<HomeBudgetItem[]>();
+      api.findItems.mockReturnValue(response);
+      service.loadItems(2).subscribe();
+      expect(store.loading()).toBe(true);
+      expect(store.selectedPeriodId()).toBe(1);
+      response.next([item(5, { periodId: 2 })]);
+      response.complete();
+      expect(store.loading()).toBe(false);
+      expect(store.selectedPeriodId()).toBe(2);
+      expect(store.items().map((e) => e.id)).toEqual([5]);
+    });
+
+    it('przy błędzie zostawia poprzedni okres i jego dane', () => {
+      store.setPeriods(PERIODS);
+      store.selectPeriod(1);
+      store.setItems([item(1)]);
+      api.findItems.mockReturnValue(throwError(() => new Error('x')));
+      service.loadItems(2).subscribe({ error: () => undefined });
+      expect(store.selectedPeriodId()).toBe(1);
       expect(store.items().map((e) => e.id)).toEqual([1]);
       expect(store.loading()).toBe(false);
     });
+  });
 
-    it('ustawia loading na czas żądania i zdejmuje go po błędzie', () => {
-      const response = new Subject<HomeBudgetItem[]>();
-      api.findItems.mockReturnValue(response);
-      service.loadItems().subscribe({ error: () => undefined });
-      expect(store.loading()).toBe(true);
-      response.error(new Error('x'));
-      expect(store.loading()).toBe(false);
+  describe('changePeriod', () => {
+    beforeEach(() => {
+      store.setPeriods(PERIODS);
+      store.selectPeriod(2);
     });
 
-    it('pobiera wskazany miesiąc i ustawia go w store dopiero po udanym pobraniu', () => {
-      const response = new Subject<HomeBudgetItem[]>();
-      api.findItems.mockReturnValue(response);
-      service.loadItems(new TuiMonth(2026, 8)).subscribe();
-      expect(api.findItems).toHaveBeenCalledWith(2026, 9);
-      expect(store.month().monthSame(new TuiMonth(2026, 10))).toBe(true);
-      response.next([item(3, { spentOn: '2026-09-10' })]);
-      response.complete();
-      expect(store.month().monthSame(new TuiMonth(2026, 8))).toBe(true);
-      expect(store.items().map((e) => e.id)).toEqual([3]);
+    it('przechodzi do poprzedniego i następnego okresu', () => {
+      service.changePeriod(-1).subscribe();
+      expect(api.findItems).toHaveBeenLastCalledWith(1);
+      expect(store.selectedPeriodId()).toBe(1);
+      service.changePeriod(1).subscribe();
+      service.changePeriod(1).subscribe();
+      expect(api.findItems).toHaveBeenLastCalledWith(3);
+      expect(store.selectedPeriodId()).toBe(3);
     });
 
-    it('przy błędzie zostawia poprzedni miesiąc i jego dane', () => {
-      store.setItems([item(1)]);
+    it('nie wychodzi poza zakres okresów', () => {
+      store.selectPeriod(1);
+      let completed = false;
+      service.changePeriod(-1).subscribe({ complete: () => (completed = true) });
+      expect(completed).toBe(true);
+      store.selectPeriod(3);
+      service.changePeriod(1).subscribe();
+      service.changePeriod(5).subscribe();
+      expect(api.findItems).not.toHaveBeenCalled();
+      expect(store.selectedPeriodId()).toBe(3);
+    });
+
+    it('nic nie robi bez wybranego okresu', () => {
+      store.selectPeriod(null);
+      service.changePeriod(1).subscribe();
+      expect(api.findItems).not.toHaveBeenCalled();
+    });
+
+    it('przy błędzie zostaje w bieżącym okresie', () => {
+      store.setItems([item(1, { periodId: 2 })]);
       api.findItems.mockReturnValue(throwError(() => new Error('x')));
-      let failed = false;
-      service.loadItems(new TuiMonth(2026, 8)).subscribe({ error: () => (failed = true) });
-      expect(failed).toBe(true);
-      expect(store.month().monthSame(new TuiMonth(2026, 10))).toBe(true);
+      service.changePeriod(1).subscribe({ error: () => undefined });
+      expect(store.selectedPeriodId()).toBe(2);
       expect(store.items().map((e) => e.id)).toEqual([1]);
     });
   });
 
-  describe('changeMonth', () => {
-    it('przechodzi do poprzedniego miesiąca i ładuje jego wydatki', () => {
-      service.changeMonth(-1).subscribe();
-      expect(store.month().monthSame(new TuiMonth(2026, 9))).toBe(true);
-      expect(api.findItems).toHaveBeenCalledWith(2026, 10);
-      expect(store.isCurrentMonth()).toBe(false);
-    });
+  describe('addPeriod', () => {
+    const range = new TuiDayRange(new TuiDay(2026, 11, 15), new TuiDay(2027, 0, 14));
 
-    it('przy błędzie pobierania zostaje w poprzednim miesiącu z jego danymi', () => {
-      store.setItems([item(1)]);
-      api.findItems.mockReturnValue(throwError(() => new Error('x')));
-      service.changeMonth(-1).subscribe({ error: () => undefined });
-      expect(api.findItems).toHaveBeenCalledWith(2026, 10);
-      expect(store.month().monthSame(new TuiMonth(2026, 10))).toBe(true);
-      expect(store.isCurrentMonth()).toBe(true);
-      expect(store.items().map((e) => e.id)).toEqual([1]);
+    it('wysyła daty w formacie ISO, dodaje okres i przełącza na niego', () => {
+      store.setPeriods(PERIODS);
+      store.selectPeriod(3);
+      store.setItems([item(1, { periodId: 3 })]);
+      const created = period(4, '2026-12-15', '2027-01-14');
+      api.addPeriod.mockReturnValue(of(created));
+      let result: HomeBudgetPeriod | undefined;
+      service.addPeriod(range).subscribe((e) => (result = e));
+      expect(api.addPeriod).toHaveBeenCalledWith({ startDate: '2026-12-15', endDate: '2027-01-14' });
+      expect(result).toEqual(created);
+      expect(store.periods().map((e) => e.id)).toEqual([1, 2, 3, 4]);
+      expect(store.selectedPeriodId()).toBe(4);
+      expect(store.items()).toEqual([]);
+      expect(api.findItems).not.toHaveBeenCalled();
       expect(store.loading()).toBe(false);
     });
 
-    it('przechodzi przez granicę roku', () => {
-      store.setMonth(new TuiMonth(2026, 0));
-      service.changeMonth(-1).subscribe();
-      expect(api.findItems).toHaveBeenCalledWith(2025, 12);
+    it('dodaje okres wcześniejszy niż istniejące w kolejności dat i wybiera go', () => {
+      store.setPeriods([PERIODS[1], PERIODS[2]]);
+      store.selectPeriod(3);
+      api.addPeriod.mockReturnValue(of(PERIODS[0]));
+      service.addPeriod(new TuiDayRange(new TuiDay(2026, 8, 13), new TuiDay(2026, 9, 12))).subscribe();
+      expect(store.periods().map((e) => e.id)).toEqual([1, 2, 3]);
+      expect(store.selectedPeriodId()).toBe(1);
+      expect(store.hasPrevious()).toBe(false);
+      expect(store.hasNext()).toBe(true);
     });
 
-    it('nie pozwala wyjść za bieżący miesiąc', () => {
-      let completed = false;
-      service.changeMonth(1).subscribe({ complete: () => (completed = true) });
-      expect(completed).toBe(true);
-      expect(store.month().monthSame(new TuiMonth(2026, 10))).toBe(true);
-      expect(api.findItems).not.toHaveBeenCalled();
+    it('pierwszy okres staje się wybranym, gdy wcześniej nie było żadnego', () => {
+      api.addPeriod.mockReturnValue(of(period(1, '2026-11-16', '2026-12-15')));
+      service.addPeriod(new TuiDayRange(new TuiDay(2026, 10, 16), new TuiDay(2026, 11, 15))).subscribe();
+      expect(store.periods().map((e) => e.id)).toEqual([1]);
+      expect(store.selectedPeriodId()).toBe(1);
+      expect(store.items()).toEqual([]);
     });
 
-    it('pozwala wrócić do bieżącego miesiąca', () => {
-      store.setMonth(new TuiMonth(2026, 9));
-      service.changeMonth(1).subscribe();
-      expect(store.isCurrentMonth()).toBe(true);
-      expect(api.findItems).toHaveBeenCalledWith(2026, 11);
+    it('nie zmienia stanu przed odpowiedzią serwera', () => {
+      store.setPeriods(PERIODS);
+      store.selectPeriod(3);
+      const response = new Subject<HomeBudgetPeriod>();
+      api.addPeriod.mockReturnValue(response);
+      service.addPeriod(range).subscribe();
+      expect(store.periods().length).toBe(3);
+      expect(store.selectedPeriodId()).toBe(3);
+      response.next(period(4, '2026-12-15', '2027-01-14'));
+      expect(store.selectedPeriodId()).toBe(4);
     });
 
-    it('nie pozwala przeskoczyć za bieżący miesiąc większym offsetem', () => {
-      store.setMonth(new TuiMonth(2026, 9));
-      service.changeMonth(2).subscribe();
-      expect(store.month().monthSame(new TuiMonth(2026, 9))).toBe(true);
+    it('przy błędzie nie zmienia okresów ani wyboru', () => {
+      store.setPeriods(PERIODS);
+      store.selectPeriod(3);
+      api.addPeriod.mockReturnValue(throwError(() => new Error('x')));
+      let failed = false;
+      service.addPeriod(range).subscribe({ error: () => (failed = true) });
+      expect(failed).toBe(true);
+      expect(store.periods().length).toBe(3);
+      expect(store.selectedPeriodId()).toBe(3);
       expect(api.findItems).not.toHaveBeenCalled();
     });
   });
@@ -139,34 +258,37 @@ describe('HomeBudgetService', () => {
   describe('addItem', () => {
     const dto = { name: 'Kawa', amount: 12.5, category: HomeBudgetCategory.ENTERTAINMENT };
 
-    it('dopisuje wydatek do widoku w bieżącym miesiącu', () => {
-      api.addItem.mockReturnValue(of(item(5, dto)));
+    it('dodaje wydatek do wybranego okresu', () => {
+      store.setPeriods(PERIODS);
+      store.selectPeriod(2);
+      api.addItem.mockReturnValue(of(item(5, { ...dto, periodId: 2 })));
       service.addItem(dto).subscribe();
-      expect(api.addItem).toHaveBeenCalledWith(dto);
+      expect(api.addItem).toHaveBeenCalledWith(2, dto);
       expect(store.items().map((e) => e.id)).toEqual([5]);
     });
 
-    it('nie dopisuje wydatku do widoku poprzedniego miesiąca', () => {
-      store.setMonth(new TuiMonth(2026, 9));
-      api.addItem.mockReturnValue(of(item(5, dto)));
-      service.addItem(dto).subscribe();
-      expect(store.items()).toEqual([]);
+    it('nie wysyła żądania bez wybranego okresu', () => {
+      let completed = false;
+      service.addItem(dto).subscribe({ complete: () => (completed = true) });
+      expect(completed).toBe(true);
+      expect(api.addItem).not.toHaveBeenCalled();
     });
 
-    it('nie dopisuje wydatku, którego data należy do innego miesiąca niż widok', () => {
-      api.addItem.mockReturnValue(of(item(5, { ...dto, spentOn: '2026-12-01' })));
+    it('nie dopisuje wydatku, gdy w międzyczasie zmieniono okres', () => {
+      store.setPeriods(PERIODS);
+      store.selectPeriod(2);
+      const response = new Subject<HomeBudgetItem>();
+      api.addItem.mockReturnValue(response);
       service.addItem(dto).subscribe();
+      store.selectPeriod(3);
+      response.next(item(5, { ...dto, periodId: 2 }));
+      response.complete();
       expect(store.items()).toEqual([]);
-    });
-
-    it('dopisuje wydatek do widoku miesiąca zgodnego z datą wydatku', () => {
-      store.setMonth(new TuiMonth(2026, 11));
-      api.addItem.mockReturnValue(of(item(5, { ...dto, spentOn: '2026-12-01' })));
-      service.addItem(dto).subscribe();
-      expect(store.items().map((e) => e.id)).toEqual([5]);
     });
 
     it('nie zmienia widoku po błędzie', () => {
+      store.setPeriods(PERIODS);
+      store.selectPeriod(2);
       api.addItem.mockReturnValue(throwError(() => new Error('x')));
       service.addItem(dto).subscribe({ error: () => undefined });
       expect(store.items()).toEqual([]);

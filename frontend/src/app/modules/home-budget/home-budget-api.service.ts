@@ -1,18 +1,26 @@
 import { inject, Service } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { HomeBudgetItem, UpsertHomeBudgetItemDto } from '@api';
+import { CreateHomeBudgetPeriodDto, HomeBudgetItem, HomeBudgetPeriod, UpsertHomeBudgetItemDto } from '@api';
 
 @Service()
 export class HomeBudgetApiService {
   private http = inject(HttpClient);
 
-  findItems(year: number, month: number): Observable<HomeBudgetItem[]> {
-    return this.http.get<HomeBudgetItem[]>(`/home-budget/items`, { params: { year, month } });
+  findPeriods(): Observable<HomeBudgetPeriod[]> {
+    return this.http.get<HomeBudgetPeriod[]>(`/home-budget/periods`);
   }
 
-  addItem(dto: UpsertHomeBudgetItemDto): Observable<HomeBudgetItem> {
-    return this.http.post<HomeBudgetItem>(`/home-budget/items`, dto);
+  addPeriod(dto: CreateHomeBudgetPeriodDto): Observable<HomeBudgetPeriod> {
+    return this.http.post<HomeBudgetPeriod>(`/home-budget/periods`, dto);
+  }
+
+  findItems(periodId: number): Observable<HomeBudgetItem[]> {
+    return this.http.get<HomeBudgetItem[]>(`/home-budget/periods/${periodId}/items`);
+  }
+
+  addItem(periodId: number, dto: UpsertHomeBudgetItemDto): Observable<HomeBudgetItem> {
+    return this.http.post<HomeBudgetItem>(`/home-budget/periods/${periodId}/items`, dto);
   }
 
   editItem(itemId: number, dto: UpsertHomeBudgetItemDto): Observable<HomeBudgetItem> {

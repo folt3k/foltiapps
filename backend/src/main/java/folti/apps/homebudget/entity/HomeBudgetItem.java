@@ -31,4 +31,7 @@ public class HomeBudgetItem {
 
   @Column(name = "spent_on", nullable = false)
   private LocalDate spentOn;
+
+  @Column(name = "period_id", nullable = false)
+  private Long periodId;
 }

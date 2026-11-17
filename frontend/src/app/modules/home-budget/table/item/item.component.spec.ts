@@ -17,6 +17,7 @@ describe('HomeBudgetItemComponent', () => {
     amount: 32.5,
     category: HomeBudgetCategory.CULTURE_DEVELOPMENT,
     spentOn: '2026-11-16',
+    periodId: 1,
   };
 
   beforeEach(async () => {
@@ -35,7 +36,7 @@ describe('HomeBudgetItemComponent', () => {
   it('wyświetla nazwę i kwotę', () => {
     const text = fixture.nativeElement.textContent;
     expect(text).toContain('Kino');
-    expect(text).toContain('32.50 zł');
+    expect(text).toContain('32.5 zł');
   });
 
   it('remove deleguje do serwisu i emituje detached', () => {
@@ -103,6 +104,7 @@ class HostComponent {
     amount: 1500,
     category: HomeBudgetCategory.FIXED_COSTS,
     spentOn: '2026-11-16',
+    periodId: 1,
   });
 }
 

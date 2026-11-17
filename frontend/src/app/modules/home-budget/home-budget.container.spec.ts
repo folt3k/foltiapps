@@ -8,23 +8,24 @@ import { HomeBudgetStore } from './home-budget.store';
 
 describe('HomeBudgetContainer', () => {
   let fixture: ComponentFixture<HomeBudgetContainer>;
+  let el: HTMLElement;
   let store: HomeBudgetStore;
   let responses: Subject<HomeBudgetItem[]>[];
-  let service: { loadItems: ReturnType<typeof vi.fn>; changeMonth: ReturnType<typeof vi.fn> };
+  let service: { init: ReturnType<typeof vi.fn>; changePeriod: ReturnType<typeof vi.fn> };
 
   function alert(): HTMLElement | null {
-    return fixture.nativeElement.querySelector('[role="alert"]');
+    return el.querySelector('[role="alert"]');
   }
 
   beforeEach(async () => {
     responses = [];
     service = {
-      loadItems: vi.fn(() => {
+      init: vi.fn(() => {
         const response = new Subject<HomeBudgetItem[]>();
         responses.push(response);
         return response;
       }),
-      changeMonth: vi.fn(),
+      changePeriod: vi.fn(),
     };
     await TestBed.configureTestingModule({
       imports: [HomeBudgetContainer],
@@ -33,23 +34,40 @@ describe('HomeBudgetContainer', () => {
 
     store = TestBed.inject(HomeBudgetStore);
     fixture = TestBed.createComponent(HomeBudgetContainer);
+    el = fixture.nativeElement;
     fixture.detectChanges();
   });
 
-  it('ładuje wydatki przy starcie i oznacza store jako zainicjalizowany', async () => {
-    expect(service.loadItems).toHaveBeenCalledTimes(1);
+  it('inicjalizuje dane przy starcie i pokazuje loader do czasu odpowiedzi', () => {
+    expect(service.init).toHaveBeenCalledTimes(1);
     expect(store.initialized()).toBe(false);
-    expect(fixture.nativeElement.querySelector('fa-home-budget-table')).toBeNull();
-    expect(fixture.nativeElement.querySelector('tui-loader')).not.toBeNull();
+    expect(el.querySelector('fa-home-budget-table')).toBeNull();
+    expect(el.querySelector('tui-loader')).not.toBeNull();
     expect(alert()).toBeNull();
+  });
 
+  it('bez okresów pokazuje pusty stan z przyciskiem dodania okresu', async () => {
     responses[0].next([]);
     await fixture.whenStable();
 
     expect(store.initialized()).toBe(true);
-    expect(fixture.componentInstance.loadError()).toBe(false);
-    expect(fixture.nativeElement.querySelector('fa-home-budget-month-switcher')).not.toBeNull();
-    expect(fixture.nativeElement.querySelector('fa-home-budget-table')).not.toBeNull();
+    expect(el.textContent).toContain('Nie masz jeszcze żadnego okresu wydatkowego.');
+    expect(el.querySelector('fa-home-budget-add-period')?.textContent).toContain(
+      'Dodaj nowy okres wydatkowy',
+    );
+    expect(el.querySelector('fa-home-budget-period-switcher')).toBeNull();
+    expect(el.querySelector('fa-home-budget-table')).toBeNull();
+  });
+
+  it('z okresami pokazuje przełącznik okresów i tabelę', async () => {
+    store.setPeriods([{ id: 1, startDate: '2026-10-13', endDate: '2026-11-14' }]);
+    store.selectPeriod(1);
+    responses[0].next([]);
+    await fixture.whenStable();
+
+    expect(el.querySelector('fa-home-budget-period-switcher')).not.toBeNull();
+    expect(el.querySelector('fa-home-budget-table')).not.toBeNull();
+    expect(el.textContent).not.toContain('Nie masz jeszcze żadnego okresu wydatkowego.');
   });
 
   it('po błędzie pokazuje komunikat z przyciskiem ponowienia zamiast tabeli', async () => {
@@ -60,25 +78,23 @@ describe('HomeBudgetContainer', () => {
     expect(store.initialized()).toBe(false);
     expect(alert()?.textContent).toContain('Nie udało się wczytać wydatków.');
     expect(alert()?.querySelector('button')?.textContent).toContain('Spróbuj ponownie');
-    expect(fixture.nativeElement.querySelector('fa-home-budget-table')).toBeNull();
+    expect(el.querySelector('fa-home-budget-table')).toBeNull();
   });
 
-  it('przycisk ponowienia ładuje wydatki ponownie i po sukcesie pokazuje tabelę', async () => {
+  it('przycisk ponowienia inicjalizuje dane ponownie', async () => {
     responses[0].error(new Error('x'));
     await fixture.whenStable();
 
     alert()!.querySelector('button')!.click();
     await fixture.whenStable();
 
-    expect(service.loadItems).toHaveBeenCalledTimes(2);
+    expect(service.init).toHaveBeenCalledTimes(2);
     expect(fixture.componentInstance.loadError()).toBe(false);
     expect(alert()).toBeNull();
 
     responses[1].next([]);
     await fixture.whenStable();
-
     expect(store.initialized()).toBe(true);
-    expect(fixture.nativeElement.querySelector('fa-home-budget-table')).not.toBeNull();
   });
 
   it('ponowny błąd znowu pokazuje komunikat', async () => {

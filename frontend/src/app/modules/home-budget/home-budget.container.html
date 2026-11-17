@@ -1,9 +1,16 @@
 @if (store.initialized()) {
   <div class="mx-auto max-w-6xl">
-    <fa-home-budget-month-switcher />
-    <tui-loader class="mt-6" [overlay]="true" [loading]="store.loading()">
-      <fa-home-budget-table />
-    </tui-loader>
+    @if (store.hasPeriods()) {
+      <fa-home-budget-period-switcher />
+      <tui-loader class="mt-6" [overlay]="true" [loading]="store.loading()">
+        <fa-home-budget-table />
+      </tui-loader>
+    } @else {
+      <div class="mx-auto mt-10 flex max-w-md flex-col items-center gap-4 text-center">
+        <p>Nie masz jeszcze żadnego okresu wydatkowego.</p>
+        <fa-home-budget-add-period appearance="primary" />
+      </div>
+    }
   </div>
 } @else if (loadError()) {
   <div class="mx-auto mt-10 flex max-w-md flex-col items-center gap-4 text-center" role="alert">

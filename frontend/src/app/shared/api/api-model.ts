@@ -1,6 +1,11 @@
 /* tslint:disable */
 /* eslint-disable */
 
+export interface CreateHomeBudgetPeriodDto {
+    endDate: string;
+    startDate: string;
+}
+
 export interface ExpenserItem {
     done: boolean;
     id: number;
@@ -13,7 +18,14 @@ export interface HomeBudgetItem {
     category: HomeBudgetCategory;
     id: number;
     name: string;
+    periodId: number;
     spentOn: string;
+}
+
+export interface HomeBudgetPeriod {
+    endDate: string;
+    id: number;
+    startDate: string;
 }
 
 export interface MoveTodoTaskDto {

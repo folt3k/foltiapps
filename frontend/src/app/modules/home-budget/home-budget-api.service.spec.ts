@@ -21,22 +21,35 @@ describe('HomeBudgetApiService', () => {
     http.verify();
   });
 
-  it('findItems wysyła rok i miesiąc w parametrach', () => {
-    service.findItems(2026, 11).subscribe();
-    const req = http.expectOne((r) => r.url === '/home-budget/items');
-    expect(req.request.method).toBe('GET');
-    expect(req.request.params.get('year')).toBe('2026');
-    expect(req.request.params.get('month')).toBe('11');
-    req.flush([]);
+  it('findPeriods i addPeriod używają adresu okresów', () => {
+    service.findPeriods().subscribe();
+    const get = http.expectOne('/home-budget/periods');
+    expect(get.request.method).toBe('GET');
+    get.flush([]);
+
+    const periodDto = { startDate: '2026-10-13', endDate: '2026-11-14' };
+    service.addPeriod(periodDto).subscribe();
+    const post = http.expectOne('/home-budget/periods');
+    expect(post.request.method).toBe('POST');
+    expect(post.request.body).toEqual(periodDto);
+    post.flush({ id: 1, ...periodDto });
   });
 
-  it('addItem, editItem i removeItem używają poprawnych metod i adresów', () => {
-    service.addItem(dto).subscribe();
-    const post = http.expectOne('/home-budget/items');
+  it('findItems i addItem używają adresu wydatków okresu', () => {
+    service.findItems(5).subscribe();
+    const get = http.expectOne('/home-budget/periods/5/items');
+    expect(get.request.method).toBe('GET');
+    expect(get.request.params.keys()).toEqual([]);
+    get.flush([]);
+
+    service.addItem(5, dto).subscribe();
+    const post = http.expectOne('/home-budget/periods/5/items');
     expect(post.request.method).toBe('POST');
     expect(post.request.body).toEqual(dto);
     post.flush({});
+  });
 
+  it('editItem i removeItem używają adresu wydatku', () => {
     service.editItem(3, dto).subscribe();
     const put = http.expectOne('/home-budget/items/3');
     expect(put.request.method).toBe('PUT');

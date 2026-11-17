@@ -1,20 +1,38 @@
 import { inject, Service } from '@angular/core';
-import { EMPTY, finalize, Observable, tap } from 'rxjs';
-import { TuiMonth } from '@taiga-ui/cdk';
-import { HomeBudgetItem, UpsertHomeBudgetItemDto } from '@api';
+import { EMPTY, finalize, Observable, of, switchMap, tap } from 'rxjs';
+import { TuiDay, TuiDayRange } from '@taiga-ui/cdk';
+import { HomeBudgetItem, HomeBudgetPeriod, UpsertHomeBudgetItemDto } from '@api';
 import { HomeBudgetApiService } from './home-budget-api.service';
 import { HomeBudgetStore } from './home-budget.store';
+import { toIsoDate, toTuiDay } from './home-budget.models';
 
 @Service()
 export class HomeBudgetService {
   private apiService = inject(HomeBudgetApiService);
   private store = inject(HomeBudgetStore);
 
-  loadItems(month: TuiMonth = this.store.month()): Observable<HomeBudgetItem[]> {
+  init(): Observable<HomeBudgetItem[]> {
+    return this.apiService.findPeriods().pipe(
+      tap((periods) => {
+        this.store.setPeriods(periods);
+      }),
+      switchMap(() => {
+        const period = this.findInitialPeriod(this.store.periods(), TuiDay.currentLocal());
+        if (!period) {
+          this.store.selectPeriod(null);
+          this.store.setItems([]);
+          return of([]);
+        }
+        return this.loadItems(period.id);
+      }),
+    );
+  }
+
+  loadItems(periodId: number): Observable<HomeBudgetItem[]> {
     this.store.setLoading(true);
-    return this.apiService.findItems(month.year, month.month + 1).pipe(
+    return this.apiService.findItems(periodId).pipe(
       tap((items) => {
-        this.store.setMonth(month);
+        this.store.selectPeriod(periodId);
         this.store.setItems(items);
       }),
       finalize(() => {
@@ -23,18 +41,32 @@ export class HomeBudgetService {
     );
   }
 
-  changeMonth(offset: number): Observable<HomeBudgetItem[]> {
-    const next = this.store.month().append({ month: offset });
-    if (!next.monthSameOrBefore(TuiMonth.currentUtc())) {
+  changePeriod(offset: number): Observable<HomeBudgetItem[]> {
+    const next = this.store.periods()[this.store.selectedIndex() + offset];
+    if (this.store.selectedIndex() < 0 || !next) {
       return EMPTY;
     }
-    return this.loadItems(next);
+    return this.loadItems(next.id);
+  }
+
+  addPeriod(range: TuiDayRange): Observable<HomeBudgetPeriod> {
+    return this.apiService.addPeriod({ startDate: toIsoDate(range.from), endDate: toIsoDate(range.to) }).pipe(
+      tap((period) => {
+        this.store.addPeriod(period);
+        this.store.selectPeriod(period.id);
+        this.store.setItems([]);
+      }),
+    );
   }
 
   addItem(dto: UpsertHomeBudgetItemDto): Observable<HomeBudgetItem> {
-    return this.apiService.addItem(dto).pipe(
+    const periodId = this.store.selectedPeriodId();
+    if (periodId === null) {
+      return EMPTY;
+    }
+    return this.apiService.addItem(periodId, dto).pipe(
       tap((item) => {
-        if (this.store.isInMonth(item.spentOn)) {
+        if (item.periodId === this.store.selectedPeriodId()) {
           this.store.addItem(item);
         }
       }),
@@ -63,5 +95,12 @@ export class HomeBudgetService {
         this.store.setItemLoading(itemId, false);
       }),
     );
+  }
+
+  private findInitialPeriod(periods: HomeBudgetPeriod[], today: TuiDay): HomeBudgetPeriod | null {
+    const current = periods.find(
+      (e) => toTuiDay(e.startDate).daySameOrBefore(today) && today.daySameOrBefore(toTuiDay(e.endDate)),
+    );
+    return current ?? periods.at(-1) ?? null;
   }
 }

@@ -16,6 +16,7 @@ describe('HomeBudgetEditItemComponent', () => {
     amount: 1200,
     category: HomeBudgetCategory.FIXED_COSTS,
     spentOn: '2026-11-16',
+    periodId: 1,
   };
 
   beforeEach(async () => {

@@ -1,7 +1,9 @@
 package folti.apps.homebudget;
 
+import folti.apps.homebudget.dto.CreateHomeBudgetPeriodDto;
 import folti.apps.homebudget.dto.UpsertHomeBudgetItemDto;
 import folti.apps.homebudget.entity.HomeBudgetItem;
+import folti.apps.homebudget.entity.HomeBudgetPeriod;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -13,14 +15,24 @@ import java.util.List;
 public class HomeBudgetController {
   private final HomeBudgetService homeBudgetService;
 
-  @GetMapping("/items")
-  List<HomeBudgetItem> findItems(@RequestParam int year, @RequestParam int month) {
-    return this.homeBudgetService.findItems(year, month);
+  @GetMapping("/periods")
+  List<HomeBudgetPeriod> findPeriods() {
+    return this.homeBudgetService.findPeriods();
   }
 
-  @PostMapping("/items")
-  HomeBudgetItem createItem(@RequestBody UpsertHomeBudgetItemDto dto) {
-    return this.homeBudgetService.createItem(dto);
+  @PostMapping("/periods")
+  HomeBudgetPeriod createPeriod(@RequestBody CreateHomeBudgetPeriodDto dto) {
+    return this.homeBudgetService.createPeriod(dto);
+  }
+
+  @GetMapping("/periods/{id}/items")
+  List<HomeBudgetItem> findItems(@PathVariable Long id) {
+    return this.homeBudgetService.findItems(id);
+  }
+
+  @PostMapping("/periods/{id}/items")
+  HomeBudgetItem createItem(@PathVariable Long id, @RequestBody UpsertHomeBudgetItemDto dto) {
+    return this.homeBudgetService.createItem(id, dto);
   }
 
   @PutMapping("/items/{id}")

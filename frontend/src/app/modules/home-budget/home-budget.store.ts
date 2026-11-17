@@ -1,10 +1,9 @@
 import { computed, Service, signal } from '@angular/core';
-import { TuiMonth } from '@taiga-ui/cdk';
-import { HomeBudgetCategory, HomeBudgetItem } from '@api';
+import { HomeBudgetCategory, HomeBudgetItem, HomeBudgetPeriod } from '@api';
 import {
   HOME_BUDGET_CATEGORIES,
   HOME_BUDGET_CATEGORY_META,
-  HOME_BUDGET_MONTH_LABELS,
+  formatPeriodLabel,
   HomeBudgetCategoryMeta,
 } from './home-budget.models';
 
@@ -29,17 +28,36 @@ function sumAmounts(items: HomeBudgetItem[]): number {
   return items.reduce((total, item) => total + Math.round(item.amount * 100), 0) / 100;
 }
 
+function sortPeriods(periods: HomeBudgetPeriod[]): HomeBudgetPeriod[] {
+  return [...periods].sort((a, b) => a.startDate.localeCompare(b.startDate));
+}
+
 @Service()
 export class HomeBudgetStore {
   private _items = signal<UiHomeBudgetItem[]>([]);
   private _initialized = signal(false);
   private _loading = signal(false);
-  private _month = signal(TuiMonth.currentUtc());
+  private _periods = signal<HomeBudgetPeriod[]>([]);
+  private _selectedPeriodId = signal<number | null>(null);
 
   items = this._items.asReadonly();
   initialized = this._initialized.asReadonly();
   loading = this._loading.asReadonly();
-  month = this._month.asReadonly();
+  periods = this._periods.asReadonly();
+  selectedPeriodId = this._selectedPeriodId.asReadonly();
+
+  selectedIndex = computed(() => this._periods().findIndex((e) => e.id === this._selectedPeriodId()));
+  selectedPeriod = computed<HomeBudgetPeriod | null>(() => this._periods()[this.selectedIndex()] ?? null);
+  hasPeriods = computed(() => this._periods().length > 0);
+  hasPrevious = computed(() => this.selectedIndex() > 0);
+  hasNext = computed(() => {
+    const index = this.selectedIndex();
+    return index >= 0 && index < this._periods().length - 1;
+  });
+  periodLabel = computed(() => {
+    const period = this.selectedPeriod();
+    return period ? formatPeriodLabel(period) : '';
+  });
 
   columns = computed<HomeBudgetColumn[]>(() => {
     const items = this._items();
@@ -67,17 +85,6 @@ export class HomeBudgetStore {
     );
   });
   total = computed(() => sumAmounts(this._items()));
-  isCurrentMonth = computed(() => this._month().monthSame(TuiMonth.currentUtc()));
-  monthLabel = computed(() => {
-    const month = this._month();
-    return `${HOME_BUDGET_MONTH_LABELS[month.month]} ${month.year}`;
-  });
-
-  isInMonth(date: string): boolean {
-    const [year, month] = date.split('-').map(Number);
-    const current = this._month();
-    return current.year === year && current.month + 1 === month;
-  }
 
   setInitialized(): void {
     this._initialized.set(true);
@@ -87,8 +94,16 @@ export class HomeBudgetStore {
     this._loading.set(loading);
   }
 
-  setMonth(month: TuiMonth): void {
-    this._month.set(month);
+  setPeriods(periods: HomeBudgetPeriod[]): void {
+    this._periods.set(sortPeriods(periods));
+  }
+
+  addPeriod(period: HomeBudgetPeriod): void {
+    this._periods.update((curr) => sortPeriods([...curr, period]));
+  }
+
+  selectPeriod(periodId: number | null): void {
+    this._selectedPeriodId.set(periodId);
   }
 
   setItems(items: HomeBudgetItem[]): void {

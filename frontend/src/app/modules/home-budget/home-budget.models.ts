@@ -1,4 +1,5 @@
-import { HomeBudgetCategory } from '@api';
+import { TuiDay, TuiDayRange } from '@taiga-ui/cdk';
+import { HomeBudgetCategory, HomeBudgetPeriod } from '@api';
 
 export interface HomeBudgetCategoryMeta {
   label: string;
@@ -46,21 +47,29 @@ export const HOME_BUDGET_CATEGORIES: HomeBudgetCategory[] = [
   HomeBudgetCategory.UNEXPECTED,
 ];
 
+export const HOME_BUDGET_PERIOD_HEADING_ID = 'home-budget-period-heading';
+
 export const HOME_BUDGET_MAX_NAME_LENGTH = 255;
 export const HOME_BUDGET_MIN_AMOUNT = 0.01;
 export const HOME_BUDGET_MAX_AMOUNT = 9999999999.99;
 
-export const HOME_BUDGET_MONTH_LABELS = [
-  'Styczeń',
-  'Luty',
-  'Marzec',
-  'Kwiecień',
-  'Maj',
-  'Czerwiec',
-  'Lipiec',
-  'Sierpień',
-  'Wrzesień',
-  'Październik',
-  'Listopad',
-  'Grudzień',
-];
+export function toTuiDay(date: string): TuiDay {
+  return TuiDay.jsonParse(date);
+}
+
+export function toIsoDate(day: TuiDay): string {
+  return day.toJSON();
+}
+
+export function formatPeriodLabel(period: Pick<HomeBudgetPeriod, 'startDate' | 'endDate'>): string {
+  return `${toTuiDay(period.startDate).toString()} – ${toTuiDay(period.endDate).toString()}`;
+}
+
+export function suggestNextPeriodRange(periods: readonly HomeBudgetPeriod[], today: TuiDay): TuiDayRange {
+  const last = periods.reduce<TuiDay | null>((latest, period) => {
+    const end = toTuiDay(period.endDate);
+    return latest === null || end.dayAfter(latest) ? end : latest;
+  }, null);
+  const from = last ? last.append({ day: 1 }) : today;
+  return new TuiDayRange(from, from.append({ month: 1 }).append({ day: -1 }));
+}
