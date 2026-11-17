@@ -1,0 +1,44 @@
+<div class="flex flex-wrap items-center justify-between gap-4">
+  <div class="flex items-center gap-4">
+    <button
+      tuiIconButton
+      appearance="surface"
+      type="button"
+      iconStart="@tui.chevron-left"
+      size="s"
+      [disabled]="store.loading() || !store.hasPrevious()"
+      (click)="changePeriod(-1)"
+    >
+      Poprzedni okres
+    </button>
+
+    <h2
+      [id]="headingId"
+      class="min-w-56 text-center text-xl font-semibold outline-none"
+      tabindex="-1"
+      aria-live="polite"
+    >
+      {{ store.periodLabel() }}
+    </h2>
+
+    <button
+      tuiIconButton
+      appearance="surface"
+      type="button"
+      iconStart="@tui.chevron-right"
+      size="s"
+      [disabled]="store.loading() || !store.hasNext()"
+      (click)="changePeriod(1)"
+    >
+      Następny okres
+    </button>
+  </div>
+
+  <fa-home-budget-add-period />
+</div>
+
+@if (loadError()) {
+  <p class="mt-2 text-center text-(--tui-text-negative)" role="alert">
+    Nie udało się wczytać wybranego okresu. Spróbuj ponownie.
+  </p>
+}

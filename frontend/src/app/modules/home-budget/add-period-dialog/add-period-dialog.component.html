@@ -1,0 +1,18 @@
+<form class="flex flex-col gap-4" [formGroup]="form" (ngSubmit)="submit()">
+  <tui-textfield [disabledItemHandler]="disabledItemHandler()">
+    <label tuiLabel for="home-budget-period-range">Zakres dat okresu</label>
+    <input id="home-budget-period-range" tuiInputDateRange formControlName="range" />
+    <tui-calendar-range *tuiDropdown />
+  </tui-textfield>
+
+  @if (error(); as message) {
+    <p class="text-(--tui-text-negative)" role="alert">{{ message }}</p>
+  }
+
+  <div class="flex justify-end gap-2">
+    <button tuiButton appearance="secondary" type="button" size="m" (click)="cancel()">Anuluj</button>
+    <button tuiButton appearance="primary" type="submit" size="m" [disabled]="form.invalid || saving()">
+      Utwórz
+    </button>
+  </div>
+</form>

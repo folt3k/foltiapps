@@ -1,0 +1,26 @@
+package folti.apps.homebudget.entity;
+
+import folti.apps.shared.ts.TsType;
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.time.LocalDate;
+
+@TsType
+@Getter
+@Setter
+@NoArgsConstructor
+@Entity
+@Table(name = "home_budget_period")
+public class HomeBudgetPeriod {
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  @Column(name = "id")
+  private Long id;
+
+  @Column(name = "start_date", nullable = false)
+  private LocalDate startDate;
+
+  @Column(name = "end_date", nullable = false)
+  private LocalDate endDate;
+}
