@@ -2,6 +2,8 @@ package folti.apps.shoppinglist;
 
 import folti.apps.shoppinglist.entity.ShoppingCategory;
 import folti.apps.shoppinglist.entity.ShoppingListItem;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -25,6 +27,7 @@ import java.util.stream.IntStream;
 
 @Component
 public class ShoppingListCategorizer {
+  private static final Logger log = LoggerFactory.getLogger(ShoppingListCategorizer.class);
   private static final Pattern FENCED_JSON = Pattern.compile("```(?:json)?\\s*([\\s\\S]*?)```", Pattern.CASE_INSENSITIVE);
   private static final Map<String, ShoppingCategory> CATEGORIES_BY_LABEL = Arrays
     .stream(ShoppingCategory.values())
@@ -56,7 +59,7 @@ public class ShoppingListCategorizer {
     try {
       return toAssignments(objectMapper.readTree(content).path("assignments"), items);
     } catch (JacksonException e) {
-      throw error("Nieprawidłowy JSON w odpowiedzi modelu.");
+      throw error("Nieprawidłowy JSON w odpowiedzi modelu.", e);
     }
   }
 
@@ -86,7 +89,7 @@ public class ShoppingListCategorizer {
         .retrieve()
         .body(JsonNode.class);
     } catch (RestClientException e) {
-      throw error("Błąd połączenia z OpenRouter: " + e.getMessage());
+      throw error("Błąd połączenia z OpenRouter: " + e.getMessage(), e);
     }
 
     if (response == null) {
@@ -158,6 +161,11 @@ public class ShoppingListCategorizer {
   }
 
   private ResponseStatusException error(String message) {
-    return new ResponseStatusException(HttpStatus.BAD_GATEWAY, message);
+    return error(message, null);
+  }
+
+  private ResponseStatusException error(String message, Throwable cause) {
+    log.error("Kategoryzacja listy zakupów nie powiodła się: {}", message, cause);
+    return new ResponseStatusException(HttpStatus.BAD_GATEWAY, message, cause);
   }
 }

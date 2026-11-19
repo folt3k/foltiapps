@@ -1,0 +1,19 @@
+[Unit]
+Description=foltiapps backend (Spring Boot)
+After=network.target postgresql.service
+Requires=postgresql.service
+
+[Service]
+Type=simple
+User=foltiapps
+Group=foltiapps
+WorkingDirectory=/opt/foltiapps
+LogsDirectory=foltiapps
+EnvironmentFile=/etc/foltiapps/foltiapps.env
+ExecStart=/usr/bin/java -Xms128m -Xmx384m -XX:+UseSerialGC -jar /opt/foltiapps/app.jar
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
