@@ -74,7 +74,8 @@ public class ShoppingListCategorizer {
         Map.of("role", "user", "content", userPrompt)
       ),
       "response_format", Map.of("type", "json_object"),
-      "temperature", 0
+      "temperature", 0,
+      "max_tokens", 4096
     );
 
     JsonNode response;
