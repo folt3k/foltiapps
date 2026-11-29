@@ -2,12 +2,14 @@ import { inject, Service } from '@angular/core';
 import { finalize, Observable, tap } from 'rxjs';
 import { ShoppingListItem, UpdateShoppingListItemDoneStatusDto, UpsertShoppingListItemDto } from '@api';
 import { ShoppingListApiService } from './shopping-list-api.service';
-import { ShoppingListStore } from './shopping-list.store';
+import { ShoppingListStore, UiShoppingListItem } from './shopping-list.store';
+import { UndoRemoveService } from '../../shared/services/undo-remove.service';
 
 @Service()
 export class ShoppingListService {
   private apiService = inject(ShoppingListApiService);
   private store = inject(ShoppingListStore);
+  private undoRemove = inject(UndoRemoveService);
 
   findItems(): Observable<ShoppingListItem[]> {
     return this.apiService.findAllItems().pipe(
@@ -51,12 +53,14 @@ export class ShoppingListService {
     );
   }
 
-  removeItem(itemId: number): Observable<void> {
-    return this.apiService.removeItem(itemId).pipe(
-      tap(() => {
-        this.store.removeItem(itemId);
-      }),
-    );
+  removeItem(item: UiShoppingListItem): void {
+    const index = this.store.items().findIndex((e) => e.id === item.id);
+    this.undoRemove.schedule({
+      message: `Usunięto: ${item.name}`,
+      hide: () => this.store.removeItem(item.id),
+      restore: () => this.store.insertItem({ ...item, loading: false }, index),
+      commit: () => this.apiService.removeItem(item.id).pipe(tap(() => this.store.removeItem(item.id))),
+    });
   }
 
   removeAllItems(): Observable<void> {

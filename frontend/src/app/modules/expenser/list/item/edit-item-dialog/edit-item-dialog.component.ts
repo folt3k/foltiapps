@@ -4,10 +4,8 @@ import { TuiAutoFocus } from '@taiga-ui/cdk';
 import { TuiButton, TuiDialogContext, TuiInput, TuiTextfield } from '@taiga-ui/core';
 import { TuiInputNumber } from '@taiga-ui/kit';
 import { injectContext } from '@taiga-ui/polymorpheus';
-import { filter, switchMap, tap } from 'rxjs';
 import { ExpenserService } from '../../../expenser.service';
 import { UiExpenserItem } from '../../../expenser.store';
-import { ConfirmService } from '../../../../../shared/services/confirm.service';
 
 export interface ExpenserEditItemDialogData {
   expense: UiExpenserItem;
@@ -21,7 +19,6 @@ export interface ExpenserEditItemDialogData {
 export class ExpenserEditItemDialogComponent {
   private context = injectContext<TuiDialogContext<void, ExpenserEditItemDialogData>>();
   private service = inject(ExpenserService);
-  private confirm = inject(ConfirmService);
 
   expense = this.context.data.expense;
 
@@ -60,27 +57,8 @@ export class ExpenserEditItemDialogComponent {
     if (this.saving()) {
       return;
     }
-
-    this.confirm
-      .confirmRemove(`Usunąć wydatek „${this.expense.name}”?`)
-      .pipe(
-        filter(Boolean),
-        tap(() => {
-          this.saving.set(true);
-          this.error.set(null);
-        }),
-        switchMap(() => this.service.removeItem(this.expense.id)),
-      )
-      .subscribe({
-        next: () => {
-          this.saving.set(false);
-          this.context.completeWith();
-        },
-        error: () => {
-          this.saving.set(false);
-          this.error.set('Nie udało się usunąć wydatku.');
-        },
-      });
+    this.service.removeItem(this.expense);
+    this.context.completeWith();
   }
 
   cancel(): void {

@@ -4,8 +4,6 @@ import { TuiAutoFocus } from '@taiga-ui/cdk';
 import { TuiButton, TuiDialogContext, TuiInput, TuiNumberFormat, TuiTextfield } from '@taiga-ui/core';
 import { TuiInputNumber } from '@taiga-ui/kit';
 import { injectContext } from '@taiga-ui/polymorpheus';
-import { filter, switchMap, tap } from 'rxjs';
-import { ConfirmService } from '../../../../../shared/services/confirm.service';
 import { HomeBudgetService } from '../../../home-budget.service';
 import { UiHomeBudgetItem } from '../../../home-budget.store';
 import {
@@ -37,7 +35,6 @@ export class HomeBudgetEditItemDialogComponent {
   private context =
     injectContext<TuiDialogContext<HomeBudgetEditItemDialogResult, HomeBudgetEditItemDialogData>>();
   private service = inject(HomeBudgetService);
-  private confirm = inject(ConfirmService);
 
   item = this.context.data.item;
 
@@ -83,27 +80,8 @@ export class HomeBudgetEditItemDialogComponent {
     if (this.saving()) {
       return;
     }
-
-    this.confirm
-      .confirmRemove(`Usunąć wydatek „${this.item.name}”?`)
-      .pipe(
-        filter(Boolean),
-        tap(() => {
-          this.saving.set(true);
-          this.error.set(null);
-        }),
-        switchMap(() => this.service.removeItem(this.item.id)),
-      )
-      .subscribe({
-        next: () => {
-          this.saving.set(false);
-          this.context.completeWith('removed');
-        },
-        error: () => {
-          this.saving.set(false);
-          this.error.set('Nie udało się usunąć wydatku.');
-        },
-      });
+    this.service.removeItem(this.item);
+    this.context.completeWith('removed');
   }
 
   cancel(): void {

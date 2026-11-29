@@ -3,11 +3,13 @@ import { catchError, finalize, map, Observable, tap } from 'rxjs';
 import { TodoBoardDto, TodoSection, TodoTask, UpsertTodoSectionDto, UpsertTodoTaskDto } from '@api';
 import { TodoListApiService } from './todo-list-api.service';
 import { TodoListStore, UiTodoTask } from './todo-list.store';
+import { UndoRemoveService } from '../../shared/services/undo-remove.service';
 
 @Service()
 export class TodoListService {
   private apiService = inject(TodoListApiService);
   private store = inject(TodoListStore);
+  private undoRemove = inject(UndoRemoveService);
 
   loadBoard(): Observable<TodoBoardDto> {
     return this.apiService.getBoard().pipe(
@@ -33,12 +35,16 @@ export class TodoListService {
     );
   }
 
-  removeSection(sectionId: number): Observable<void> {
-    return this.apiService.removeSection(sectionId).pipe(
-      tap(() => {
-        this.store.removeSection(sectionId);
-      }),
-    );
+  removeSection(section: TodoSection): void {
+    const index = this.store.sections().findIndex((e) => e.id === section.id);
+    const tasks = this.store.tasks().filter((e) => e.sectionId === section.id);
+    this.undoRemove.schedule({
+      message: `Usunięto sekcję: ${section.name}`,
+      hide: () => this.store.removeSection(section.id),
+      restore: () => this.store.insertSection(section, tasks, index),
+      commit: () =>
+        this.apiService.removeSection(section.id).pipe(tap(() => this.store.removeSection(section.id))),
+    });
   }
 
   addTask(sectionId: number, dto: UpsertTodoTaskDto): Observable<TodoTask> {
@@ -88,11 +94,12 @@ export class TodoListService {
       .pipe(catchError(() => this.loadBoard().pipe(map(() => undefined))));
   }
 
-  removeTask(taskId: number): Observable<void> {
-    return this.apiService.removeTask(taskId).pipe(
-      tap(() => {
-        this.store.removeTask(taskId);
-      }),
-    );
+  removeTask(task: UiTodoTask): void {
+    this.undoRemove.schedule({
+      message: `Usunięto: ${task.name}`,
+      hide: () => this.store.removeTask(task.id),
+      restore: () => this.store.insertTask({ ...task, loading: false }),
+      commit: () => this.apiService.removeTask(task.id).pipe(tap(() => this.store.removeTask(task.id))),
+    });
   }
 }

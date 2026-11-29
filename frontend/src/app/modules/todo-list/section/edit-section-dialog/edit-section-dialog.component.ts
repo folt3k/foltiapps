@@ -3,10 +3,8 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { TuiAutoFocus } from '@taiga-ui/cdk';
 import { TuiButton, TuiDialogContext, TuiInput, TuiTextfield } from '@taiga-ui/core';
 import { injectContext } from '@taiga-ui/polymorpheus';
-import { filter, switchMap, tap } from 'rxjs';
 import { TodoListService } from '../../todo-list.service';
 import { TodoSection } from '@api';
-import { ConfirmService } from '../../../../shared/services/confirm.service';
 
 export interface TodoListEditSectionDialogData {
   section: TodoSection;
@@ -20,7 +18,6 @@ export interface TodoListEditSectionDialogData {
 export class TodoListEditSectionDialogComponent {
   private context = injectContext<TuiDialogContext<void, TodoListEditSectionDialogData>>();
   private service = inject(TodoListService);
-  private confirm = inject(ConfirmService);
 
   section = this.context.data.section;
 
@@ -57,30 +54,8 @@ export class TodoListEditSectionDialogComponent {
     if (this.saving()) {
       return;
     }
-
-    this.confirm
-      .confirmRemove(
-        `Usunąć sekcję „${this.section.name}”?`,
-        'Sekcja zostanie usunięta razem ze wszystkimi zadaniami. Tej operacji nie można cofnąć.',
-      )
-      .pipe(
-        filter(Boolean),
-        tap(() => {
-          this.saving.set(true);
-          this.error.set(null);
-        }),
-        switchMap(() => this.service.removeSection(this.section.id)),
-      )
-      .subscribe({
-        next: () => {
-          this.saving.set(false);
-          this.context.completeWith();
-        },
-        error: () => {
-          this.saving.set(false);
-          this.error.set('Nie udało się usunąć sekcji.');
-        },
-      });
+    this.service.removeSection(this.section);
+    this.context.completeWith();
   }
 
   cancel(): void {

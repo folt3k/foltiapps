@@ -3,10 +3,8 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { TuiAutoFocus } from '@taiga-ui/cdk';
 import { TuiButton, TuiDialogContext, TuiInput, TuiTextfield } from '@taiga-ui/core';
 import { injectContext } from '@taiga-ui/polymorpheus';
-import { filter, switchMap, tap } from 'rxjs';
 import { ShoppingListService } from '../../../shopping-list.service';
 import { UiShoppingListItem } from '../../../shopping-list.store';
-import { ConfirmService } from '../../../../../shared/services/confirm.service';
 
 export interface ShoppingListEditItemDialogData {
   item: UiShoppingListItem;
@@ -20,7 +18,6 @@ export interface ShoppingListEditItemDialogData {
 export class ShoppingListEditItemDialogComponent {
   private context = injectContext<TuiDialogContext<void, ShoppingListEditItemDialogData>>();
   private service = inject(ShoppingListService);
-  private confirm = inject(ConfirmService);
 
   item = this.context.data.item;
 
@@ -57,27 +54,8 @@ export class ShoppingListEditItemDialogComponent {
     if (this.saving()) {
       return;
     }
-
-    this.confirm
-      .confirmRemove(`Usunąć produkt „${this.item.name}”?`)
-      .pipe(
-        filter(Boolean),
-        tap(() => {
-          this.saving.set(true);
-          this.error.set(null);
-        }),
-        switchMap(() => this.service.removeItem(this.item.id)),
-      )
-      .subscribe({
-        next: () => {
-          this.saving.set(false);
-          this.context.completeWith();
-        },
-        error: () => {
-          this.saving.set(false);
-          this.error.set('Nie udało się usunąć produktu.');
-        },
-      });
+    this.service.removeItem(this.item);
+    this.context.completeWith();
   }
 
   cancel(): void {

@@ -21,6 +21,8 @@ export class TodoListStore {
   private _initialized = signal(false);
 
   initialized = this._initialized.asReadonly();
+  sections = this._sections.asReadonly();
+  tasks = this._tasks.asReadonly();
   board = computed<TodoSectionView[]>(() => {
     const tasks = this._tasks();
     return this._sections().map((section) => ({
@@ -49,6 +51,20 @@ export class TodoListStore {
   removeSection(sectionId: number): void {
     this._sections.update((curr) => curr.filter((e) => e.id !== sectionId));
     this._tasks.update((curr) => curr.filter((e) => e.sectionId !== sectionId));
+  }
+
+  insertSection(section: TodoSection, tasks: UiTodoTask[], index: number): void {
+    this._sections.update((curr) => {
+      const next = curr.filter((e) => e.id !== section.id);
+      next.splice(index < 0 ? next.length : Math.min(index, next.length), 0, section);
+      return next;
+    });
+    const ids = new Set(tasks.map((e) => e.id));
+    this._tasks.update((curr) => [...curr.filter((e) => !ids.has(e.id)), ...tasks]);
+  }
+
+  insertTask(task: UiTodoTask): void {
+    this._tasks.update((curr) => [...curr.filter((e) => e.id !== task.id), task]);
   }
 
   addTask(task: UiTodoTask): void {

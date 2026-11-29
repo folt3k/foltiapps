@@ -118,6 +118,14 @@ export class HomeBudgetStore {
     this._items.update((curr) => curr.map((e) => (e.id === itemId ? { ...e, ...changes } : e)));
   }
 
+  insertItem(item: UiHomeBudgetItem, index: number): void {
+    this._items.update((curr) => {
+      const next = curr.filter((e) => e.id !== item.id);
+      next.splice(index < 0 ? next.length : Math.min(index, next.length), 0, item);
+      return next;
+    });
+  }
+
   removeItem(itemId: number): void {
     this._items.update((curr) => curr.filter((e) => e.id !== itemId));
   }

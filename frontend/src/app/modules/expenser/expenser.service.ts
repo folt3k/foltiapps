@@ -1,6 +1,8 @@
 import { inject, Service } from '@angular/core';
 import { ExpenserStore } from './expenser.store';
 import { ExpenserApiService } from './expenser-api.service';
+import { UiExpenserItem } from './expenser.store';
+import { UndoRemoveService } from '../../shared/services/undo-remove.service';
 import { finalize, Observable, tap } from 'rxjs';
 import {
   ExpenserItem,
@@ -13,6 +15,7 @@ import {
 export class ExpenserService {
   private apiService = inject(ExpenserApiService);
   private store = inject(ExpenserStore);
+  private undoRemove = inject(UndoRemoveService);
 
   findBudget(): Observable<number> {
     return this.apiService.findBudget().pipe(
@@ -71,11 +74,13 @@ export class ExpenserService {
     );
   }
 
-  removeItem(itemId: number): Observable<void> {
-    return this.apiService.removeItem(itemId).pipe(
-      tap(() => {
-        this.store.removeItem(itemId);
-      }),
-    );
+  removeItem(item: UiExpenserItem): void {
+    const index = this.store.items().findIndex((e) => e.id === item.id);
+    this.undoRemove.schedule({
+      message: `Usunięto: ${item.name}`,
+      hide: () => this.store.removeItem(item.id),
+      restore: () => this.store.insertItem({ ...item, loading: false }, index),
+      commit: () => this.apiService.removeItem(item.id).pipe(tap(() => this.store.removeItem(item.id))),
+    });
   }
 }

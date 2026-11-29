@@ -54,6 +54,14 @@ export class ShoppingListStore {
     });
   }
 
+  insertItem(item: UiShoppingListItem, index: number): void {
+    this._items.update((curr) => {
+      const next = curr.filter((e) => e.id !== item.id);
+      next.splice(index < 0 ? next.length : Math.min(index, next.length), 0, item);
+      return next;
+    });
+  }
+
   removeItem(itemId: number): void {
     this._items.update((curr) => {
       return curr.filter((e) => e.id !== itemId);

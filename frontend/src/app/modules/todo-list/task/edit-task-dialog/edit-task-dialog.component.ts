@@ -3,10 +3,8 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { TuiAutoFocus } from '@taiga-ui/cdk';
 import { TuiButton, TuiDialogContext, TuiInput, TuiTextfield } from '@taiga-ui/core';
 import { injectContext } from '@taiga-ui/polymorpheus';
-import { filter, switchMap, tap } from 'rxjs';
 import { TodoListService } from '../../todo-list.service';
 import { UiTodoTask } from '../../todo-list.store';
-import { ConfirmService } from '../../../../shared/services/confirm.service';
 
 export interface TodoListEditTaskDialogData {
   task: UiTodoTask;
@@ -20,7 +18,6 @@ export interface TodoListEditTaskDialogData {
 export class TodoListEditTaskDialogComponent {
   private context = injectContext<TuiDialogContext<void, TodoListEditTaskDialogData>>();
   private service = inject(TodoListService);
-  private confirm = inject(ConfirmService);
 
   task = this.context.data.task;
 
@@ -57,27 +54,8 @@ export class TodoListEditTaskDialogComponent {
     if (this.saving()) {
       return;
     }
-
-    this.confirm
-      .confirmRemove(`Usunąć zadanie „${this.task.name}”?`)
-      .pipe(
-        filter(Boolean),
-        tap(() => {
-          this.saving.set(true);
-          this.error.set(null);
-        }),
-        switchMap(() => this.service.removeTask(this.task.id)),
-      )
-      .subscribe({
-        next: () => {
-          this.saving.set(false);
-          this.context.completeWith();
-        },
-        error: () => {
-          this.saving.set(false);
-          this.error.set('Nie udało się usunąć zadania.');
-        },
-      });
+    this.service.removeTask(this.task);
+    this.context.completeWith();
   }
 
   cancel(): void {
