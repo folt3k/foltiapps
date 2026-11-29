@@ -1,12 +1,13 @@
 import { Component, ElementRef, inject, output, viewChild } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TuiButton, TuiInput, TuiTextfield } from '@taiga-ui/core';
+import { TuiAutoFocus } from '@taiga-ui/cdk';
 import { TuiInputNumber } from '@taiga-ui/kit';
 import { ExpenserService } from '../../expenser.service';
 
 @Component({
   selector: 'fa-expenser-list-add-item',
-  imports: [ReactiveFormsModule, TuiTextfield, TuiInputNumber, TuiButton, TuiInput],
+  imports: [ReactiveFormsModule, TuiAutoFocus, TuiTextfield, TuiInputNumber, TuiButton, TuiInput],
   templateUrl: './add-item.component.html',
 })
 export class ExpenserListAddItemComponent {

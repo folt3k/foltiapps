@@ -3,30 +3,28 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { CdkDrag, CdkDragPlaceholder, DragStartDelay } from '@angular/cdk/drag-drop';
 import { Subscription, timer } from 'rxjs';
-import { TuiButton, TuiCheckbox, TuiDataList, TuiDropdown } from '@taiga-ui/core';
+import { TuiCheckbox, TuiDialogService } from '@taiga-ui/core';
 import { PolymorpheusComponent } from '@taiga-ui/polymorpheus';
 import { UiTodoTask } from '../todo-list.store';
 import { TodoListService } from '../todo-list.service';
 import { CheckSoundService } from '../../../shared/services/check-sound.service';
 import { ToastService } from '../../../shared/services/toast.service';
-import { UndoToastComponent, UndoToastData } from '../../../shared/components/undo-toast/undo-toast.component';
-import { TodoListEditTaskComponent } from './edit-task/edit-task.component';
+import {
+  UndoToastComponent,
+  UndoToastData,
+} from '../../../shared/components/undo-toast/undo-toast.component';
+import {
+  TodoListEditTaskDialogComponent,
+  TodoListEditTaskDialogData,
+} from './edit-task-dialog/edit-task-dialog.component';
 
 const COMPLETE_DELAY_MS = 200;
 const UNDO_TOAST = new PolymorpheusComponent(UndoToastComponent);
+const EDIT_TASK_DIALOG = new PolymorpheusComponent(TodoListEditTaskDialogComponent);
 
 @Component({
   selector: 'fa-todo-list-task',
-  imports: [
-    FormsModule,
-    CdkDrag,
-    CdkDragPlaceholder,
-    TuiButton,
-    TuiCheckbox,
-    TuiDropdown,
-    TuiDataList,
-    TodoListEditTaskComponent,
-  ],
+  imports: [FormsModule, CdkDrag, CdkDragPlaceholder, TuiCheckbox],
   templateUrl: './task.component.html',
 })
 export class TodoListTaskComponent {
@@ -34,17 +32,17 @@ export class TodoListTaskComponent {
 
   readonly dragStartDelay: DragStartDelay = { touch: 250, mouse: 0 };
 
-  editing = signal(false);
-  isMenuOpen = signal(false);
   pendingDone = signal(false);
 
-  dragDisabled = computed(() => this.editing() || this.pendingDone() || !!this.task().loading);
+  dragDisabled = computed(() => this.pendingDone() || !!this.task().loading);
 
   private service = inject(TodoListService);
   private sound = inject(CheckSoundService);
   private toast = inject(ToastService);
+  private dialogs = inject(TuiDialogService);
   private destroyRef = inject(DestroyRef);
   private pendingComplete: Subscription | null = null;
+  private dragged = false;
 
   toggleDone(): void {
     if (this.pendingComplete) {
@@ -68,12 +66,22 @@ export class TodoListTaskComponent {
       });
   }
 
-  startEdit(): void {
-    this.editing.set(true);
+  onDragStarted(): void {
+    this.dragged = true;
   }
 
-  remove(): void {
-    this.service.removeTask(this.task().id).subscribe();
+  onDragEnded(): void {
+    setTimeout(() => {
+      this.dragged = false;
+    });
+  }
+
+  open(): void {
+    if (this.dragged) {
+      return;
+    }
+    const data: TodoListEditTaskDialogData = { task: this.task() };
+    this.dialogs.open<void>(EDIT_TASK_DIALOG, { label: 'Edycja zadania', size: 's', data }).subscribe();
   }
 
   private showUndoToast(task: UiTodoTask): void {

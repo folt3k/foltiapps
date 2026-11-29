@@ -2,38 +2,35 @@ import { Component, computed, DestroyRef, inject, input, signal } from '@angular
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Subscription, timer } from 'rxjs';
-import { TuiButton, TuiCheckbox, TuiDataList, TuiDropdown } from '@taiga-ui/core';
+import { TuiCheckbox, TuiDialogService } from '@taiga-ui/core';
 import { TuiBadge } from '@taiga-ui/kit';
 import { UiShoppingListItem } from '../../shopping-list.store';
 import { ShoppingListService } from '../../shopping-list.service';
 import { CheckSoundService } from '../../../../shared/services/check-sound.service';
 import { parseShoppingItemName } from '../../shopping-list.utils';
-import { ShoppingListEditItemComponent } from './edit-item/edit-item.component';
+import {
+  ShoppingListEditItemDialogComponent,
+  ShoppingListEditItemDialogData,
+} from './edit-item-dialog/edit-item-dialog.component';
 import { PolymorpheusComponent } from '@taiga-ui/polymorpheus';
 import { ToastService } from '../../../../shared/services/toast.service';
-import { UndoToastComponent, UndoToastData } from '../../../../shared/components/undo-toast/undo-toast.component';
+import {
+  UndoToastComponent,
+  UndoToastData,
+} from '../../../../shared/components/undo-toast/undo-toast.component';
 
 const MOVE_DELAY_MS = 200;
 const UNDO_TOAST = new PolymorpheusComponent(UndoToastComponent);
+const EDIT_ITEM_DIALOG = new PolymorpheusComponent(ShoppingListEditItemDialogComponent);
 
 @Component({
   selector: 'fa-shopping-list-item',
-  imports: [
-    FormsModule,
-    TuiButton,
-    TuiCheckbox,
-    TuiDropdown,
-    TuiDataList,
-    TuiBadge,
-    ShoppingListEditItemComponent,
-  ],
+  imports: [FormsModule, TuiCheckbox, TuiBadge],
   templateUrl: './item.component.html',
 })
 export class ShoppingListItemComponent {
   item = input.required<UiShoppingListItem>();
 
-  editing = signal(false);
-  isEditMenuOpen = signal(false);
   pendingDone = signal(false);
 
   isDone = computed(() => this.item().done || this.pendingDone());
@@ -42,6 +39,7 @@ export class ShoppingListItemComponent {
   private shoppingListService = inject(ShoppingListService);
   private sound = inject(CheckSoundService);
   private toast = inject(ToastService);
+  private dialogs = inject(TuiDialogService);
   private destroyRef = inject(DestroyRef);
   private pendingCheck: Subscription | null = null;
 
@@ -71,12 +69,9 @@ export class ShoppingListItemComponent {
       });
   }
 
-  startEdit(): void {
-    this.editing.set(true);
-  }
-
-  remove(): void {
-    this.shoppingListService.removeItem(this.item().id).subscribe();
+  open(): void {
+    const data: ShoppingListEditItemDialogData = { item: this.item() };
+    this.dialogs.open<void>(EDIT_ITEM_DIALOG, { label: 'Edycja produktu', size: 's', data }).subscribe();
   }
 
   private showUndoToast(id: number, name: string): void {

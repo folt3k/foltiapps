@@ -1,25 +1,21 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { CdkDragDrop, CdkDropList } from '@angular/cdk/drag-drop';
-import { filter, switchMap } from 'rxjs';
-import { TuiButton, TuiDataList, TuiDialogService, TuiDropdown } from '@taiga-ui/core';
-import { TUI_CONFIRM, TuiConfirmData } from '@taiga-ui/kit';
+import { TuiDialogService } from '@taiga-ui/core';
+import { PolymorpheusComponent } from '@taiga-ui/polymorpheus';
 import { TodoListService } from '../todo-list.service';
 import { TodoSectionView } from '../todo-list.store';
 import { TodoListTaskComponent } from '../task/task.component';
 import { TodoListAddTaskComponent } from '../add-task/add-task.component';
-import { TodoListEditSectionComponent } from './edit-section/edit-section.component';
+import {
+  TodoListEditSectionDialogComponent,
+  TodoListEditSectionDialogData,
+} from './edit-section-dialog/edit-section-dialog.component';
+
+const EDIT_SECTION_DIALOG = new PolymorpheusComponent(TodoListEditSectionDialogComponent);
 
 @Component({
   selector: 'fa-todo-list-section',
-  imports: [
-    CdkDropList,
-    TuiButton,
-    TuiDropdown,
-    TuiDataList,
-    TodoListTaskComponent,
-    TodoListAddTaskComponent,
-    TodoListEditSectionComponent,
-  ],
+  imports: [CdkDropList, TodoListTaskComponent, TodoListAddTaskComponent],
   templateUrl: './section.component.html',
   styleUrl: './section.component.css',
   host: {
@@ -28,9 +24,6 @@ import { TodoListEditSectionComponent } from './edit-section/edit-section.compon
 })
 export class TodoListSectionComponent {
   data = input.required<TodoSectionView>();
-
-  editing = signal(false);
-  isMenuOpen = signal(false);
 
   titleId = computed(() => `todo-section-${this.data().section.id}-title`);
 
@@ -44,24 +37,8 @@ export class TodoListSectionComponent {
     this.service.moveTask(event.item.data, event.container.data, event.currentIndex).subscribe();
   }
 
-  startEdit(): void {
-    this.editing.set(true);
-  }
-
-  remove(): void {
-    const { section } = this.data();
-
-    const data: TuiConfirmData = {
-      content: 'Tej operacji nie można cofnąć.',
-      yes: 'Usuń',
-      no: 'Anuluj',
-    };
-    this.dialogs
-      .open<boolean>(TUI_CONFIRM, { label: `Usunąć sekcję?`, size: 's', data })
-      .pipe(
-        filter(Boolean),
-        switchMap(() => this.service.removeSection(section.id)),
-      )
-      .subscribe();
+  open(): void {
+    const data: TodoListEditSectionDialogData = { section: this.data().section };
+    this.dialogs.open<void>(EDIT_SECTION_DIALOG, { label: 'Edycja sekcji', size: 's', data }).subscribe();
   }
 }

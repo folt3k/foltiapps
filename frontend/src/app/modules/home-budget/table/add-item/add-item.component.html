@@ -1,57 +1,11 @@
-@if (open()) {
-  <form class="flex flex-col gap-2" [formGroup]="addForm" (ngSubmit)="submit()">
-    <tui-textfield [tuiTextfieldCleaner]="false" class="shadow-none!">
-      <input
-        #nameInputEl
-        [formControlName]="'name'"
-        tuiInput
-        placeholder="Nazwa.."
-        aria-label="Nazwa wydatku"
-        autocomplete="off"
-        autocapitalize="sentences"
-        (keydown.escape)="close()"
-      />
-    </tui-textfield>
-
-    <tui-textfield class="shadow-none!">
-      <input
-        [formControlName]="'amount'"
-        tuiInputNumber
-        postfix=" zł"
-        [tuiNumberFormat]="{ precision: 2 }"
-        placeholder="Kwota.."
-        aria-label="Kwota wydatku"
-        (keydown.escape)="close()"
-      />
-    </tui-textfield>
-
-    <div class="flex justify-end gap-2">
-      <button
-        tuiIconButton
-        appearance="primary"
-        type="submit"
-        iconStart="@tui.check"
-        size="s"
-        [disabled]="addForm.invalid || saving()"
-      >
-        Dodaj
-      </button>
-      <button tuiIconButton appearance="surface" type="button" iconStart="@tui.x" size="s" (click)="close()">
-        Anuluj
-      </button>
-    </div>
-  </form>
-} @else {
-  <button
-    #addButtonEl
-    tuiButton
-    appearance="surface"
-    type="button"
-    iconStart="@tui.plus"
-    size="s"
-    class="w-full justify-start opacity-0 transition-opacity group-data-[hovered=true]:opacity-100 focus-visible:opacity-100 hover-none:opacity-100"
-    (click)="start()"
-  >
-    Dodaj wydatek
-  </button>
-}
+<button
+  tuiButton
+  appearance="primary"
+  type="button"
+  iconStart="@tui.plus"
+  size="s"
+  class="w-full rounded-none! opacity-0 transition-opacity group-data-[hovered=true]:opacity-100 focus-visible:opacity-100 hover-none:opacity-100"
+  (click)="open()"
+>
+  Dodaj wydatek
+</button>

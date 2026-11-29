@@ -1,0 +1,42 @@
+<form class="flex flex-col gap-4" [formGroup]="form" (ngSubmit)="submit()">
+  <tui-textfield [tuiTextfieldCleaner]="false">
+    <label tuiLabel for="home-budget-add-item-name">Nazwa</label>
+    <input
+      #nameInputEl
+      id="home-budget-add-item-name"
+      tuiAutoFocus
+      formControlName="name"
+      tuiInput
+      autocomplete="off"
+      autocapitalize="sentences"
+    />
+  </tui-textfield>
+
+  <tui-textfield>
+    <label tuiLabel for="home-budget-add-item-amount">Kwota</label>
+    <input
+      id="home-budget-add-item-amount"
+      formControlName="amount"
+      tuiInputNumber
+      postfix=" zł"
+      [tuiNumberFormat]="{ precision: 2 }"
+    />
+  </tui-textfield>
+
+  @if (error(); as message) {
+    <p class="text-(--tui-text-negative)" role="alert">{{ message }}</p>
+  }
+
+  <p class="sr-only" aria-live="polite">
+    @if (lastAdded(); as added) {
+      Dodano wydatek {{ added }}
+    }
+  </p>
+
+  <div class="flex justify-end gap-2">
+    <button tuiButton appearance="secondary" type="button" size="m" (click)="close()">Zamknij</button>
+    <button tuiButton appearance="primary" type="submit" size="m" [disabled]="form.invalid || saving()">
+      Dodaj
+    </button>
+  </div>
+</form>

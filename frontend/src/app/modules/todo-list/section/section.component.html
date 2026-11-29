@@ -1,36 +1,16 @@
-<section class="flex flex-col gap-3" [attr.aria-labelledby]="editing() ? null : titleId()" [attr.aria-label]="editing() ? data().section.name : null">
+<section class="flex flex-col gap-3" [attr.aria-labelledby]="titleId()">
   <header class="flex min-h-10 items-center gap-2 px-1">
-    @if (editing()) {
-      <fa-todo-list-edit-section
-        [section]="data().section"
-        (cancelled)="editing.set(false)"
-        (confirmed)="editing.set(false)"
-      />
-    } @else {
-      <h2 [id]="titleId()" class="min-w-0 break-words font-semibold">{{ data().section.name }}</h2>
-      <span class="text-sm text-content-muted">{{ data().tasks.length }}</span>
-
+    <h2 class="min-w-0 font-semibold">
       <button
-        tuiIconButton
-        appearance="surface"
         type="button"
-        iconStart="@tui.ellipsis"
-        size="s"
-        class="ml-auto"
-        [tuiDropdown]="dropdown"
-        [(tuiDropdownOpen)]="isMenuOpen"
+        class="flex cursor-pointer items-center gap-1.5 break-words rounded-md text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--tui-border-focus)"
+        (click)="open()"
       >
-        Menu sekcji {{ data().section.name }}
+        <span class="sr-only">Edytuj sekcję:</span>
+        <span [id]="titleId()">{{ data().section.name }}</span>
       </button>
-      <ng-template #dropdown let-close>
-        <tui-data-list>
-          <tui-opt-group>
-            <button tuiOption type="button" (click)="startEdit(); close()">Zmień nazwę</button>
-            <button tuiOption type="button" (click)="remove(); close()">Usuń</button>
-          </tui-opt-group>
-        </tui-data-list>
-      </ng-template>
-    }
+    </h2>
+    <span class="text-sm text-content-muted">{{ data().tasks.length }}</span>
   </header>
 
   <div

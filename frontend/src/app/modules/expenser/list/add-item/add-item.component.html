@@ -4,7 +4,14 @@
   (ngSubmit)="submit()"
 >
   <tui-textfield class="flex-1 shadow-none!">
-    <input #nameInputEl [formControlName]="'name'" tuiInput placeholder="Nazwa.." aria-label="Nazwa wydatku" />
+    <input
+      #nameInputEl
+      tuiAutoFocus
+      [formControlName]="'name'"
+      tuiInput
+      placeholder="Nazwa.."
+      aria-label="Nazwa wydatku"
+    />
   </tui-textfield>
 
   <tui-textfield class="w-36 shadow-none!">

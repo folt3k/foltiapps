@@ -1,43 +1,34 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { TuiButton, TuiDataList, TuiDropdown, TuiIcon } from '@taiga-ui/core';
-import { ExpenserListEditItemComponent } from './edit-item/edit-item.component';
+import { TuiButton, TuiDialogService, TuiIcon } from '@taiga-ui/core';
+import { PolymorpheusComponent } from '@taiga-ui/polymorpheus';
 import { UiExpenserItem } from '../../expenser.store';
 import { ExpenserService } from '../../expenser.service';
+import {
+  ExpenserEditItemDialogComponent,
+  ExpenserEditItemDialogData,
+} from './edit-item-dialog/edit-item-dialog.component';
+
+const EDIT_ITEM_DIALOG = new PolymorpheusComponent(ExpenserEditItemDialogComponent);
 
 @Component({
   selector: 'fa-expenser-list-item',
-  imports: [
-    DecimalPipe,
-    ReactiveFormsModule,
-    TuiButton,
-    TuiDropdown,
-    TuiDataList,
-    TuiIcon,
-    FormsModule,
-    ExpenserListEditItemComponent,
-  ],
+  imports: [DecimalPipe, TuiButton, TuiIcon],
   templateUrl: './item.component.html',
 })
 export class ExpenserListItemComponent {
   expense = input.required<UiExpenserItem>();
   index = input.required<number>();
 
-  editing = signal(false);
-  isEditMenuOpen = signal(false);
-
   private expenserService = inject(ExpenserService);
+  private dialogs = inject(TuiDialogService);
 
-  startEdit(): void {
-    this.editing.set(true);
+  open(): void {
+    const data: ExpenserEditItemDialogData = { expense: this.expense() };
+    this.dialogs.open<void>(EDIT_ITEM_DIALOG, { label: 'Edycja wydatku', size: 's', data }).subscribe();
   }
 
   toggleDone(): void {
     this.expenserService.updateItemDoneStatus(this.expense().id, !this.expense().done).subscribe();
-  }
-
-  remove(): void {
-    this.expenserService.removeItem(this.expense().id).subscribe();
   }
 }

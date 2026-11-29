@@ -25,7 +25,6 @@
           <th
             scope="col"
             class="px-3 py-3 text-left align-top"
-            [class]="column.meta.headerClass"
             (mouseenter)="hoveredColumn.set(column.category)"
           >
             <span
@@ -49,10 +48,14 @@
           <td colspan="4" class="px-3 py-4 text-center text-content-muted">Brak wydatków w tym okresie.</td>
         </tr>
       } @else {
-        @for (row of store.rows(); track $index) {
+        @for (row of store.rows(); track $index; let isFirstRow = $first) {
           <tr class="divide-x divide-line">
             @for (cell of row; track cell.key) {
-              <td class="px-2 align-top" (mouseenter)="hoveredColumn.set(cell.category)">
+              <td
+                class="p-0 align-top"
+                [class.pt-3]="isFirstRow"
+                (mouseenter)="hoveredColumn.set(cell.category)"
+              >
                 @if (cell.item; as item) {
                   <fa-home-budget-item [item]="item" (detached)="focusRegion()" />
                 }
@@ -66,7 +69,7 @@
         <tr class="divide-x divide-line">
           @for (column of store.columns(); track column.category) {
             <td
-              class="group px-2 py-1 align-top"
+              class="group p-0 pt-3 align-top"
               [attr.data-hovered]="hoveredColumn() === column.category"
               (mouseenter)="hoveredColumn.set(column.category)"
             >
@@ -80,11 +83,7 @@
     <tfoot>
       <tr class="divide-x divide-line border-t border-line">
         @for (column of store.columns(); track column.category) {
-          <td
-            class="px-3 py-2"
-            [class]="column.meta.headerClass"
-            (mouseenter)="hoveredColumn.set(column.category)"
-          >
+          <td class="px-3 py-2" (mouseenter)="hoveredColumn.set(column.category)">
             <span class="block text-sm text-content-muted">Suma</span>
             <span class="font-semibold">{{ column.total | number: '1.2-2' }} zł</span>
           </td>

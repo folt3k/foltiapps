@@ -1,53 +1,35 @@
-import {
-  afterNextRender,
-  Component,
-  ElementRef,
-  inject,
-  Injector,
-  input,
-  output,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
-import { TuiButton, TuiDataList, TuiDropdown } from '@taiga-ui/core';
-import { HomeBudgetService } from '../../home-budget.service';
+import { TuiDialogService } from '@taiga-ui/core';
+import { PolymorpheusComponent } from '@taiga-ui/polymorpheus';
 import { UiHomeBudgetItem } from '../../home-budget.store';
-import { HomeBudgetEditItemComponent } from './edit-item/edit-item.component';
+import {
+  HomeBudgetEditItemDialogComponent,
+  HomeBudgetEditItemDialogData,
+  HomeBudgetEditItemDialogResult,
+} from './edit-item-dialog/edit-item-dialog.component';
+
+const EDIT_ITEM_DIALOG = new PolymorpheusComponent(HomeBudgetEditItemDialogComponent);
 
 @Component({
   selector: 'fa-home-budget-item',
-  imports: [DecimalPipe, TuiButton, TuiDropdown, TuiDataList, HomeBudgetEditItemComponent],
+  imports: [DecimalPipe],
   templateUrl: './item.component.html',
 })
 export class HomeBudgetItemComponent {
   item = input.required<UiHomeBudgetItem>();
   detached = output<void>();
 
-  editing = signal(false);
-  isEditMenuOpen = signal(false);
-  menuButtonEl = viewChild<ElementRef<HTMLButtonElement>>('menuButtonEl');
+  private dialogs = inject(TuiDialogService);
 
-  private service = inject(HomeBudgetService);
-  private injector = inject(Injector);
-
-  startEdit(): void {
-    this.editing.set(true);
-  }
-
-  stopEdit(): void {
-    this.editing.set(false);
-    afterNextRender(
-      () => {
-        this.menuButtonEl()?.nativeElement.focus();
-      },
-      { injector: this.injector },
-    );
-  }
-
-  remove(): void {
-    this.service.removeItem(this.item().id).subscribe(() => {
-      this.detached.emit();
-    });
+  open(): void {
+    const data: HomeBudgetEditItemDialogData = { item: this.item() };
+    this.dialogs
+      .open<HomeBudgetEditItemDialogResult>(EDIT_ITEM_DIALOG, { label: 'Edycja wydatku', size: 's', data })
+      .subscribe((result) => {
+        if (result === 'removed') {
+          this.detached.emit();
+        }
+      });
   }
 }
