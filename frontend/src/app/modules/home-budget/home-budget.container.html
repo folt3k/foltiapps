@@ -2,7 +2,13 @@
   <div class="mx-auto max-w-6xl">
     @if (store.hasPeriods()) {
       <fa-home-budget-period-switcher />
-      <tui-loader class="mt-6" [overlay]="true" [loading]="store.loading()">
+      <tui-loader class="mt-10" [overlay]="true" [loading]="store.loading()">
+        @if (store.lastUpdateDate()) {
+          <div class="flex justify-end text-sm mb-2">
+            <span class="font-bold mr-2">Ostatnia aktualizacja: </span>
+            <span>{{ store.lastUpdateDate() | date: 'dd.MM.yyyy, HH:mm' }}</span>
+          </div>
+        }
         <fa-home-budget-table />
       </tui-loader>
     } @else {

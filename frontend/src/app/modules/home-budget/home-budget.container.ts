@@ -5,6 +5,7 @@ import { HomeBudgetStore } from './home-budget.store';
 import { HomeBudgetPeriodSwitcherComponent } from './period-switcher/period-switcher.component';
 import { HomeBudgetAddPeriodComponent } from './add-period/add-period.component';
 import { HomeBudgetTableComponent } from './table/table.component';
+import { DatePipe } from '@angular/common';
 
 @Component({
   selector: 'fa-home-budget',
@@ -14,6 +15,7 @@ import { HomeBudgetTableComponent } from './table/table.component';
     HomeBudgetPeriodSwitcherComponent,
     HomeBudgetAddPeriodComponent,
     HomeBudgetTableComponent,
+    DatePipe,
   ],
   templateUrl: './home-budget.container.html',
 })

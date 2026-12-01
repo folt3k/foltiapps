@@ -14,8 +14,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.LocalDate;
-import java.time.ZoneOffset;
+import java.time.Instant;
 import java.util.List;
 
 @RequiredArgsConstructor
@@ -63,7 +62,7 @@ public class HomeBudgetService {
     ensurePeriodExists(periodId);
     var item = mapper.createItemFromDto(normalize(dto));
     item.setPeriodId(periodId);
-    item.setSpentOn(LocalDate.now(ZoneOffset.UTC));
+    item.setSpentOn(Instant.now());
     return itemRepository.save(item);
   }
 

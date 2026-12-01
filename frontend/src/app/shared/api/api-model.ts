@@ -19,7 +19,7 @@ export interface HomeBudgetItem {
     id: number;
     name: string;
     periodId: number;
-    spentOn: string;
+    spentOn: Date;
 }
 
 export interface HomeBudgetPeriod {

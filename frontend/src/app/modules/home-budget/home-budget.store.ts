@@ -58,6 +58,12 @@ export class HomeBudgetStore {
     const period = this.selectedPeriod();
     return period ? formatPeriodLabel(period) : '';
   });
+  lastUpdateDate = computed(() => {
+    if (!this.items().length) {
+      return null;
+    }
+    return this.items()[this.items().length - 1].spentOn;
+  });
 
   columns = computed<HomeBudgetColumn[]>(() => {
     const items = this._items();

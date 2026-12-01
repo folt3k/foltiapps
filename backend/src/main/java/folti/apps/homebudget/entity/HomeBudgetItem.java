@@ -5,7 +5,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
+import java.time.Instant;
 
 @TsType
 @Getter
@@ -30,7 +30,7 @@ public class HomeBudgetItem {
   private HomeBudgetCategory category;
 
   @Column(name = "spent_on", nullable = false)
-  private LocalDate spentOn;
+  private Instant spentOn;
 
   @Column(name = "period_id", nullable = false)
   private Long periodId;

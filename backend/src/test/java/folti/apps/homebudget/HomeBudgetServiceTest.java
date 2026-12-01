@@ -22,8 +22,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import java.util.TimeZone;
@@ -60,7 +60,7 @@ class HomeBudgetServiceTest {
     TimeZone.setDefault(defaultTimeZone);
   }
 
-  private static HomeBudgetItem item(Long id, String name, String amount, HomeBudgetCategory category, LocalDate spentOn) {
+  private static HomeBudgetItem item(Long id, String name, String amount, HomeBudgetCategory category, Instant spentOn) {
     var item = new HomeBudgetItem();
     item.setId(id);
     item.setName(name);
@@ -162,7 +162,7 @@ class HomeBudgetServiceTest {
   @Test
   void findItemsReturnsItemsOfPeriod() {
     periodExists();
-    var items = List.of(item(1L, "Czynsz", "100.00", HomeBudgetCategory.FIXED_COSTS, LocalDate.of(2026, 11, 1)));
+    var items = List.of(item(1L, "Czynsz", "100.00", HomeBudgetCategory.FIXED_COSTS, Instant.parse("2026-11-01T10:00:00Z")));
     when(itemRepository.findAllByPeriodIdOrderByIdAsc(PERIOD_ID)).thenReturn(items);
 
     assertThat(service.findItems(PERIOD_ID)).isSameAs(items);
@@ -192,9 +192,9 @@ class HomeBudgetServiceTest {
     TimeZone.setDefault(TimeZone.getTimeZone("Pacific/Kiritimati"));
     when(itemRepository.save(any(HomeBudgetItem.class))).thenAnswer(inv -> inv.getArgument(0));
 
-    var before = LocalDate.now(ZoneOffset.UTC);
+    var before = Instant.now();
     var result = service.createItem(PERIOD_ID, new UpsertHomeBudgetItemDto("  Kawa  ", new BigDecimal("12.345"), HomeBudgetCategory.ENTERTAINMENT));
-    var after = LocalDate.now(ZoneOffset.UTC);
+    var after = Instant.now();
 
     var captor = ArgumentCaptor.forClass(HomeBudgetItem.class);
     verify(itemRepository).save(captor.capture());
@@ -276,7 +276,7 @@ class HomeBudgetServiceTest {
 
   @Test
   void updateItemChangesDataButKeepsIdAndSpentOn() {
-    var spentOn = LocalDate.of(2025, 3, 14);
+    var spentOn = Instant.parse("2025-03-14T10:00:00Z");
     var existing = item(5L, "Stare", "1.00", HomeBudgetCategory.FIXED_COSTS, spentOn);
     when(itemRepository.findById(5L)).thenReturn(Optional.of(existing));
     when(itemRepository.save(any(HomeBudgetItem.class))).thenAnswer(inv -> inv.getArgument(0));
@@ -304,7 +304,7 @@ class HomeBudgetServiceTest {
 
   @Test
   void updateItemValidatesData() {
-    var existing = item(5L, "Stare", "1.00", HomeBudgetCategory.FIXED_COSTS, LocalDate.of(2025, 3, 14));
+    var existing = item(5L, "Stare", "1.00", HomeBudgetCategory.FIXED_COSTS, Instant.parse("2025-03-14T10:00:00Z"));
     when(itemRepository.findById(5L)).thenReturn(Optional.of(existing));
 
     assertStatus(
@@ -378,7 +378,7 @@ class HomeBudgetServiceTest {
 
   @Test
   void updateItemRejectsTooLongNameAndTooLargeAmount() {
-    var existing = item(5L, "Stare", "1.00", HomeBudgetCategory.FIXED_COSTS, LocalDate.of(2025, 3, 14));
+    var existing = item(5L, "Stare", "1.00", HomeBudgetCategory.FIXED_COSTS, Instant.parse("2025-03-14T10:00:00Z"));
     when(itemRepository.findById(5L)).thenReturn(Optional.of(existing));
 
     assertStatus(
