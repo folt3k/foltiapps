@@ -1,6 +1,4 @@
-<header
-  class="flex h-16 shrink-0 items-center gap-3 border-b border-line bg-surface-raised px-4 md:px-6"
->
+<header class="flex h-16 shrink-0 items-center gap-3 border-b border-line bg-surface-raised px-4 md:px-6">
   <button
     tuiIconButton
     appearance="surface"
@@ -17,16 +15,23 @@
     {{ title() }}
   </h1>
 
-  <button
-    tuiIconButton
-    appearance="surface"
-    size="s"
-    type="button"
-    class="ml-auto"
-    [iconStart]="darkMode() ? '@tui.sun' : '@tui.moon'"
-    [attr.aria-label]="darkMode() ? 'Włącz jasny motyw' : 'Włącz ciemny motyw'"
-    (click)="toggleTheme()"
-  >
-    Zmień motyw
-  </button>
+  <div class="ml-auto flex items-center gap-3">
+    @if (currentUser.user(); as user) {
+      <div class="hidden min-w-0 flex-col items-end text-right sm:flex">
+        <span class="truncate text-sm font-medium text-content">{{ user.name }}</span>
+      </div>
+    }
+
+    <button
+      tuiIconButton
+      appearance="surface"
+      size="s"
+      type="button"
+      [iconStart]="darkMode() ? '@tui.sun' : '@tui.moon'"
+      [attr.aria-label]="darkMode() ? 'Włącz jasny motyw' : 'Włącz ciemny motyw'"
+      (click)="toggleTheme()"
+    >
+      Zmień motyw
+    </button>
+  </div>
 </header>

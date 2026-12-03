@@ -1,6 +1,6 @@
 package folti.apps.shoppinglist.entity;
 
-import folti.apps.shared.ts.TsType;
+import folti.shared.ts.TsType;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 

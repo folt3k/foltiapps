@@ -1,6 +1,6 @@
 package folti.apps.shoppinglist.dto;
 
-import folti.apps.shared.ts.TsType;
+import folti.shared.ts.TsType;
 
 @TsType
 public record UpdateShoppingListItemDoneStatusDto(boolean isDone) {}

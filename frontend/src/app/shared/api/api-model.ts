@@ -6,11 +6,22 @@ export interface CreateHomeBudgetPeriodDto {
     startDate: string;
 }
 
+export interface CurrentUserDto {
+    email: string;
+    family: FamilyDto;
+    id: number;
+    name: string;
+}
+
 export interface ExpenserItem {
     done: boolean;
     id: number;
     name: string;
     value: number;
+}
+
+export interface FamilyDto {
+    id: number;
 }
 
 export interface HomeBudgetItem {

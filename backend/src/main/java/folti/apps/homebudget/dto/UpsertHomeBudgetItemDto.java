@@ -1,7 +1,7 @@
 package folti.apps.homebudget.dto;
 
 import folti.apps.homebudget.entity.HomeBudgetCategory;
-import folti.apps.shared.ts.TsType;
+import folti.shared.ts.TsType;
 
 import java.math.BigDecimal;
 

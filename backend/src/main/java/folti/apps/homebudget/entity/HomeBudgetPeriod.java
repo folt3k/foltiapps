@@ -1,6 +1,7 @@
 package folti.apps.homebudget.entity;
 
-import folti.apps.shared.ts.TsType;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import folti.shared.ts.TsType;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -23,4 +24,8 @@ public class HomeBudgetPeriod {
 
   @Column(name = "end_date", nullable = false)
   private LocalDate endDate;
+
+  @JsonIgnore
+  @Column(name = "family_id", nullable = false)
+  private Long familyId;
 }

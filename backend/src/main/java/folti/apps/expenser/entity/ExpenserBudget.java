@@ -1,5 +1,6 @@
 package folti.apps.expenser.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -15,4 +16,8 @@ public class ExpenserBudget {
 
   @Column(name = "value")
   private long value;
+
+  @JsonIgnore
+  @Column(name = "family_id", nullable = false)
+  private Long familyId;
 }

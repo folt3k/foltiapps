@@ -1,6 +1,6 @@
 package folti.apps.homebudget.dto;
 
-import folti.apps.shared.ts.TsType;
+import folti.shared.ts.TsType;
 
 import java.time.LocalDate;
 

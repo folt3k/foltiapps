@@ -7,10 +7,15 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface TodoTaskRepository extends JpaRepository<TodoTask, Long> {
-  List<TodoTask> findAllByDoneFalseOrderByPositionAscIdAsc();
+  List<TodoTask> findAllByFamilyIdAndDoneFalseOrderByPositionAscIdAsc(Long familyId);
+
+  Optional<TodoTask> findByIdAndFamilyId(Long id, Long familyId);
+
+  void deleteByIdAndFamilyId(Long id, Long familyId);
 
   List<TodoTask> findAllBySectionIdAndDoneFalseOrderByPositionAscIdAsc(Long sectionId);
 

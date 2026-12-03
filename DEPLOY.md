@@ -353,6 +353,20 @@ DEPLOY_HOST=ubuntu@foltiapps.pl ./deploy/deploy.sh
 
 Aplikacja jest PWA (service worker) – po deployu przeglądarka pobierze nową wersję w tle i pokaże ją po kolejnym odświeżeniu / ponownym otwarciu.
 
+### Migracje bazy (Flyway)
+
+Schemat bazy jest zarządzany przez Flyway – migracje znajdują się w `backend/src/main/resources/db/migration`, a Hibernate jedynie waliduje schemat (`ddl-auto=validate`).
+
+Przed deployem pierwszej wersji z Flyway (dodanie rodzin i użytkowników) zrób backup:
+
+```bash
+sudo -u postgres /usr/local/bin/foltiapps-backup-db
+```
+
+Przy pierwszym uruchomieniu Flyway oznaczy istniejącą bazę jako baseline `V1` i wykona `V2` (tabele `family` i `app_user`, kolumna `family_id` we wszystkich tabelach modułów), a kolejne migracje usuną kolumnę `family.name` i zmienią nazwę `app_user` na `users`. Na pustej bazie wykonają się wszystkie migracje od `V1`.
+
+Każdą kolejną zmianę schematu wprowadzaj wyłącznie nową migracją `V<n>__opis.sql` – nigdy nie edytuj migracji już wdrożonych.
+
 Aktualizacja systemu (co jakiś czas):
 
 ```bash

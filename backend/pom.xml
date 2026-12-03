@@ -77,6 +77,16 @@
 			<groupId>org.postgresql</groupId>
 			<artifactId>postgresql</artifactId>
 		</dependency>
+
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-flyway</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.flywaydb</groupId>
+			<artifactId>flyway-database-postgresql</artifactId>
+		</dependency>
 	</dependencies>
 
 	<build>
@@ -127,10 +137,11 @@
 					<skip>${typescript-generator.skip}</skip>
 					<jsonLibrary>jackson3</jsonLibrary>
 					<classesWithAnnotations>
-						<annotation>folti.apps.shared.ts.TsType</annotation>
+						<annotation>folti.shared.ts.TsType</annotation>
 					</classesWithAnnotations>
 					<scanningAcceptedPackages>
 						<package>folti.apps</package>
+						<package>folti.shared</package>
 					</scanningAcceptedPackages>
 					<outputFile>${project.basedir}/../frontend/src/app/shared/api/api-model.ts</outputFile>
 					<outputFileType>implementationFile</outputFileType>

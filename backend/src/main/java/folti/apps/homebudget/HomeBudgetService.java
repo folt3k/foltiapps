@@ -6,6 +6,7 @@ import folti.apps.homebudget.entity.HomeBudgetItem;
 import folti.apps.homebudget.entity.HomeBudgetPeriod;
 import folti.apps.homebudget.repository.HomeBudgetItemRepository;
 import folti.apps.homebudget.repository.HomeBudgetPeriodRepository;
+import folti.shared.user.CurrentUserProvider;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -27,9 +28,10 @@ public class HomeBudgetService {
   private final HomeBudgetItemRepository itemRepository;
   private final HomeBudgetPeriodRepository periodRepository;
   private final HomeBudgetMapper mapper;
+  private final CurrentUserProvider currentUserProvider;
 
   public List<HomeBudgetPeriod> findPeriods() {
-    return periodRepository.findAllByOrderByStartDateAsc();
+    return periodRepository.findAllByFamilyIdOrderByStartDateAsc(currentUserProvider.currentFamilyId());
   }
 
   @Transactional
@@ -43,25 +45,36 @@ public class HomeBudgetService {
         "Data początku musi być wcześniejsza lub równa dacie końca."
       );
     }
-    if (periodRepository.existsByStartDateLessThanEqualAndEndDateGreaterThanEqual(dto.endDate(), dto.startDate())) {
+    var familyId = currentUserProvider.currentFamilyId();
+    if (
+      periodRepository.existsByFamilyIdAndStartDateLessThanEqualAndEndDateGreaterThanEqual(
+        familyId,
+        dto.endDate(),
+        dto.startDate()
+      )
+    ) {
       throw new ResponseStatusException(HttpStatus.CONFLICT, "Okres nakłada się na istniejący okres.");
     }
     var period = new HomeBudgetPeriod();
     period.setStartDate(dto.startDate());
     period.setEndDate(dto.endDate());
+    period.setFamilyId(familyId);
     return periodRepository.save(period);
   }
 
   public List<HomeBudgetItem> findItems(Long periodId) {
-    ensurePeriodExists(periodId);
-    return itemRepository.findAllByPeriodIdOrderByIdAsc(periodId);
+    var familyId = currentUserProvider.currentFamilyId();
+    ensurePeriodExists(periodId, familyId);
+    return itemRepository.findAllByPeriodIdAndFamilyIdOrderByIdAsc(periodId, familyId);
   }
 
   @Transactional
   public HomeBudgetItem createItem(Long periodId, UpsertHomeBudgetItemDto dto) {
-    ensurePeriodExists(periodId);
+    var familyId = currentUserProvider.currentFamilyId();
+    ensurePeriodExists(periodId, familyId);
     var item = mapper.createItemFromDto(normalize(dto));
     item.setPeriodId(periodId);
+    item.setFamilyId(familyId);
     item.setSpentOn(Instant.now());
     return itemRepository.save(item);
   }
@@ -69,18 +82,19 @@ public class HomeBudgetService {
   @Transactional
   public HomeBudgetItem updateItem(Long id, UpsertHomeBudgetItemDto dto) {
     var item = itemRepository
-      .findById(id)
+      .findByIdAndFamilyId(id, currentUserProvider.currentFamilyId())
       .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     mapper.updateItemFromDto(normalize(dto), item);
     return itemRepository.save(item);
   }
 
+  @Transactional
   public void deleteItem(Long id) {
-    itemRepository.deleteById(id);
+    itemRepository.deleteByIdAndFamilyId(id, currentUserProvider.currentFamilyId());
   }
 
-  private void ensurePeriodExists(Long periodId) {
-    if (!periodRepository.existsById(periodId)) {
+  private void ensurePeriodExists(Long periodId, Long familyId) {
+    if (!periodRepository.existsByIdAndFamilyId(periodId, familyId)) {
       throw new ResponseStatusException(HttpStatus.NOT_FOUND);
     }
   }

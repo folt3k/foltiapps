@@ -5,6 +5,7 @@ import folti.apps.shoppinglist.dto.UpsertShoppingListItemDto;
 import folti.apps.shoppinglist.entity.ShoppingCategory;
 import folti.apps.shoppinglist.entity.ShoppingListItem;
 import folti.apps.shoppinglist.repository.ShoppingListItemRepository;
+import folti.shared.user.CurrentUserProvider;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -24,13 +25,15 @@ public class ShoppingListService {
   private final ShoppingListItemRepository shoppingListItemRepository;
   private final ShoppingListMapper shoppingListMapper;
   private final ShoppingListCategorizer shoppingListCategorizer;
+  private final CurrentUserProvider currentUserProvider;
 
   public List<ShoppingListItem> findAllItems() {
-    return shoppingListItemRepository.findAllByOrderByIdAsc();
+    return shoppingListItemRepository.findAllByFamilyIdOrderByIdAsc(currentUserProvider.currentFamilyId());
   }
 
   public ShoppingListItem saveItem(UpsertShoppingListItemDto dto) {
     var item = shoppingListMapper.createItemFromDto(normalize(dto));
+    item.setFamilyId(currentUserProvider.currentFamilyId());
     return shoppingListItemRepository.save(item);
   }
 
@@ -48,17 +51,20 @@ public class ShoppingListService {
     shoppingListItemRepository.save(item);
   }
 
+  @Transactional
   public void deleteItem(Long id) {
-    shoppingListItemRepository.deleteById(id);
+    shoppingListItemRepository.deleteByIdAndFamilyId(id, currentUserProvider.currentFamilyId());
   }
 
+  @Transactional
   public void deleteAllItems() {
-    shoppingListItemRepository.deleteAll();
+    shoppingListItemRepository.deleteAllByFamilyId(currentUserProvider.currentFamilyId());
   }
 
   @Transactional
   public List<ShoppingListItem> categorize() {
-    var openItems = shoppingListItemRepository.findAllByDoneFalseOrderByIdAsc();
+    var familyId = currentUserProvider.currentFamilyId();
+    var openItems = shoppingListItemRepository.findAllByFamilyIdAndDoneFalseOrderByIdAsc(familyId);
     if (openItems.isEmpty()) {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Lista jest pusta.");
     }
@@ -67,12 +73,12 @@ public class ShoppingListService {
     openItems.forEach((item) -> item.setCategory(assignments.getOrDefault(item.getId(), ShoppingCategory.OTHER)));
     shoppingListItemRepository.saveAll(openItems);
 
-    return findAllItems();
+    return shoppingListItemRepository.findAllByFamilyIdOrderByIdAsc(familyId);
   }
 
   private ShoppingListItem findItem(Long id) {
     return shoppingListItemRepository
-      .findById(id)
+      .findByIdAndFamilyId(id, currentUserProvider.currentFamilyId())
       .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
   }
 

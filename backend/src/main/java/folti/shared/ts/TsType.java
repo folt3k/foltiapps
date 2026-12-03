@@ -1,4 +1,4 @@
-package folti.apps.shared.ts;
+package folti.shared.ts;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;

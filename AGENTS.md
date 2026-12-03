@@ -2,6 +2,7 @@
 - Zawsze odpowiadaj w języku polskim.
 - Nie dodawaj komentarzy w kodzie.
 - Po dodaniu lub edycji pliku .html, .css lub .ts sformatuj go narzędziem Prettier.
+- W testach stosuj tylko język angielski.
 
 # Backend
 

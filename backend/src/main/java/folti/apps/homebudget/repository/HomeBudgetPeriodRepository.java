@@ -9,7 +9,13 @@ import java.util.List;
 
 @Repository
 public interface HomeBudgetPeriodRepository extends JpaRepository<HomeBudgetPeriod, Long> {
-  List<HomeBudgetPeriod> findAllByOrderByStartDateAsc();
+  List<HomeBudgetPeriod> findAllByFamilyIdOrderByStartDateAsc(Long familyId);
 
-  boolean existsByStartDateLessThanEqualAndEndDateGreaterThanEqual(LocalDate end, LocalDate start);
+  boolean existsByFamilyIdAndStartDateLessThanEqualAndEndDateGreaterThanEqual(
+    Long familyId,
+    LocalDate end,
+    LocalDate start
+  );
+
+  boolean existsByIdAndFamilyId(Long id, Long familyId);
 }

@@ -5,6 +5,7 @@ import folti.apps.todolist.entity.TodoSection;
 import folti.apps.todolist.entity.TodoTask;
 import folti.apps.todolist.repository.TodoSectionRepository;
 import folti.apps.todolist.repository.TodoTaskRepository;
+import folti.shared.user.CurrentUserProvider;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -21,60 +22,67 @@ public class TodoListService {
   private final TodoSectionRepository sectionRepository;
   private final TodoTaskRepository taskRepository;
   private final TodoListMapper mapper;
+  private final CurrentUserProvider currentUserProvider;
 
   public TodoBoardDto getBoard() {
+    var familyId = currentUserProvider.currentFamilyId();
     return new TodoBoardDto(
-      sectionRepository.findAllByOrderByIdAsc(),
-      taskRepository.findAllByDoneFalseOrderByPositionAscIdAsc()
+      sectionRepository.findAllByFamilyIdOrderByIdAsc(familyId),
+      taskRepository.findAllByFamilyIdAndDoneFalseOrderByPositionAscIdAsc(familyId)
     );
   }
 
   @Transactional
   public TodoSection createSection(UpsertTodoSectionDto dto) {
     var section = mapper.createSectionFromDto(new UpsertTodoSectionDto(normalizeName(dto.name())));
+    section.setFamilyId(currentUserProvider.currentFamilyId());
     return sectionRepository.save(section);
   }
 
   @Transactional
   public TodoSection updateSection(Long id, UpsertTodoSectionDto dto) {
-    var section = findSection(id);
+    var section = findSection(id, currentUserProvider.currentFamilyId());
     mapper.updateSectionFromDto(new UpsertTodoSectionDto(normalizeName(dto.name())), section);
     return sectionRepository.save(section);
   }
 
   @Transactional
   public void deleteSection(Long id) {
-    taskRepository.deleteAllBySectionId(id);
-    sectionRepository.deleteById(id);
+    var section = findSection(id, currentUserProvider.currentFamilyId());
+    taskRepository.deleteAllBySectionId(section.getId());
+    sectionRepository.delete(section);
   }
 
   @Transactional
   public TodoTask createTask(Long sectionId, UpsertTodoTaskDto dto) {
-    findSection(sectionId);
+    var familyId = currentUserProvider.currentFamilyId();
+    findSection(sectionId, familyId);
     var task = mapper.createTaskFromDto(new UpsertTodoTaskDto(normalizeName(dto.name())));
     task.setSectionId(sectionId);
+    task.setFamilyId(familyId);
     task.setPosition(taskRepository.findMaxPosition(sectionId) + 1);
     return taskRepository.save(task);
   }
 
   @Transactional
   public TodoTask updateTask(Long id, UpsertTodoTaskDto dto) {
-    var task = findTask(id);
+    var task = findTask(id, currentUserProvider.currentFamilyId());
     mapper.updateTaskFromDto(new UpsertTodoTaskDto(normalizeName(dto.name())), task);
     return taskRepository.save(task);
   }
 
   @Transactional
   public void updateTaskDoneStatus(Long id, UpdateTodoTaskDoneStatusDto dto) {
-    var task = findTask(id);
+    var task = findTask(id, currentUserProvider.currentFamilyId());
     mapper.updateTaskDoneStatus(dto, task);
     taskRepository.save(task);
   }
 
   @Transactional
   public void moveTask(Long id, MoveTodoTaskDto dto) {
-    var task = findTask(id);
-    var targetSectionId = findSection(dto.sectionId()).getId();
+    var familyId = currentUserProvider.currentFamilyId();
+    var task = findTask(id, familyId);
+    var targetSectionId = findSection(dto.sectionId(), familyId).getId();
     var sourceSectionId = task.getSectionId();
 
     var targetTasks = new ArrayList<>(taskRepository.findAllBySectionIdAndDoneFalseOrderByPositionAscIdAsc(targetSectionId));
@@ -95,7 +103,7 @@ public class TodoListService {
 
   @Transactional
   public void deleteTask(Long id) {
-    taskRepository.deleteById(id);
+    taskRepository.deleteByIdAndFamilyId(id, currentUserProvider.currentFamilyId());
   }
 
   private void renumber(List<TodoTask> tasks) {
@@ -105,15 +113,15 @@ public class TodoListService {
     taskRepository.saveAll(tasks);
   }
 
-  private TodoSection findSection(Long id) {
+  private TodoSection findSection(Long id, Long familyId) {
     return sectionRepository
-      .findById(id)
+      .findByIdAndFamilyId(id, familyId)
       .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
   }
 
-  private TodoTask findTask(Long id) {
+  private TodoTask findTask(Long id, Long familyId) {
     return taskRepository
-      .findById(id)
+      .findByIdAndFamilyId(id, familyId)
       .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
   }
 

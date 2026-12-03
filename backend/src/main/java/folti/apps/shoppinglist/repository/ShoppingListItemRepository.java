@@ -5,10 +5,17 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface ShoppingListItemRepository extends JpaRepository<ShoppingListItem, Long> {
-  List<ShoppingListItem> findAllByOrderByIdAsc();
+  List<ShoppingListItem> findAllByFamilyIdOrderByIdAsc(Long familyId);
 
-  List<ShoppingListItem> findAllByDoneFalseOrderByIdAsc();
+  List<ShoppingListItem> findAllByFamilyIdAndDoneFalseOrderByIdAsc(Long familyId);
+
+  Optional<ShoppingListItem> findByIdAndFamilyId(Long id, Long familyId);
+
+  void deleteByIdAndFamilyId(Long id, Long familyId);
+
+  void deleteAllByFamilyId(Long familyId);
 }

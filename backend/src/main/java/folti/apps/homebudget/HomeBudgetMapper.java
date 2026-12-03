@@ -12,10 +12,12 @@ public interface HomeBudgetMapper {
   @Mapping(target = "id", ignore = true)
   @Mapping(target = "spentOn", ignore = true)
   @Mapping(target = "periodId", ignore = true)
+  @Mapping(target = "familyId", ignore = true)
   HomeBudgetItem createItemFromDto(UpsertHomeBudgetItemDto dto);
 
   @Mapping(target = "id", ignore = true)
   @Mapping(target = "spentOn", ignore = true)
   @Mapping(target = "periodId", ignore = true)
+  @Mapping(target = "familyId", ignore = true)
   void updateItemFromDto(UpsertHomeBudgetItemDto dto, @MappingTarget HomeBudgetItem entity);
 }
