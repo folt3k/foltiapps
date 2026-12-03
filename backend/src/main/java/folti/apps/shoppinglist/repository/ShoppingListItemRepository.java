@@ -9,9 +9,9 @@ import java.util.Optional;
 
 @Repository
 public interface ShoppingListItemRepository extends JpaRepository<ShoppingListItem, Long> {
-  List<ShoppingListItem> findAllByFamilyIdOrderByIdAsc(Long familyId);
+  List<ShoppingListItem> findAllByFamilyIdOrderByCreatedAtAsc(Long familyId);
 
-  List<ShoppingListItem> findAllByFamilyIdAndDoneFalseOrderByIdAsc(Long familyId);
+  List<ShoppingListItem> findAllByFamilyIdAndDoneFalseOrderByCreatedAtAsc(Long familyId);
 
   Optional<ShoppingListItem> findByIdAndFamilyId(Long id, Long familyId);
 

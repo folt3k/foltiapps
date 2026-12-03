@@ -65,7 +65,7 @@ public class HomeBudgetService {
   public List<HomeBudgetItem> findItems(Long periodId) {
     var familyId = currentUserProvider.currentFamilyId();
     ensurePeriodExists(periodId, familyId);
-    return itemRepository.findAllByPeriodIdAndFamilyIdOrderByIdAsc(periodId, familyId);
+    return itemRepository.findAllByPeriodIdAndFamilyIdOrderByCreatedAtAsc(periodId, familyId);
   }
 
   @Transactional

@@ -42,7 +42,7 @@ public class ExpenserService {
   }
 
   public List<ExpenserItem> findAllItems() {
-    return expenserItemRepository.findAllByFamilyId(currentUserProvider.currentFamilyId());
+    return expenserItemRepository.findAllByFamilyIdOrderByCreatedAtAsc(currentUserProvider.currentFamilyId());
   }
 
   public ExpenserItem saveItem(UpsertExpenserItemDto dto) {
@@ -77,6 +77,6 @@ public class ExpenserService {
   }
 
   private Optional<ExpenserBudget> findExistingBudget(Long familyId) {
-    return expenserBudgetRepository.findFirstByFamilyIdOrderByIdAsc(familyId);
+    return expenserBudgetRepository.findFirstByFamilyIdOrderByCreatedAtAsc(familyId);
   }
 }

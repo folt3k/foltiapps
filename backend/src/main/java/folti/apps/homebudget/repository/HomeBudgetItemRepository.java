@@ -9,7 +9,7 @@ import java.util.Optional;
 
 @Repository
 public interface HomeBudgetItemRepository extends JpaRepository<HomeBudgetItem, Long> {
-  List<HomeBudgetItem> findAllByPeriodIdAndFamilyIdOrderByIdAsc(Long periodId, Long familyId);
+  List<HomeBudgetItem> findAllByPeriodIdAndFamilyIdOrderByCreatedAtAsc(Long periodId, Long familyId);
 
   Optional<HomeBudgetItem> findByIdAndFamilyId(Long id, Long familyId);
 

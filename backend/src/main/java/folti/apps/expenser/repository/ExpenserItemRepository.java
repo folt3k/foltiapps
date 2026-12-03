@@ -9,7 +9,7 @@ import java.util.Optional;
 
 @Repository
 public interface ExpenserItemRepository extends JpaRepository<ExpenserItem, Long> {
-  List<ExpenserItem> findAllByFamilyId(Long familyId);
+  List<ExpenserItem> findAllByFamilyIdOrderByCreatedAtAsc(Long familyId);
 
   Optional<ExpenserItem> findByIdAndFamilyId(Long id, Long familyId);
 

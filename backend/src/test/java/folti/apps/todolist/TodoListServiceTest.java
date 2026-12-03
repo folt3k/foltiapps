@@ -79,8 +79,8 @@ class TodoListServiceTest {
   void getBoardReturnsFamilySectionsAndOpenTasks() {
     var sections = List.of(section(1L, "Dom"));
     var tasks = List.of(task(5L, 1L, 0));
-    when(sectionRepository.findAllByFamilyIdOrderByIdAsc(FAMILY_ID)).thenReturn(sections);
-    when(taskRepository.findAllByFamilyIdAndDoneFalseOrderByPositionAscIdAsc(FAMILY_ID)).thenReturn(tasks);
+    when(sectionRepository.findAllByFamilyIdOrderByCreatedAtAsc(FAMILY_ID)).thenReturn(sections);
+    when(taskRepository.findAllByFamilyIdAndDoneFalseOrderByPositionAscCreatedAtAsc(FAMILY_ID)).thenReturn(tasks);
 
     var board = service.getBoard();
 
@@ -215,8 +215,8 @@ class TodoListServiceTest {
     var target = task(7L, 2L, 0);
     when(taskRepository.findByIdAndFamilyId(5L, FAMILY_ID)).thenReturn(Optional.of(moved));
     when(sectionRepository.findByIdAndFamilyId(2L, FAMILY_ID)).thenReturn(Optional.of(section(2L, "Praca")));
-    when(taskRepository.findAllBySectionIdAndDoneFalseOrderByPositionAscIdAsc(2L)).thenReturn(new ArrayList<>(List.of(target)));
-    when(taskRepository.findAllBySectionIdAndDoneFalseOrderByPositionAscIdAsc(1L)).thenReturn(List.of(moved, sourceOther));
+    when(taskRepository.findAllBySectionIdAndDoneFalseOrderByPositionAscCreatedAtAsc(2L)).thenReturn(new ArrayList<>(List.of(target)));
+    when(taskRepository.findAllBySectionIdAndDoneFalseOrderByPositionAscCreatedAtAsc(1L)).thenReturn(List.of(moved, sourceOther));
 
     service.moveTask(5L, new MoveTodoTaskDto(2L, 0));
 

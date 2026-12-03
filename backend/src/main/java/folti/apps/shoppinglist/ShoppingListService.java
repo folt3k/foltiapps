@@ -28,7 +28,7 @@ public class ShoppingListService {
   private final CurrentUserProvider currentUserProvider;
 
   public List<ShoppingListItem> findAllItems() {
-    return shoppingListItemRepository.findAllByFamilyIdOrderByIdAsc(currentUserProvider.currentFamilyId());
+    return shoppingListItemRepository.findAllByFamilyIdOrderByCreatedAtAsc(currentUserProvider.currentFamilyId());
   }
 
   public ShoppingListItem saveItem(UpsertShoppingListItemDto dto) {
@@ -64,7 +64,7 @@ public class ShoppingListService {
   @Transactional
   public List<ShoppingListItem> categorize() {
     var familyId = currentUserProvider.currentFamilyId();
-    var openItems = shoppingListItemRepository.findAllByFamilyIdAndDoneFalseOrderByIdAsc(familyId);
+    var openItems = shoppingListItemRepository.findAllByFamilyIdAndDoneFalseOrderByCreatedAtAsc(familyId);
     if (openItems.isEmpty()) {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Lista jest pusta.");
     }
@@ -73,7 +73,7 @@ public class ShoppingListService {
     openItems.forEach((item) -> item.setCategory(assignments.getOrDefault(item.getId(), ShoppingCategory.OTHER)));
     shoppingListItemRepository.saveAll(openItems);
 
-    return shoppingListItemRepository.findAllByFamilyIdOrderByIdAsc(familyId);
+    return shoppingListItemRepository.findAllByFamilyIdOrderByCreatedAtAsc(familyId);
   }
 
   private ShoppingListItem findItem(Long id) {

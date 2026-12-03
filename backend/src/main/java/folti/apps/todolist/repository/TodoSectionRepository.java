@@ -9,7 +9,7 @@ import java.util.Optional;
 
 @Repository
 public interface TodoSectionRepository extends JpaRepository<TodoSection, Long> {
-  List<TodoSection> findAllByFamilyIdOrderByIdAsc(Long familyId);
+  List<TodoSection> findAllByFamilyIdOrderByCreatedAtAsc(Long familyId);
 
   Optional<TodoSection> findByIdAndFamilyId(Long id, Long familyId);
 }

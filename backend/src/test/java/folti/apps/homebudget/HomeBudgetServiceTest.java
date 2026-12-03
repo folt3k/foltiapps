@@ -173,7 +173,7 @@ class HomeBudgetServiceTest {
   void findItemsReturnsItemsOfPeriod() {
     periodExists();
     var items = List.of(item(1L, "Czynsz", "100.00", HomeBudgetCategory.FIXED_COSTS, Instant.parse("2026-11-01T10:00:00Z")));
-    when(itemRepository.findAllByPeriodIdAndFamilyIdOrderByIdAsc(PERIOD_ID, FAMILY_ID)).thenReturn(items);
+    when(itemRepository.findAllByPeriodIdAndFamilyIdOrderByCreatedAtAsc(PERIOD_ID, FAMILY_ID)).thenReturn(items);
 
     assertThat(service.findItems(PERIOD_ID)).isSameAs(items);
     verify(currentUserProvider, times(1)).currentFamilyId();

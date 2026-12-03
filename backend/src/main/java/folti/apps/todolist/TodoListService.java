@@ -27,8 +27,8 @@ public class TodoListService {
   public TodoBoardDto getBoard() {
     var familyId = currentUserProvider.currentFamilyId();
     return new TodoBoardDto(
-      sectionRepository.findAllByFamilyIdOrderByIdAsc(familyId),
-      taskRepository.findAllByFamilyIdAndDoneFalseOrderByPositionAscIdAsc(familyId)
+      sectionRepository.findAllByFamilyIdOrderByCreatedAtAsc(familyId),
+      taskRepository.findAllByFamilyIdAndDoneFalseOrderByPositionAscCreatedAtAsc(familyId)
     );
   }
 
@@ -85,7 +85,7 @@ public class TodoListService {
     var targetSectionId = findSection(dto.sectionId(), familyId).getId();
     var sourceSectionId = task.getSectionId();
 
-    var targetTasks = new ArrayList<>(taskRepository.findAllBySectionIdAndDoneFalseOrderByPositionAscIdAsc(targetSectionId));
+    var targetTasks = new ArrayList<>(taskRepository.findAllBySectionIdAndDoneFalseOrderByPositionAscCreatedAtAsc(targetSectionId));
     targetTasks.removeIf((e) -> e.getId().equals(task.getId()));
     var index = Math.max(0, Math.min(dto.index(), targetTasks.size()));
     targetTasks.add(index, task);
@@ -94,7 +94,7 @@ public class TodoListService {
     renumber(targetTasks);
 
     if (!Objects.equals(sourceSectionId, targetSectionId)) {
-      renumber(taskRepository.findAllBySectionIdAndDoneFalseOrderByPositionAscIdAsc(sourceSectionId)
+      renumber(taskRepository.findAllBySectionIdAndDoneFalseOrderByPositionAscCreatedAtAsc(sourceSectionId)
         .stream()
         .filter((e) -> !e.getId().equals(task.getId()))
         .toList());

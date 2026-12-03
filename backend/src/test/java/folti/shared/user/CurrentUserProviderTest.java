@@ -40,21 +40,21 @@ class CurrentUserProviderTest {
   @Test
   void currentUserReturnsFirstUserById() {
     var user = user(1L, 10L);
-    when(userRepository.findFirstByOrderByIdAsc()).thenReturn(Optional.of(user));
+    when(userRepository.findFirstByOrderByCreatedAtAsc()).thenReturn(Optional.of(user));
 
     assertThat(provider.currentUser()).isSameAs(user);
   }
 
   @Test
   void currentFamilyIdReturnsFamilyOfCurrentUser() {
-    when(userRepository.findFirstByOrderByIdAsc()).thenReturn(Optional.of(user(1L, 10L)));
+    when(userRepository.findFirstByOrderByCreatedAtAsc()).thenReturn(Optional.of(user(1L, 10L)));
 
     assertThat(provider.currentFamilyId()).isEqualTo(10L);
   }
 
   @Test
   void currentUserThrowsInternalServerErrorWhenNoUser() {
-    when(userRepository.findFirstByOrderByIdAsc()).thenReturn(Optional.empty());
+    when(userRepository.findFirstByOrderByCreatedAtAsc()).thenReturn(Optional.empty());
 
     assertThatThrownBy(() -> provider.currentUser())
       .isInstanceOfSatisfying(ResponseStatusException.class, e -> {
@@ -65,7 +65,7 @@ class CurrentUserProviderTest {
 
   @Test
   void currentFamilyIdThrowsWhenNoUser() {
-    when(userRepository.findFirstByOrderByIdAsc()).thenReturn(Optional.empty());
+    when(userRepository.findFirstByOrderByCreatedAtAsc()).thenReturn(Optional.empty());
 
     assertThatThrownBy(() -> provider.currentFamilyId())
       .isInstanceOfSatisfying(ResponseStatusException.class, e ->

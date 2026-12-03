@@ -62,7 +62,7 @@ class ShoppingListServiceTest {
   @Test
   void findAllItemsReturnsOnlyFamilyItems() {
     var items = List.of(item(1L, "Mleko"));
-    when(repository.findAllByFamilyIdOrderByIdAsc(FAMILY_ID)).thenReturn(items);
+    when(repository.findAllByFamilyIdOrderByCreatedAtAsc(FAMILY_ID)).thenReturn(items);
 
     assertThat(service.findAllItems()).isSameAs(items);
   }
@@ -155,9 +155,9 @@ class ShoppingListServiceTest {
     var nails = item(2L, "Gwoździe");
     var open = List.of(milk, nails);
     var all = List.of(milk, nails, item(3L, "Kupione"));
-    when(repository.findAllByFamilyIdAndDoneFalseOrderByIdAsc(FAMILY_ID)).thenReturn(open);
+    when(repository.findAllByFamilyIdAndDoneFalseOrderByCreatedAtAsc(FAMILY_ID)).thenReturn(open);
     when(categorizer.categorize(open)).thenReturn(Map.of(1L, ShoppingCategory.values()[0]));
-    when(repository.findAllByFamilyIdOrderByIdAsc(FAMILY_ID)).thenReturn(all);
+    when(repository.findAllByFamilyIdOrderByCreatedAtAsc(FAMILY_ID)).thenReturn(all);
 
     var result = service.categorize();
 
@@ -170,7 +170,7 @@ class ShoppingListServiceTest {
 
   @Test
   void categorizeRejectsEmptyFamilyList() {
-    when(repository.findAllByFamilyIdAndDoneFalseOrderByIdAsc(FAMILY_ID)).thenReturn(List.of());
+    when(repository.findAllByFamilyIdAndDoneFalseOrderByCreatedAtAsc(FAMILY_ID)).thenReturn(List.of());
 
     assertThatThrownBy(() -> service.categorize())
       .isInstanceOfSatisfying(ResponseStatusException.class, e -> {

@@ -14,7 +14,7 @@ public class CurrentUserProvider {
 
   public User currentUser() {
     return userRepository
-      .findFirstByOrderByIdAsc()
+      .findFirstByOrderByCreatedAtAsc()
       .orElseThrow(() -> new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Brak użytkownika w bazie."));
   }
 

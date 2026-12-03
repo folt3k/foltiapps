@@ -8,5 +8,5 @@ import java.util.Optional;
 
 @Repository
 public interface ExpenserBudgetRepository extends JpaRepository<ExpenserBudget, Long> {
-  Optional<ExpenserBudget> findFirstByFamilyIdOrderByIdAsc(Long familyId);
+  Optional<ExpenserBudget> findFirstByFamilyIdOrderByCreatedAtAsc(Long familyId);
 }

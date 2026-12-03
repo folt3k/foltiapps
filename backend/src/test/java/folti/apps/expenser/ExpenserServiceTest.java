@@ -70,7 +70,7 @@ class ExpenserServiceTest {
 
   @Test
   void findBudgetReturnsValueOfFamilyBudget() {
-    when(budgetRepository.findFirstByFamilyIdOrderByIdAsc(FAMILY_ID)).thenReturn(Optional.of(budget(1L, 5000)));
+    when(budgetRepository.findFirstByFamilyIdOrderByCreatedAtAsc(FAMILY_ID)).thenReturn(Optional.of(budget(1L, 5000)));
 
     assertThat(service.findBudget()).isEqualTo(5000);
     verify(currentUserProvider, times(1)).currentFamilyId();
@@ -78,7 +78,7 @@ class ExpenserServiceTest {
 
   @Test
   void findBudgetReturnsZeroWhenFamilyHasNoBudget() {
-    when(budgetRepository.findFirstByFamilyIdOrderByIdAsc(FAMILY_ID)).thenReturn(Optional.empty());
+    when(budgetRepository.findFirstByFamilyIdOrderByCreatedAtAsc(FAMILY_ID)).thenReturn(Optional.empty());
 
     assertThat(service.findBudget()).isZero();
   }
@@ -86,7 +86,7 @@ class ExpenserServiceTest {
   @Test
   void saveBudgetUpdatesExistingFamilyBudget() {
     var existing = budget(1L, 100);
-    when(budgetRepository.findFirstByFamilyIdOrderByIdAsc(FAMILY_ID)).thenReturn(Optional.of(existing));
+    when(budgetRepository.findFirstByFamilyIdOrderByCreatedAtAsc(FAMILY_ID)).thenReturn(Optional.of(existing));
 
     service.saveBudget(new UpsertExpenserBudgetDto(700));
 
@@ -99,7 +99,7 @@ class ExpenserServiceTest {
 
   @Test
   void saveBudgetCreatesBudgetForFamilyWhenMissing() {
-    when(budgetRepository.findFirstByFamilyIdOrderByIdAsc(FAMILY_ID)).thenReturn(Optional.empty());
+    when(budgetRepository.findFirstByFamilyIdOrderByCreatedAtAsc(FAMILY_ID)).thenReturn(Optional.empty());
 
     service.saveBudget(new UpsertExpenserBudgetDto(300));
 
@@ -114,7 +114,7 @@ class ExpenserServiceTest {
   @Test
   void findAllItemsReturnsOnlyFamilyItems() {
     var items = List.of(item(1L, "Prąd", 200, false));
-    when(itemRepository.findAllByFamilyId(FAMILY_ID)).thenReturn(items);
+    when(itemRepository.findAllByFamilyIdOrderByCreatedAtAsc(FAMILY_ID)).thenReturn(items);
 
     assertThat(service.findAllItems()).isSameAs(items);
   }

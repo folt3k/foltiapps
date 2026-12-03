@@ -3,6 +3,9 @@ package folti.apps.expenser.entity;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
+
+import java.time.Instant;
 
 @Getter
 @Setter
@@ -20,4 +23,9 @@ public class ExpenserBudget {
   @JsonIgnore
   @Column(name = "family_id", nullable = false)
   private Long familyId;
+
+  @JsonIgnore
+  @CreationTimestamp
+  @Column(name = "created_at", nullable = false, updatable = false)
+  private Instant createdAt;
 }
