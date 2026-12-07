@@ -4,6 +4,8 @@
 @custom-variant hover-none (@media (hover: none));
 
 @theme {
+  --breakpoint-3xl: 120rem;
+
   --color-primary-100: #ebf7f0;
   --color-primary-200: #c0ebcc;
   --color-primary-300: #86ca9d;

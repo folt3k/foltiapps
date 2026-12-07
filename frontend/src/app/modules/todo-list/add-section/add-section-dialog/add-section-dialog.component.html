@@ -1,0 +1,25 @@
+<form class="flex flex-col gap-4" [formGroup]="form" (ngSubmit)="submit()">
+  <tui-textfield [tuiTextfieldCleaner]="false">
+    <label tuiLabel for="todo-list-add-section-name">Nazwa sekcji</label>
+    <input
+      id="todo-list-add-section-name"
+      tuiAutoFocus
+      formControlName="name"
+      tuiInput
+      autocomplete="off"
+      autocapitalize="sentences"
+      enterkeyhint="done"
+    />
+  </tui-textfield>
+
+  @if (error(); as message) {
+    <p class="text-(--tui-text-negative)" role="alert">{{ message }}</p>
+  }
+
+  <div class="flex justify-end gap-2">
+    <button tuiButton appearance="secondary" type="button" size="m" (click)="cancel()">Anuluj</button>
+    <button tuiButton appearance="primary" type="submit" size="m" [disabled]="form.invalid || saving()">
+      Dodaj
+    </button>
+  </div>
+</form>

@@ -19,7 +19,7 @@ const EDIT_SECTION_DIALOG = new PolymorpheusComponent(TodoListEditSectionDialogC
   templateUrl: './section.component.html',
   styleUrl: './section.component.css',
   host: {
-    class: 'block w-[85vw] max-w-sm shrink-0 snap-start',
+    class: 'block min-w-0 rounded-xl py-3 px-5 dark:bg-surface-raised bg-black/2',
   },
 })
 export class TodoListSectionComponent {
