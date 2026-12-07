@@ -50,18 +50,18 @@ describe('HomeBudgetAddPeriodComponent', () => {
     return heading;
   }
 
-  it('renderuje przycisk z domyślnym wyglądem secondary', () => {
+  it('renders the button with the default outline-grayscale appearance', () => {
     expect(button().textContent).toContain('Dodaj nowy okres wydatkowy');
-    expect(button().getAttribute('data-appearance')).toBe('secondary');
+    expect(button().getAttribute('data-appearance')).toBe('outline-grayscale');
   });
 
-  it('przyjmuje wygląd z inputu', async () => {
+  it('accepts the appearance from the input', async () => {
     fixture.componentRef.setInput('appearance', 'primary');
     await fixture.whenStable();
     expect(button().getAttribute('data-appearance')).toBe('primary');
   });
 
-  it('otwiera dialog z zakresem sugerowanym na podstawie istniejących okresów', () => {
+  it('opens the dialog with a range suggested from existing periods', () => {
     store.setPeriods([{ id: 1, startDate: '2026-11-01', endDate: '2026-11-30' }]);
     button().click();
 
@@ -74,13 +74,13 @@ describe('HomeBudgetAddPeriodComponent', () => {
     expect(options.data.initialRange.to.daySame(new TuiDay(2026, 11, 31))).toBe(true);
   });
 
-  it('bez okresów proponuje zakres zaczynający się dziś', () => {
+  it('without periods suggests a range starting today', () => {
     button().click();
     const [, options] = dialogs.open.mock.calls[0];
     expect(options.data.initialRange.from.daySame(new TuiDay(2026, 10, 16))).toBe(true);
   });
 
-  it('po utworzeniu okresu przenosi fokus na nagłówek okresu, gdy fokus został utracony', async () => {
+  it('moves focus to the period heading after creating a period when focus was lost', async () => {
     const heading = appendHeading();
     const closed = new Subject<void>();
     dialogs.open.mockReturnValue(closed);
@@ -96,7 +96,7 @@ describe('HomeBudgetAddPeriodComponent', () => {
     expect(document.activeElement).toBe(heading);
   });
 
-  it('nie przenosi fokusu, gdy inny element ma fokus', async () => {
+  it('does not move focus when another element has focus', async () => {
     const heading = appendHeading();
     const other = document.createElement('button');
     other.id = 'other-focus';
@@ -113,7 +113,7 @@ describe('HomeBudgetAddPeriodComponent', () => {
     expect(document.activeElement).not.toBe(heading);
   });
 
-  it('nie przenosi fokusu po anulowaniu dialogu', async () => {
+  it('does not move focus after the dialog is cancelled', async () => {
     const heading = appendHeading();
     button().click();
     (document.activeElement as HTMLElement | null)?.blur();

@@ -19,13 +19,17 @@ class TodoListDtoValidationTest {
     validator = Validation.buildDefaultValidatorFactory().getValidator();
   }
 
+  private static String constraint(ConstraintViolation<?> violation) {
+    return violation.getConstraintDescriptor().getAnnotation().annotationType().getSimpleName();
+  }
+
   @ParameterizedTest
   @NullAndEmptySource
   @ValueSource(strings = {"   ", "\t\n"})
   void sectionRejectsBlankName(String name) {
     assertThat(validator.validate(new UpsertTodoSectionDto(name)))
-      .extracting(ConstraintViolation::getMessage)
-      .containsExactly("Nazwa jest wymagana.");
+      .extracting(TodoListDtoValidationTest::constraint)
+      .containsExactly("NotBlank");
   }
 
   @ParameterizedTest
@@ -33,27 +37,27 @@ class TodoListDtoValidationTest {
   @ValueSource(strings = {"   ", "\t\n"})
   void taskRejectsBlankName(String name) {
     assertThat(validator.validate(new UpsertTodoTaskDto(name)))
-      .extracting(ConstraintViolation::getMessage)
-      .containsExactly("Nazwa jest wymagana.");
+      .extracting(TodoListDtoValidationTest::constraint)
+      .containsExactly("NotBlank");
   }
 
   @Test
   void rejectsTooLongNames() {
     assertThat(validator.validate(new UpsertTodoSectionDto("a".repeat(256))))
-      .extracting(ConstraintViolation::getMessage)
-      .containsExactly("Nazwa jest za długa.");
+      .extracting(TodoListDtoValidationTest::constraint)
+      .containsExactly("Size");
     assertThat(validator.validate(new UpsertTodoTaskDto("a".repeat(256))))
-      .extracting(ConstraintViolation::getMessage)
-      .containsExactly("Nazwa jest za długa.");
+      .extracting(TodoListDtoValidationTest::constraint)
+      .containsExactly("Size");
   }
 
   @Test
   void trimsNamesAndAcceptsMaxLength() {
     var section = new UpsertTodoSectionDto("  " + "a".repeat(255) + "  ");
-    var task = new UpsertTodoTaskDto("  Zadanie  ");
+    var task = new UpsertTodoTaskDto("  Task  ");
 
     assertThat(section.name()).isEqualTo("a".repeat(255));
-    assertThat(task.name()).isEqualTo("Zadanie");
+    assertThat(task.name()).isEqualTo("Task");
     assertThat(validator.validate(section)).isEmpty();
     assertThat(validator.validate(task)).isEmpty();
   }
@@ -61,8 +65,8 @@ class TodoListDtoValidationTest {
   @Test
   void moveTaskRequiresSection() {
     assertThat(validator.validate(new MoveTodoTaskDto(null, 0)))
-      .extracting(ConstraintViolation::getMessage)
-      .containsExactly("Sekcja jest wymagana.");
+      .extracting(TodoListDtoValidationTest::constraint)
+      .containsExactly("NotNull");
     assertThat(validator.validate(new MoveTodoTaskDto(1L, 0))).isEmpty();
   }
 }

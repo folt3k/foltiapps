@@ -20,6 +20,10 @@ class CreateHomeBudgetPeriodDtoValidationTest {
     validator = Validation.buildDefaultValidatorFactory().getValidator();
   }
 
+  private static String constraint(ConstraintViolation<?> violation) {
+    return violation.getConstraintDescriptor().getAnnotation().annotationType().getSimpleName();
+  }
+
   @ParameterizedTest
   @CsvSource(value = {
     "null, 2026-11-14",
@@ -28,9 +32,9 @@ class CreateHomeBudgetPeriodDtoValidationTest {
   }, nullValues = "null")
   void rejectsMissingDates(LocalDate start, LocalDate end) {
     assertThat(validator.validate(new CreateHomeBudgetPeriodDto(start, end)))
-      .extracting(ConstraintViolation::getMessage)
+      .extracting(CreateHomeBudgetPeriodDtoValidationTest::constraint)
       .isNotEmpty()
-      .containsOnly("Daty okresu są wymagane.");
+      .containsOnly("NotNull");
   }
 
   @Test
@@ -38,13 +42,6 @@ class CreateHomeBudgetPeriodDtoValidationTest {
     assertThat(validator.validate(new CreateHomeBudgetPeriodDto(LocalDate.of(2026, 11, 15), LocalDate.of(2026, 11, 14))))
       .extracting(ConstraintViolation::getMessage)
       .containsExactly("Data początku musi być wcześniejsza lub równa dacie końca.");
-  }
-
-  @Test
-  void attachesDateRangeViolationToEndDate() {
-    assertThat(validator.validate(new CreateHomeBudgetPeriodDto(LocalDate.of(2026, 11, 15), LocalDate.of(2026, 11, 14))))
-      .extracting((violation) -> violation.getPropertyPath().toString())
-      .containsExactly("endDate");
   }
 
   @ParameterizedTest

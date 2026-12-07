@@ -56,14 +56,14 @@ describe('HomeBudgetAddPeriodDialogComponent', () => {
     service = { addPeriod: vi.fn(() => of(created)) };
   });
 
-  it('ustawia początkowy zakres z danych dialogu', async () => {
+  it('sets the initial range from the dialog data', async () => {
     await create();
     expect(component.form.controls.range.value).toBe(initialRange);
     expect(submitButton().disabled).toBe(false);
     expect(el.querySelector('label')?.textContent).toContain('Zakres dat okresu');
   });
 
-  it('wymaga zakresu dat', async () => {
+  it('requires a date range', async () => {
     await create(null);
     expect(component.form.controls.range.invalid).toBe(true);
     expect(submitButton().disabled).toBe(true);
@@ -72,7 +72,7 @@ describe('HomeBudgetAddPeriodDialogComponent', () => {
     expect(component.form.controls.range.touched).toBe(true);
   });
 
-  it('blokuje dni należące do istniejących okresów, z granicami włącznie', async () => {
+  it('disables days of existing periods, boundaries included', async () => {
     await create();
     const disabled = component.disabledItemHandler();
     expect(disabled(new TuiDay(2026, 9, 12))).toBe(false);
@@ -82,7 +82,7 @@ describe('HomeBudgetAddPeriodDialogComponent', () => {
     expect(disabled(new TuiDay(2026, 11, 15))).toBe(false);
   });
 
-  it('tworzy okres i zamyka dialog po sukcesie', async () => {
+  it('creates the period and closes the dialog on success', async () => {
     await create();
     const response = new Subject<HomeBudgetPeriod>();
     service.addPeriod.mockReturnValue(response);
@@ -102,7 +102,7 @@ describe('HomeBudgetAddPeriodDialogComponent', () => {
     expect(context.completeWith).toHaveBeenCalledTimes(1);
   });
 
-  it('kliknięcie przycisku Utwórz wysyła formularz', async () => {
+  it('clicking the create button submits the form', async () => {
     await create();
     submitButton().click();
     await fixture.whenStable();
@@ -110,7 +110,7 @@ describe('HomeBudgetAddPeriodDialogComponent', () => {
     expect(context.completeWith).toHaveBeenCalledTimes(1);
   });
 
-  it('pole zakresu jest powiązane z kontrolką formularza', async () => {
+  it('range field is bound to the form control', async () => {
     await create();
     expect(el.querySelector('form')).not.toBeNull();
     expect(el.querySelector('input[formcontrolname="range"]')).not.toBeNull();
@@ -120,7 +120,7 @@ describe('HomeBudgetAddPeriodDialogComponent', () => {
     expect(submitButton().disabled).toBe(true);
   });
 
-  it('wysyła zakres zmieniony przez użytkownika', async () => {
+  it('sends the range changed by the user', async () => {
     await create();
     const changed = new TuiDayRange(new TuiDay(2027, 0, 15), new TuiDay(2027, 1, 14));
     component.form.controls.range.setValue(changed);
@@ -130,14 +130,14 @@ describe('HomeBudgetAddPeriodDialogComponent', () => {
     expect(service.addPeriod).toHaveBeenCalledWith(changed);
   });
 
-  it('zdarzenie submit formularza tworzy okres', async () => {
+  it('form submit event creates the period', async () => {
     await create();
     el.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
     await fixture.whenStable();
     expect(service.addPeriod).toHaveBeenCalledWith(initialRange);
   });
 
-  it('pokazuje komunikat o nakładaniu się okresów po błędzie 409', async () => {
+  it('shows the overlapping periods message after a 409 error', async () => {
     await create();
     service.addPeriod.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 409 })));
     component.submit();
@@ -148,7 +148,7 @@ describe('HomeBudgetAddPeriodDialogComponent', () => {
     expect(context.completeWith).not.toHaveBeenCalled();
   });
 
-  it('pokazuje ogólny komunikat po innym błędzie i czyści go przy kolejnej próbie', async () => {
+  it('shows a generic message after another error and clears it on retry', async () => {
     await create();
     service.addPeriod.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 500 })));
     component.submit();
@@ -162,7 +162,7 @@ describe('HomeBudgetAddPeriodDialogComponent', () => {
     expect(alert()).toBeNull();
   });
 
-  it('anuluj zamyka dialog bez tworzenia okresu', async () => {
+  it('cancel closes the dialog without creating a period', async () => {
     await create();
     const cancel = Array.from(el.querySelectorAll('button')).find((e) => e.textContent?.includes('Anuluj'))!;
     cancel.click();

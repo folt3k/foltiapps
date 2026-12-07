@@ -2,14 +2,8 @@
 /* eslint-disable */
 
 export interface ApiErrorDto {
-    errors: ApiFieldErrorDto[];
     message: string;
     status: number;
-}
-
-export interface ApiFieldErrorDto {
-    field: string;
-    message: string;
 }
 
 export interface CreateHomeBudgetPeriodDto {

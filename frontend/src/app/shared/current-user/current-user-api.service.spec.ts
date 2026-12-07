@@ -20,11 +20,11 @@ describe('CurrentUserApiService', () => {
     http.verify();
   });
 
-  it('findCurrentUser pobiera użytkownika z adresu /me', () => {
+  it('findCurrentUser loads the user from /me', () => {
     const user: CurrentUserDto = {
       id: 1,
-      name: 'Jan',
-      email: 'jan@example.com',
+      name: 'John',
+      email: 'john@example.com',
       family: { id: 2 },
     };
     let result: CurrentUserDto | undefined;

@@ -35,7 +35,7 @@ describe('HomeBudgetPeriodSwitcherComponent', () => {
     await fixture.whenStable();
   });
 
-  it('pokazuje etykietę okresu, oba przyciski aktywne i przycisk dodania okresu', () => {
+  it('shows the period label, both buttons enabled and the add period button', () => {
     expect(el.querySelector('h2')?.textContent).toContain('13.10.2026 – 14.11.2026');
     expect(button('Poprzedni okres').disabled).toBe(false);
     expect(button('Następny okres').disabled).toBe(false);
@@ -44,41 +44,41 @@ describe('HomeBudgetPeriodSwitcherComponent', () => {
     );
   });
 
-  it('nagłówek okresu ma stały identyfikator i może przyjąć fokus programowo', () => {
+  it('period heading has a fixed id and can receive focus programmatically', () => {
     const heading = el.querySelector('h2')!;
     expect(heading.id).toBe(HOME_BUDGET_PERIOD_HEADING_ID);
     expect(heading.getAttribute('tabindex')).toBe('-1');
   });
 
-  it('blokuje przycisk poprzedniego okresu w pierwszym okresie', async () => {
+  it('disables the previous period button in the first period', async () => {
     store.selectPeriod(1);
     await fixture.whenStable();
     expect(button('Poprzedni okres').disabled).toBe(true);
     expect(button('Następny okres').disabled).toBe(false);
   });
 
-  it('blokuje przycisk następnego okresu w ostatnim okresie', async () => {
+  it('disables the next period button in the last period', async () => {
     store.selectPeriod(3);
     await fixture.whenStable();
     expect(button('Poprzedni okres').disabled).toBe(false);
     expect(button('Następny okres').disabled).toBe(true);
   });
 
-  it('blokuje oba przyciski podczas ładowania', async () => {
+  it('disables both buttons while loading', async () => {
     store.setLoading(true);
     await fixture.whenStable();
     expect(button('Poprzedni okres').disabled).toBe(true);
     expect(button('Następny okres').disabled).toBe(true);
   });
 
-  it('wywołuje changePeriod z odpowiednim offsetem', () => {
+  it('calls changePeriod with the matching offset', () => {
     button('Poprzedni okres').click();
     expect(service.changePeriod).toHaveBeenCalledWith(-1);
     button('Następny okres').click();
     expect(service.changePeriod).toHaveBeenCalledWith(1);
   });
 
-  it('pokazuje komunikat po błędzie i chowa go przy kolejnej próbie', async () => {
+  it('shows a message on error and hides it on retry', async () => {
     service.changePeriod.mockReturnValueOnce(throwError(() => new Error('x')));
     button('Następny okres').click();
     await fixture.whenStable();

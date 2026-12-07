@@ -22,7 +22,6 @@ import org.springframework.web.server.ResponseStatusException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
@@ -58,9 +57,7 @@ class HomeBudgetControllerTest {
       )
       .andExpect(status().isBadRequest())
       .andExpect(jsonPath("$.status").value(400))
-      .andExpect(jsonPath("$.message").value("Data początku musi być wcześniejsza lub równa dacie końca."))
-      .andExpect(jsonPath("$.errors", hasSize(1)))
-      .andExpect(jsonPath("$.errors[0].field").value("endDate"));
+      .andExpect(jsonPath("$.message").value("Nieprawidłowe dane żądania."));
     verifyNoInteractions(service);
   }
 
@@ -69,10 +66,7 @@ class HomeBudgetControllerTest {
     mockMvc
       .perform(post("/api/home-budget/periods").contentType(MediaType.APPLICATION_JSON).content("{}"))
       .andExpect(status().isBadRequest())
-      .andExpect(jsonPath("$.message").value("Daty okresu są wymagane."))
-      .andExpect(jsonPath("$.errors", hasSize(2)))
-      .andExpect(jsonPath("$.errors[0].field").value("endDate"))
-      .andExpect(jsonPath("$.errors[1].field").value("startDate"));
+      .andExpect(jsonPath("$.message").value("Nieprawidłowe dane żądania."));
     verifyNoInteractions(service);
   }
 
@@ -114,11 +108,10 @@ class HomeBudgetControllerTest {
       .perform(
         post("/api/home-budget/periods/7/items")
           .contentType(MediaType.APPLICATION_JSON)
-          .content("{\"name\":\"Kawa\",\"amount\":0,\"category\":\"FIXED_COSTS\"}")
+          .content("{\"name\":\"Coffee\",\"amount\":0,\"category\":\"FIXED_COSTS\"}")
       )
       .andExpect(status().isBadRequest())
-      .andExpect(jsonPath("$.message").value("Kwota musi być większa od zera."))
-      .andExpect(jsonPath("$.errors[0].field").value("amount"));
+      .andExpect(jsonPath("$.message").value("Nieprawidłowe dane żądania."));
     verifyNoInteractions(service);
   }
 
@@ -130,10 +123,10 @@ class HomeBudgetControllerTest {
       .perform(
         post("/api/home-budget/periods/7/items")
           .contentType(MediaType.APPLICATION_JSON)
-          .content("{\"name\":\"  Kawa  \",\"amount\":12.5,\"category\":\"FIXED_COSTS\"}")
+          .content("{\"name\":\"  Coffee  \",\"amount\":12.5,\"category\":\"FIXED_COSTS\"}")
       )
       .andExpect(status().isOk());
-    verify(service).createItem(7L, new UpsertHomeBudgetItemDto("Kawa", new BigDecimal("12.5"), HomeBudgetCategory.FIXED_COSTS));
+    verify(service).createItem(7L, new UpsertHomeBudgetItemDto("Coffee", new BigDecimal("12.5"), HomeBudgetCategory.FIXED_COSTS));
   }
 
   @Test
@@ -145,11 +138,7 @@ class HomeBudgetControllerTest {
           .content("{\"name\":\" \",\"amount\":10000000000}")
       )
       .andExpect(status().isBadRequest())
-      .andExpect(jsonPath("$.message").value("Kwota jest za duża."))
-      .andExpect(jsonPath("$.errors", hasSize(3)))
-      .andExpect(jsonPath("$.errors[0].field").value("amount"))
-      .andExpect(jsonPath("$.errors[1].field").value("category"))
-      .andExpect(jsonPath("$.errors[2].field").value("name"));
+      .andExpect(jsonPath("$.message").value("Nieprawidłowe dane żądania."));
     verifyNoInteractions(service);
   }
 
@@ -161,7 +150,7 @@ class HomeBudgetControllerTest {
       .perform(
         put("/api/home-budget/items/5")
           .contentType(MediaType.APPLICATION_JSON)
-          .content("{\"name\":\"Kawa\",\"amount\":1,\"category\":\"FIXED_COSTS\"}")
+          .content("{\"name\":\"Coffee\",\"amount\":1,\"category\":\"FIXED_COSTS\"}")
       )
       .andExpect(status().isNotFound())
       .andExpect(jsonPath("$.status").value(404));

@@ -22,22 +22,26 @@ class UpsertHomeBudgetItemDtoValidationTest {
     validator = Validation.buildDefaultValidatorFactory().getValidator();
   }
 
-  private static void assertSingleViolation(UpsertHomeBudgetItemDto dto, String message) {
-    assertThat(validator.validate(dto)).extracting(ConstraintViolation::getMessage).containsExactly(message);
+  private static String constraint(ConstraintViolation<?> violation) {
+    return violation.getConstraintDescriptor().getAnnotation().annotationType().getSimpleName();
+  }
+
+  private static void assertSingleViolation(UpsertHomeBudgetItemDto dto, String constraint) {
+    assertThat(validator.validate(dto)).extracting(UpsertHomeBudgetItemDtoValidationTest::constraint).containsExactly(constraint);
   }
 
   @ParameterizedTest
   @NullAndEmptySource
   @ValueSource(strings = {"   ", "\t\n"})
   void rejectsBlankName(String name) {
-    assertSingleViolation(new UpsertHomeBudgetItemDto(name, BigDecimal.TEN, HomeBudgetCategory.FIXED_COSTS), "Nazwa jest wymagana.");
+    assertSingleViolation(new UpsertHomeBudgetItemDto(name, BigDecimal.TEN, HomeBudgetCategory.FIXED_COSTS), "NotBlank");
   }
 
   @Test
   void rejectsTooLongName() {
     assertSingleViolation(
       new UpsertHomeBudgetItemDto("a".repeat(256), BigDecimal.ONE, HomeBudgetCategory.FIXED_COSTS),
-      "Nazwa jest za długa."
+      "Size"
     );
   }
 
@@ -54,19 +58,19 @@ class UpsertHomeBudgetItemDtoValidationTest {
   void rejectsNonPositiveOrRoundedToZeroAmount(String amount) {
     assertSingleViolation(
       new UpsertHomeBudgetItemDto("A", new BigDecimal(amount), HomeBudgetCategory.FIXED_COSTS),
-      "Kwota musi być większa od zera."
+      "DecimalMin"
     );
   }
 
   @Test
   void rejectsNullAmount() {
-    assertSingleViolation(new UpsertHomeBudgetItemDto("A", null, HomeBudgetCategory.FIXED_COSTS), "Kwota musi być większa od zera.");
+    assertSingleViolation(new UpsertHomeBudgetItemDto("A", null, HomeBudgetCategory.FIXED_COSTS), "NotNull");
   }
 
   @ParameterizedTest
   @ValueSource(strings = {"9999999999.995", "10000000000", "1E+20"})
   void rejectsTooLargeAmount(String amount) {
-    assertSingleViolation(new UpsertHomeBudgetItemDto("A", new BigDecimal(amount), HomeBudgetCategory.FIXED_COSTS), "Kwota jest za duża.");
+    assertSingleViolation(new UpsertHomeBudgetItemDto("A", new BigDecimal(amount), HomeBudgetCategory.FIXED_COSTS), "DecimalMax");
   }
 
   @ParameterizedTest
@@ -77,6 +81,6 @@ class UpsertHomeBudgetItemDtoValidationTest {
 
   @Test
   void rejectsMissingCategory() {
-    assertSingleViolation(new UpsertHomeBudgetItemDto("A", BigDecimal.ONE, null), "Kategoria jest wymagana.");
+    assertSingleViolation(new UpsertHomeBudgetItemDto("A", BigDecimal.ONE, null), "NotNull");
   }
 }

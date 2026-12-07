@@ -113,7 +113,7 @@ class ExpenserServiceTest {
 
   @Test
   void findAllItemsReturnsOnlyFamilyItems() {
-    var items = List.of(item(1L, "Prąd", 200, false));
+    var items = List.of(item(1L, "Electricity", 200, false));
     when(itemRepository.findAllByFamilyIdOrderByCreatedAtAsc(FAMILY_ID)).thenReturn(items);
 
     assertThat(service.findAllItems()).isSameAs(items);
@@ -155,7 +155,7 @@ class ExpenserServiceTest {
 
   @Test
   void updateItemDoneStatusChangesFamilyItem() {
-    var existing = item(4L, "Prąd", 1, false);
+    var existing = item(4L, "Electricity", 1, false);
     when(itemRepository.findByIdAndFamilyId(4L, FAMILY_ID)).thenReturn(Optional.of(existing));
 
     service.updateItemDoneStatus(4L, new UpdateExpenserItemDoneStatusDto(true));

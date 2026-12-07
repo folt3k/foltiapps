@@ -41,7 +41,7 @@ class TodoListControllerTest {
     mockMvc
       .perform(post("/api/todo-list/sections").contentType(MediaType.APPLICATION_JSON).content("{\"name\":\" \"}"))
       .andExpect(status().isBadRequest())
-      .andExpect(jsonPath("$.message").value("Nazwa jest wymagana."));
+      .andExpect(jsonPath("$.message").value("Nieprawidłowe dane żądania."));
     verifyNoInteractions(service);
   }
 
@@ -54,7 +54,7 @@ class TodoListControllerTest {
           .content("{\"name\":\"" + "a".repeat(256) + "\"}")
       )
       .andExpect(status().isBadRequest())
-      .andExpect(jsonPath("$.message").value("Nazwa jest za długa."));
+      .andExpect(jsonPath("$.message").value("Nieprawidłowe dane żądania."));
     verifyNoInteractions(service);
   }
 
@@ -63,7 +63,7 @@ class TodoListControllerTest {
     mockMvc
       .perform(post("/api/todo-list/sections/1/tasks").contentType(MediaType.APPLICATION_JSON).content("{}"))
       .andExpect(status().isBadRequest())
-      .andExpect(jsonPath("$.message").value("Nazwa jest wymagana."));
+      .andExpect(jsonPath("$.message").value("Nieprawidłowe dane żądania."));
     verifyNoInteractions(service);
   }
 
@@ -72,8 +72,7 @@ class TodoListControllerTest {
     mockMvc
       .perform(patch("/api/todo-list/tasks/3/move").contentType(MediaType.APPLICATION_JSON).content("{\"index\":0}"))
       .andExpect(status().isBadRequest())
-      .andExpect(jsonPath("$.message").value("Sekcja jest wymagana."))
-      .andExpect(jsonPath("$.errors[0].field").value("sectionId"));
+      .andExpect(jsonPath("$.message").value("Nieprawidłowe dane żądania."));
     verifyNoInteractions(service);
   }
 

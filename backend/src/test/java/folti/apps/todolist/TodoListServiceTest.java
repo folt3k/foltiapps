@@ -63,7 +63,7 @@ class TodoListServiceTest {
   private static TodoTask task(Long id, Long sectionId, int position) {
     var task = new TodoTask();
     task.setId(id);
-    task.setName("Zadanie " + id);
+    task.setName("Task " + id);
     task.setSectionId(sectionId);
     task.setPosition(position);
     task.setFamilyId(FAMILY_ID);
@@ -144,9 +144,9 @@ class TodoListServiceTest {
     when(taskRepository.findMaxPosition(1L)).thenReturn(2);
     when(taskRepository.save(any(TodoTask.class))).thenAnswer(inv -> inv.getArgument(0));
 
-    var result = service.createTask(1L, new UpsertTodoTaskDto(" Odkurzyć "));
+    var result = service.createTask(1L, new UpsertTodoTaskDto(" Vacuum "));
 
-    assertThat(result.getName()).isEqualTo("Odkurzyć");
+    assertThat(result.getName()).isEqualTo("Vacuum");
     assertThat(result.getSectionId()).isEqualTo(1L);
     assertThat(result.getFamilyId()).isEqualTo(FAMILY_ID);
     assertThat(result.getPosition()).isEqualTo(3);
@@ -157,7 +157,7 @@ class TodoListServiceTest {
   void createTaskReturnsNotFoundForForeignSection() {
     when(sectionRepository.findByIdAndFamilyId(1L, FAMILY_ID)).thenReturn(Optional.empty());
 
-    assertNotFound(() -> service.createTask(1L, new UpsertTodoTaskDto("Odkurzyć")));
+    assertNotFound(() -> service.createTask(1L, new UpsertTodoTaskDto("Vacuum")));
     verify(taskRepository, never()).save(any());
   }
 

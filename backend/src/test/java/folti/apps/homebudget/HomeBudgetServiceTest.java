@@ -145,7 +145,7 @@ class HomeBudgetServiceTest {
   @Test
   void findItemsReturnsItemsOfPeriod() {
     periodExists();
-    var items = List.of(item(1L, "Czynsz", "100.00", HomeBudgetCategory.FIXED_COSTS, Instant.parse("2026-11-01T10:00:00Z")));
+    var items = List.of(item(1L, "Rent", "100.00", HomeBudgetCategory.FIXED_COSTS, Instant.parse("2026-11-01T10:00:00Z")));
     when(itemRepository.findAllByPeriodIdAndFamilyIdOrderByCreatedAtAsc(PERIOD_ID, FAMILY_ID)).thenReturn(items);
 
     assertThat(service.findItems(PERIOD_ID)).isSameAs(items);
@@ -177,7 +177,7 @@ class HomeBudgetServiceTest {
     when(itemRepository.save(any(HomeBudgetItem.class))).thenAnswer(inv -> inv.getArgument(0));
 
     var before = Instant.now();
-    var result = service.createItem(PERIOD_ID, new UpsertHomeBudgetItemDto("  Kawa  ", new BigDecimal("12.345"), HomeBudgetCategory.ENTERTAINMENT));
+    var result = service.createItem(PERIOD_ID, new UpsertHomeBudgetItemDto("  Coffee  ", new BigDecimal("12.345"), HomeBudgetCategory.ENTERTAINMENT));
     var after = Instant.now();
 
     var captor = ArgumentCaptor.forClass(HomeBudgetItem.class);
@@ -185,7 +185,7 @@ class HomeBudgetServiceTest {
     var saved = captor.getValue();
     assertThat(saved).isSameAs(result);
     assertThat(saved.getId()).isNull();
-    assertThat(saved.getName()).isEqualTo("Kawa");
+    assertThat(saved.getName()).isEqualTo("Coffee");
     assertThat(saved.getAmount()).isEqualTo(new BigDecimal("12.35"));
     assertThat(saved.getCategory()).isEqualTo(HomeBudgetCategory.ENTERTAINMENT);
     assertThat(saved.getSpentOn()).isBetween(before, after);
@@ -220,12 +220,12 @@ class HomeBudgetServiceTest {
     when(itemRepository.findByIdAndFamilyId(5L, FAMILY_ID)).thenReturn(Optional.of(existing));
     when(itemRepository.save(any(HomeBudgetItem.class))).thenAnswer(inv -> inv.getArgument(0));
 
-    var result = service.updateItem(5L, new UpsertHomeBudgetItemDto(" Kino ", new BigDecimal("30.555"), HomeBudgetCategory.CULTURE_DEVELOPMENT));
+    var result = service.updateItem(5L, new UpsertHomeBudgetItemDto(" Cinema ", new BigDecimal("30.555"), HomeBudgetCategory.CULTURE_DEVELOPMENT));
 
     verify(itemRepository).save(existing);
     assertThat(result).isSameAs(existing);
     assertThat(result.getId()).isEqualTo(5L);
-    assertThat(result.getName()).isEqualTo("Kino");
+    assertThat(result.getName()).isEqualTo("Cinema");
     assertThat(result.getAmount()).isEqualTo(new BigDecimal("30.56"));
     assertThat(result.getCategory()).isEqualTo(HomeBudgetCategory.CULTURE_DEVELOPMENT);
     assertThat(result.getSpentOn()).isEqualTo(spentOn);

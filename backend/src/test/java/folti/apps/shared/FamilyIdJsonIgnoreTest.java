@@ -48,9 +48,9 @@ class FamilyIdJsonIgnoreTest {
 
   @Test
   void familyIdIsIgnoredOnDeserialization() {
-    var item = mapper.readValue("{\"id\":1,\"name\":\"Mleko\",\"familyId\":99}", ShoppingListItem.class);
+    var item = mapper.readValue("{\"id\":1,\"name\":\"Milk\",\"familyId\":99}", ShoppingListItem.class);
 
-    assertThat(item.getName()).isEqualTo("Mleko");
+    assertThat(item.getName()).isEqualTo("Milk");
     assertThat(item.getFamilyId()).isNull();
   }
 }

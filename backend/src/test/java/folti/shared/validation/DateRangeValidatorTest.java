@@ -12,11 +12,19 @@ import java.time.LocalDate;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 class DateRangeValidatorTest {
-  private record Range(LocalDate startDate, LocalDate endDate) implements WithDateRange {}
+  private record Range(LocalDate start, LocalDate end) implements WithDateRange {
+    @Override
+    public LocalDate getStartDate() {
+      return start;
+    }
+
+    @Override
+    public LocalDate getEndDate() {
+      return end;
+    }
+  }
 
   private final DateRangeValidator validator = new DateRangeValidator();
 
@@ -38,18 +46,5 @@ class DateRangeValidatorTest {
   @Test
   void acceptsNullValue() {
     assertThat(validator.isValid(null, null)).isTrue();
-  }
-
-  @Test
-  void attachesViolationToEndDateWhenStartIsAfterEnd() {
-    var context = mock(ConstraintValidatorContext.class, RETURNS_DEEP_STUBS);
-    var builder = context.buildConstraintViolationWithTemplate("template");
-    when(context.getDefaultConstraintMessageTemplate()).thenReturn("template");
-
-    var valid = validator.isValid(new Range(LocalDate.of(2026, 11, 15), LocalDate.of(2026, 11, 14)), context);
-
-    assertThat(valid).isFalse();
-    verify(context).disableDefaultConstraintViolation();
-    verify(builder).addPropertyNode("endDate");
   }
 }

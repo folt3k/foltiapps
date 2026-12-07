@@ -37,8 +37,8 @@ class UserServiceTest {
   private static User user() {
     var user = new User();
     user.setId(3L);
-    user.setName("Jan Kowalski");
-    user.setEmail("jan@example.com");
+    user.setName("John Smith");
+    user.setEmail("john@example.com");
     user.setFamilyId(10L);
     return user;
   }
@@ -56,7 +56,7 @@ class UserServiceTest {
 
     var result = service.findCurrentUser();
 
-    assertThat(result).isEqualTo(new CurrentUserDto(3L, "Jan Kowalski", "jan@example.com", new FamilyDto(10L)));
+    assertThat(result).isEqualTo(new CurrentUserDto(3L, "John Smith", "john@example.com", new FamilyDto(10L)));
   }
 
   @Test

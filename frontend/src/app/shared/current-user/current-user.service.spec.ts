@@ -7,8 +7,8 @@ import { CurrentUserStore } from './current-user.store';
 
 const USER: CurrentUserDto = {
   id: 1,
-  name: 'Jan',
-  email: 'jan@example.com',
+  name: 'John',
+  email: 'john@example.com',
   family: { id: 2 },
 };
 
@@ -26,7 +26,7 @@ describe('CurrentUserService', () => {
     store = TestBed.inject(CurrentUserStore);
   });
 
-  it('loadCurrentUser zapisuje użytkownika w store i przekazuje go dalej', () => {
+  it('loadCurrentUser stores the user and emits it', () => {
     let result: CurrentUserDto | undefined;
     service.loadCurrentUser().subscribe((e) => (result = e));
 
@@ -35,13 +35,13 @@ describe('CurrentUserService', () => {
     expect(store.user()).toEqual(USER);
   });
 
-  it('nie wysyła żądania bez subskrypcji', () => {
+  it('does not send a request without a subscription', () => {
     service.loadCurrentUser();
 
     expect(store.user()).toBeNull();
   });
 
-  it('ustawia użytkownika dopiero po odpowiedzi', () => {
+  it('sets the user only after the response', () => {
     const response = new Subject<CurrentUserDto>();
     api.findCurrentUser.mockReturnValue(response);
     service.loadCurrentUser().subscribe();
@@ -51,7 +51,7 @@ describe('CurrentUserService', () => {
     expect(store.user()).toEqual(USER);
   });
 
-  it('przy błędzie przekazuje błąd i nie zmienia store', () => {
+  it('propagates the error and does not change the store', () => {
     store.setUser(USER);
     api.findCurrentUser.mockReturnValue(throwError(() => new Error('x')));
     let failed = false;

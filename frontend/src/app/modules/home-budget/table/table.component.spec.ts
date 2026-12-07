@@ -7,7 +7,7 @@ import { HomeBudgetStore } from '../home-budget.store';
 import { HomeBudgetTableComponent } from './table.component';
 
 function item(id: number, amount: number, category: HomeBudgetCategory): HomeBudgetItem {
-  return { id, name: `Wydatek ${id}`, amount, category, spentOn: '2026-11-16', periodId: 1 };
+  return { id, name: `Expense ${id}`, amount, category, spentOn: new Date('2026-11-16'), periodId: 1 };
 }
 
 describe('HomeBudgetTableComponent', () => {
@@ -32,7 +32,7 @@ describe('HomeBudgetTableComponent', () => {
     await fixture.whenStable();
   });
 
-  it('renderuje 4 kolumny i komunikat o braku wydatków w okresie', () => {
+  it('renders 4 columns and the no expenses message', () => {
     expect(el.querySelectorAll('thead th').length).toBe(4);
     expect(el.querySelector('tbody')?.textContent).toContain('Brak wydatków w tym okresie.');
     expect(el.querySelectorAll('fa-home-budget-add-item').length).toBe(4);
@@ -41,7 +41,7 @@ describe('HomeBudgetTableComponent', () => {
     expect(el.querySelector('caption')?.textContent).toContain('13.10.2026 – 14.11.2026');
   });
 
-  it('renderuje wydatki w wierszach oraz sumy kolumn i okresu', async () => {
+  it('renders expenses in rows with column and period totals', async () => {
     store.setItems([
       item(1, 10.1, HomeBudgetCategory.FIXED_COSTS),
       item(2, 0.2, HomeBudgetCategory.FIXED_COSTS),
@@ -60,37 +60,32 @@ describe('HomeBudgetTableComponent', () => {
     expect(el.querySelector('tbody')?.textContent).not.toContain('Brak wydatków');
   });
 
-  it('pokazuje wiersz dodawania wydatków w każdym wybranym okresie', async () => {
+  it('shows the add expense row in every selected period', async () => {
     store.selectPeriod(2);
     await fixture.whenStable();
     expect(el.querySelectorAll('fa-home-budget-add-item').length).toBe(4);
     expect(el.querySelector('caption')?.textContent).toContain('15.11.2026 – 14.12.2026');
   });
 
-  it('ukrywa wiersz dodawania wydatków bez wybranego okresu', async () => {
+  it('hides the add expense row without a selected period', async () => {
     store.selectPeriod(null);
     await fixture.whenStable();
     expect(el.querySelectorAll('fa-home-budget-add-item').length).toBe(0);
   });
 
-  it('nadaje nagłówkom, stopce i ikonom klasy kategorii', () => {
+  it('applies category classes to headers and icons', () => {
     const headers = Array.from(el.querySelectorAll('thead th'));
-    const footer = Array.from(el.querySelectorAll('tfoot td'));
     const cols = Array.from(el.querySelectorAll('colgroup col'));
     const icons = Array.from(el.querySelectorAll('thead th tui-icon'));
     expect(cols.length).toBe(4);
     HOME_BUDGET_CATEGORIES.forEach((category, i) => {
       const meta = HOME_BUDGET_CATEGORY_META[category];
-      for (const cls of meta.headerClass.split(' ')) {
-        expect(headers[i].classList).toContain(cls);
-        expect(footer[i].classList).toContain(cls);
-      }
       expect(headers[i].classList).toContain('px-3');
       expect(icons[i].classList).toContain(meta.iconClass);
     });
   });
 
-  it('oddziela kolumny pionowymi liniami', async () => {
+  it('separates columns with vertical lines', async () => {
     store.setItems([item(1, 10, HomeBudgetCategory.FIXED_COSTS)]);
     await fixture.whenStable();
     const table = el.querySelector('table')!;

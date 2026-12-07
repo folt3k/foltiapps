@@ -5,14 +5,15 @@ import { HomeBudgetCategory, HomeBudgetItem, HomeBudgetPeriod } from '@api';
 import { HomeBudgetApiService } from './home-budget-api.service';
 import { HomeBudgetService } from './home-budget.service';
 import { HomeBudgetStore } from './home-budget.store';
+import { UndoableRemoval, UndoRemoveService } from '../../shared/services/undo-remove.service';
 
 function item(id: number, overrides: Partial<HomeBudgetItem> = {}): HomeBudgetItem {
   return {
     id,
-    name: `Wydatek ${id}`,
+    name: `Expense ${id}`,
     amount: 10,
     category: HomeBudgetCategory.FIXED_COSTS,
-    spentOn: '2026-11-16',
+    spentOn: new Date('2026-11-16'),
     periodId: 1,
     ...overrides,
   };
@@ -39,6 +40,7 @@ describe('HomeBudgetService', () => {
     editItem: ReturnType<typeof vi.fn>;
     removeItem: ReturnType<typeof vi.fn>;
   };
+  let undoRemove: { schedule: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] });
@@ -51,8 +53,12 @@ describe('HomeBudgetService', () => {
       editItem: vi.fn(),
       removeItem: vi.fn(),
     };
+    undoRemove = { schedule: vi.fn() };
     TestBed.configureTestingModule({
-      providers: [{ provide: HomeBudgetApiService, useValue: api }],
+      providers: [
+        { provide: HomeBudgetApiService, useValue: api },
+        { provide: UndoRemoveService, useValue: undoRemove },
+      ],
     });
     service = TestBed.inject(HomeBudgetService);
     store = TestBed.inject(HomeBudgetStore);
@@ -63,7 +69,7 @@ describe('HomeBudgetService', () => {
   });
 
   describe('init', () => {
-    it('bez okresów nie pobiera wydatków i nie wybiera okresu', () => {
+    it('without periods does not load expenses and does not select a period', () => {
       let result: HomeBudgetItem[] | undefined;
       service.init().subscribe((e) => (result = e));
       expect(result).toEqual([]);
@@ -73,7 +79,7 @@ describe('HomeBudgetService', () => {
       expect(store.items()).toEqual([]);
     });
 
-    it('wybiera okres obejmujący dzisiejszy dzień', () => {
+    it('selects the period containing today', () => {
       api.findPeriods.mockReturnValue(of([PERIODS[2], PERIODS[0], PERIODS[1]]));
       api.findItems.mockReturnValue(of([item(1, { periodId: 3 })]));
       service.init().subscribe();
@@ -83,7 +89,7 @@ describe('HomeBudgetService', () => {
       expect(store.items().map((e) => e.id)).toEqual([1]);
     });
 
-    it('traktuje granice okresu włącznie', () => {
+    it('treats period boundaries as inclusive', () => {
       vi.setSystemTime(new Date(2026, 10, 14, 23));
       api.findPeriods.mockReturnValue(of(PERIODS));
       service.init().subscribe();
@@ -94,14 +100,14 @@ describe('HomeBudgetService', () => {
       expect(api.findItems).toHaveBeenLastCalledWith(2);
     });
 
-    it('wybiera ostatni okres, gdy żaden nie obejmuje dzisiejszego dnia', () => {
+    it('selects the last period when none contains today', () => {
       api.findPeriods.mockReturnValue(of([PERIODS[1], PERIODS[0]]));
       service.init().subscribe();
       expect(api.findItems).toHaveBeenCalledWith(2);
       expect(store.selectedPeriodId()).toBe(2);
     });
 
-    it('przekazuje błąd pobierania okresów', () => {
+    it('propagates the periods loading error', () => {
       api.findPeriods.mockReturnValue(throwError(() => new Error('x')));
       let failed = false;
       service.init().subscribe({ error: () => (failed = true) });
@@ -109,7 +115,7 @@ describe('HomeBudgetService', () => {
       expect(api.findItems).not.toHaveBeenCalled();
     });
 
-    it('przekazuje błąd pobierania wydatków i zdejmuje loading', () => {
+    it('propagates the expenses loading error and clears loading', () => {
       api.findPeriods.mockReturnValue(of(PERIODS));
       api.findItems.mockReturnValue(throwError(() => new Error('x')));
       let failed = false;
@@ -121,7 +127,7 @@ describe('HomeBudgetService', () => {
   });
 
   describe('loadItems', () => {
-    it('ustawia loading na czas żądania i wybiera okres dopiero po sukcesie', () => {
+    it('sets loading during the request and selects the period only after success', () => {
       store.setPeriods(PERIODS);
       store.selectPeriod(1);
       const response = new Subject<HomeBudgetItem[]>();
@@ -136,7 +142,7 @@ describe('HomeBudgetService', () => {
       expect(store.items().map((e) => e.id)).toEqual([5]);
     });
 
-    it('przy błędzie zostawia poprzedni okres i jego dane', () => {
+    it('keeps the previous period and its data on error', () => {
       store.setPeriods(PERIODS);
       store.selectPeriod(1);
       store.setItems([item(1)]);
@@ -154,7 +160,7 @@ describe('HomeBudgetService', () => {
       store.selectPeriod(2);
     });
 
-    it('przechodzi do poprzedniego i następnego okresu', () => {
+    it('moves to the previous and next period', () => {
       service.changePeriod(-1).subscribe();
       expect(api.findItems).toHaveBeenLastCalledWith(1);
       expect(store.selectedPeriodId()).toBe(1);
@@ -164,7 +170,7 @@ describe('HomeBudgetService', () => {
       expect(store.selectedPeriodId()).toBe(3);
     });
 
-    it('nie wychodzi poza zakres okresów', () => {
+    it('does not go beyond the period range', () => {
       store.selectPeriod(1);
       let completed = false;
       service.changePeriod(-1).subscribe({ complete: () => (completed = true) });
@@ -176,13 +182,13 @@ describe('HomeBudgetService', () => {
       expect(store.selectedPeriodId()).toBe(3);
     });
 
-    it('nic nie robi bez wybranego okresu', () => {
+    it('does nothing without a selected period', () => {
       store.selectPeriod(null);
       service.changePeriod(1).subscribe();
       expect(api.findItems).not.toHaveBeenCalled();
     });
 
-    it('przy błędzie zostaje w bieżącym okresie', () => {
+    it('stays in the current period on error', () => {
       store.setItems([item(1, { periodId: 2 })]);
       api.findItems.mockReturnValue(throwError(() => new Error('x')));
       service.changePeriod(1).subscribe({ error: () => undefined });
@@ -194,7 +200,7 @@ describe('HomeBudgetService', () => {
   describe('addPeriod', () => {
     const range = new TuiDayRange(new TuiDay(2026, 11, 15), new TuiDay(2027, 0, 14));
 
-    it('wysyła daty w formacie ISO, dodaje okres i przełącza na niego', () => {
+    it('sends ISO dates, adds the period and switches to it', () => {
       store.setPeriods(PERIODS);
       store.selectPeriod(3);
       store.setItems([item(1, { periodId: 3 })]);
@@ -211,7 +217,7 @@ describe('HomeBudgetService', () => {
       expect(store.loading()).toBe(false);
     });
 
-    it('dodaje okres wcześniejszy niż istniejące w kolejności dat i wybiera go', () => {
+    it('adds a period earlier than existing ones in date order and selects it', () => {
       store.setPeriods([PERIODS[1], PERIODS[2]]);
       store.selectPeriod(3);
       api.addPeriod.mockReturnValue(of(PERIODS[0]));
@@ -222,7 +228,7 @@ describe('HomeBudgetService', () => {
       expect(store.hasNext()).toBe(true);
     });
 
-    it('pierwszy okres staje się wybranym, gdy wcześniej nie było żadnego', () => {
+    it('the first period becomes selected when there were none before', () => {
       api.addPeriod.mockReturnValue(of(period(1, '2026-11-16', '2026-12-15')));
       service.addPeriod(new TuiDayRange(new TuiDay(2026, 10, 16), new TuiDay(2026, 11, 15))).subscribe();
       expect(store.periods().map((e) => e.id)).toEqual([1]);
@@ -230,7 +236,7 @@ describe('HomeBudgetService', () => {
       expect(store.items()).toEqual([]);
     });
 
-    it('nie zmienia stanu przed odpowiedzią serwera', () => {
+    it('does not change state before the server responds', () => {
       store.setPeriods(PERIODS);
       store.selectPeriod(3);
       const response = new Subject<HomeBudgetPeriod>();
@@ -242,7 +248,7 @@ describe('HomeBudgetService', () => {
       expect(store.selectedPeriodId()).toBe(4);
     });
 
-    it('przy błędzie nie zmienia okresów ani wyboru', () => {
+    it('does not change periods or selection on error', () => {
       store.setPeriods(PERIODS);
       store.selectPeriod(3);
       api.addPeriod.mockReturnValue(throwError(() => new Error('x')));
@@ -256,9 +262,9 @@ describe('HomeBudgetService', () => {
   });
 
   describe('addItem', () => {
-    const dto = { name: 'Kawa', amount: 12.5, category: HomeBudgetCategory.ENTERTAINMENT };
+    const dto = { name: 'Coffee', amount: 12.5, category: HomeBudgetCategory.ENTERTAINMENT };
 
-    it('dodaje wydatek do wybranego okresu', () => {
+    it('adds the expense to the selected period', () => {
       store.setPeriods(PERIODS);
       store.selectPeriod(2);
       api.addItem.mockReturnValue(of(item(5, { ...dto, periodId: 2 })));
@@ -267,14 +273,14 @@ describe('HomeBudgetService', () => {
       expect(store.items().map((e) => e.id)).toEqual([5]);
     });
 
-    it('nie wysyła żądania bez wybranego okresu', () => {
+    it('does not send a request without a selected period', () => {
       let completed = false;
       service.addItem(dto).subscribe({ complete: () => (completed = true) });
       expect(completed).toBe(true);
       expect(api.addItem).not.toHaveBeenCalled();
     });
 
-    it('nie dopisuje wydatku, gdy w międzyczasie zmieniono okres', () => {
+    it('does not append the expense when the period changed meanwhile', () => {
       store.setPeriods(PERIODS);
       store.selectPeriod(2);
       const response = new Subject<HomeBudgetItem>();
@@ -286,7 +292,7 @@ describe('HomeBudgetService', () => {
       expect(store.items()).toEqual([]);
     });
 
-    it('nie zmienia widoku po błędzie', () => {
+    it('does not change the view on error', () => {
       store.setPeriods(PERIODS);
       store.selectPeriod(2);
       api.addItem.mockReturnValue(throwError(() => new Error('x')));
@@ -296,43 +302,78 @@ describe('HomeBudgetService', () => {
   });
 
   describe('editItem', () => {
-    it('aktualizuje wydatek i zdejmuje loading', () => {
+    it('updates the expense and clears loading', () => {
       store.setItems([item(1)]);
       const response = new Subject<HomeBudgetItem>();
       api.editItem.mockReturnValue(response);
-      const dto = { name: 'Czynsz', amount: 1500, category: HomeBudgetCategory.FIXED_COSTS };
+      const dto = { name: 'Rent', amount: 1500, category: HomeBudgetCategory.FIXED_COSTS };
       service.editItem(1, dto).subscribe();
       expect(store.items()[0].loading).toBe(true);
       response.next(item(1, dto));
       response.complete();
       expect(api.editItem).toHaveBeenCalledWith(1, dto);
-      expect(store.items()[0]).toMatchObject({ name: 'Czynsz', amount: 1500, loading: false });
+      expect(store.items()[0]).toMatchObject({ name: 'Rent', amount: 1500, loading: false });
     });
 
-    it('zdejmuje loading po błędzie bez zmiany danych', () => {
+    it('clears loading on error without changing data', () => {
       store.setItems([item(1)]);
       api.editItem.mockReturnValue(throwError(() => new Error('x')));
       service
-        .editItem(1, { name: 'Inne', amount: 1, category: HomeBudgetCategory.FIXED_COSTS })
+        .editItem(1, { name: 'Other', amount: 1, category: HomeBudgetCategory.FIXED_COSTS })
         .subscribe({ error: () => undefined });
-      expect(store.items()[0]).toMatchObject({ name: 'Wydatek 1', loading: false });
+      expect(store.items()[0]).toMatchObject({ name: 'Expense 1', loading: false });
     });
   });
 
   describe('removeItem', () => {
-    it('usuwa wydatek ze store', () => {
+    function scheduledRemoval(): UndoableRemoval {
+      return undoRemove.schedule.mock.calls[0][0] as UndoableRemoval;
+    }
+
+    beforeEach(() => {
+      store.selectPeriod(1);
+    });
+
+    it('schedules an undoable removal with the item name', () => {
       store.setItems([item(1), item(2)]);
-      api.removeItem.mockReturnValue(of(undefined));
-      service.removeItem(1).subscribe();
-      expect(api.removeItem).toHaveBeenCalledWith(1);
+      service.removeItem(store.items()[0]);
+      expect(undoRemove.schedule).toHaveBeenCalledTimes(1);
+      expect(scheduledRemoval().message).toBe('Usunięto: Expense 1');
+      expect(api.removeItem).not.toHaveBeenCalled();
+    });
+
+    it('hides the item from the store', () => {
+      store.setItems([item(1), item(2)]);
+      service.removeItem(store.items()[0]);
+      scheduledRemoval().hide();
       expect(store.items().map((e) => e.id)).toEqual([2]);
     });
 
-    it('zostawia wydatek i zdejmuje loading po błędzie', () => {
-      store.setItems([item(1)]);
-      api.removeItem.mockReturnValue(throwError(() => new Error('x')));
-      service.removeItem(1).subscribe({ error: () => undefined });
-      expect(store.items()[0]).toMatchObject({ id: 1, loading: false });
+    it('restores the item at its original position', () => {
+      store.setItems([item(1), item(2), item(3)]);
+      service.removeItem({ ...store.items()[1], loading: true });
+      scheduledRemoval().hide();
+      scheduledRemoval().restore();
+      expect(store.items().map((e) => e.id)).toEqual([1, 2, 3]);
+      expect(store.items()[1].loading).toBe(false);
+    });
+
+    it('does not restore the item when another period is selected', () => {
+      store.setItems([item(1), item(2)]);
+      service.removeItem(store.items()[0]);
+      scheduledRemoval().hide();
+      store.selectPeriod(2);
+      scheduledRemoval().restore();
+      expect(store.items().map((e) => e.id)).toEqual([2]);
+    });
+
+    it('commits the removal through the api', () => {
+      store.setItems([item(1), item(2)]);
+      api.removeItem.mockReturnValue(of(undefined));
+      service.removeItem(store.items()[0]);
+      scheduledRemoval().commit().subscribe();
+      expect(api.removeItem).toHaveBeenCalledWith(1);
+      expect(store.items().map((e) => e.id)).toEqual([2]);
     });
   });
 });

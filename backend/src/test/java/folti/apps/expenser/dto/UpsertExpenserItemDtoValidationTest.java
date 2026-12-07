@@ -19,20 +19,24 @@ class UpsertExpenserItemDtoValidationTest {
     validator = Validation.buildDefaultValidatorFactory().getValidator();
   }
 
+  private static String constraint(ConstraintViolation<?> violation) {
+    return violation.getConstraintDescriptor().getAnnotation().annotationType().getSimpleName();
+  }
+
   @ParameterizedTest
   @NullAndEmptySource
   @ValueSource(strings = {"   ", "\t\n"})
   void rejectsBlankName(String name) {
     var violations = validator.validate(new UpsertExpenserItemDto(name, 10));
 
-    assertThat(violations).extracting(ConstraintViolation::getMessage).containsExactly("Nazwa jest wymagana.");
+    assertThat(violations).extracting(UpsertExpenserItemDtoValidationTest::constraint).containsExactly("NotBlank");
   }
 
   @Test
   void rejectsTooLongName() {
     var violations = validator.validate(new UpsertExpenserItemDto("a".repeat(256), 10));
 
-    assertThat(violations).extracting(ConstraintViolation::getMessage).containsExactly("Nazwa jest za długa.");
+    assertThat(violations).extracting(UpsertExpenserItemDtoValidationTest::constraint).containsExactly("Size");
   }
 
   @Test

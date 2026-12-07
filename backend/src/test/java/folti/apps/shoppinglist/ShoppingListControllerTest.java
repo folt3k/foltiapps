@@ -14,7 +14,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
-import static org.hamcrest.Matchers.empty;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
@@ -49,8 +48,7 @@ class ShoppingListControllerTest {
           .content("{\"name\":\"" + "a".repeat(256) + "\"}")
       )
       .andExpect(status().isBadRequest())
-      .andExpect(jsonPath("$.message").value("Nazwa jest za długa."))
-      .andExpect(jsonPath("$.errors[0].field").value("name"));
+      .andExpect(jsonPath("$.message").value("Nieprawidłowe dane żądania."));
     verifyNoInteractions(service);
   }
 
@@ -59,9 +57,9 @@ class ShoppingListControllerTest {
     when(service.saveItem(any())).thenReturn(new ShoppingListItem());
 
     mockMvc
-      .perform(post("/api/shopping-list/items").contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"  Mleko 2 \"}"))
+      .perform(post("/api/shopping-list/items").contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"  Milk 2 \"}"))
       .andExpect(status().isOk());
-    verify(service).saveItem(new UpsertShoppingListItemDto("Mleko 2"));
+    verify(service).saveItem(new UpsertShoppingListItemDto("Milk 2"));
   }
 
   @Test
@@ -69,7 +67,7 @@ class ShoppingListControllerTest {
     mockMvc
       .perform(put("/api/shopping-list/items/4").contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"\\t \"}"))
       .andExpect(status().isBadRequest())
-      .andExpect(jsonPath("$.message").value("Nazwa jest wymagana."));
+      .andExpect(jsonPath("$.message").value("Nieprawidłowe dane żądania."));
     verifyNoInteractions(service);
   }
 
@@ -78,7 +76,7 @@ class ShoppingListControllerTest {
     mockMvc
       .perform(put("/api/shopping-list/items/4").contentType(MediaType.APPLICATION_JSON).content("{}"))
       .andExpect(status().isBadRequest())
-      .andExpect(jsonPath("$.message").value("Nazwa jest wymagana."));
+      .andExpect(jsonPath("$.message").value("Nieprawidłowe dane żądania."));
     verifyNoInteractions(service);
   }
 
@@ -87,8 +85,7 @@ class ShoppingListControllerTest {
     mockMvc
       .perform(put("/api/shopping-list/items/4").contentType(MediaType.APPLICATION_JSON))
       .andExpect(status().isBadRequest())
-      .andExpect(jsonPath("$.message").value("Nieprawidłowe dane żądania."))
-      .andExpect(jsonPath("$.errors", empty()));
+      .andExpect(jsonPath("$.message").value("Nieprawidłowe dane żądania."));
     verifyNoInteractions(service);
   }
 
@@ -97,8 +94,8 @@ class ShoppingListControllerTest {
     when(service.updateItem(eq(4L), any())).thenReturn(new ShoppingListItem());
 
     mockMvc
-      .perform(put("/api/shopping-list/items/4").contentType(MediaType.APPLICATION_JSON).content("{\"name\":\" Chleb \"}"))
+      .perform(put("/api/shopping-list/items/4").contentType(MediaType.APPLICATION_JSON).content("{\"name\":\" Bread \"}"))
       .andExpect(status().isOk());
-    verify(service).updateItem(4L, new UpsertShoppingListItemDto("Chleb"));
+    verify(service).updateItem(4L, new UpsertShoppingListItemDto("Bread"));
   }
 }

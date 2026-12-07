@@ -19,20 +19,24 @@ class UpsertShoppingListItemDtoValidationTest {
     validator = Validation.buildDefaultValidatorFactory().getValidator();
   }
 
+  private static String constraint(ConstraintViolation<?> violation) {
+    return violation.getConstraintDescriptor().getAnnotation().annotationType().getSimpleName();
+  }
+
   @ParameterizedTest
   @NullAndEmptySource
   @ValueSource(strings = {"   ", "\t\n"})
   void rejectsBlankName(String name) {
     var violations = validator.validate(new UpsertShoppingListItemDto(name));
 
-    assertThat(violations).extracting(ConstraintViolation::getMessage).containsExactly("Nazwa jest wymagana.");
+    assertThat(violations).extracting(UpsertShoppingListItemDtoValidationTest::constraint).containsExactly("NotBlank");
   }
 
   @Test
   void rejectsTooLongName() {
     var violations = validator.validate(new UpsertShoppingListItemDto("a".repeat(256)));
 
-    assertThat(violations).extracting(ConstraintViolation::getMessage).containsExactly("Nazwa jest za długa.");
+    assertThat(violations).extracting(UpsertShoppingListItemDtoValidationTest::constraint).containsExactly("Size");
   }
 
   @Test
@@ -45,6 +49,6 @@ class UpsertShoppingListItemDtoValidationTest {
 
   @Test
   void trimsName() {
-    assertThat(new UpsertShoppingListItemDto("  Mleko  ").name()).isEqualTo("Mleko");
+    assertThat(new UpsertShoppingListItemDto("  Milk  ").name()).isEqualTo("Milk");
   }
 }

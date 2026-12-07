@@ -81,7 +81,7 @@ class ShoppingListCategorizerTest {
   }
 
   private void assertFailure(ShoppingListCategorizer categorizer) {
-    assertThatThrownBy(() -> categorizer.categorize(List.of(item(1L, "Mleko"))))
+    assertThatThrownBy(() -> categorizer.categorize(List.of(item(1L, "Milk"))))
       .isInstanceOfSatisfying(ResponseStatusException.class, (e) -> {
         assertThat(e.getStatusCode()).isEqualTo(HttpStatus.BAD_GATEWAY);
         assertThat(e.getReason()).isEqualTo(FAILURE_MESSAGE);
@@ -95,14 +95,14 @@ class ShoppingListCategorizerTest {
       completion(
         "```json\n{\"assignments\":[" +
         "{\"id\":1,\"category\":\"Nabiał\"}," +
-        "{\"name\":\"chleb\",\"category\":\"pieczywo\"}," +
+        "{\"name\":\"bread\",\"category\":\"pieczywo\"}," +
         "{\"id\":3,\"category\":\"Unknown\"}," +
         "{\"id\":99,\"category\":\"Mięso\"}" +
         "]}\n```"
       )
     );
 
-    var result = categorizer("key").categorize(List.of(item(1L, "Mleko"), item(2L, "Chleb"), item(3L, "Coś")));
+    var result = categorizer("key").categorize(List.of(item(1L, "Milk"), item(2L, "Bread"), item(3L, "Something")));
 
     assertThat(result).containsExactlyInAnyOrderEntriesOf(
       Map.of(1L, ShoppingCategory.DAIRY, 2L, ShoppingCategory.BREAD, 3L, ShoppingCategory.OTHER)
@@ -122,7 +122,7 @@ class ShoppingListCategorizerTest {
   void returnsEmptyMapWhenAssignmentsAreNotArray() {
     respond(200, completion("{\"assignments\":{}}"));
 
-    assertThat(categorizer("key").categorize(List.of(item(1L, "Mleko")))).isEmpty();
+    assertThat(categorizer("key").categorize(List.of(item(1L, "Milk")))).isEmpty();
   }
 
   @Test

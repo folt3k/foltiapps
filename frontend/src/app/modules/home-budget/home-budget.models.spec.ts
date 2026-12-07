@@ -13,7 +13,7 @@ function period(id: number, startDate: string, endDate: string): HomeBudgetPerio
 }
 
 describe('home-budget.models', () => {
-  it('toTuiDay i toIsoDate konwertują datę yyyy-MM-dd w obie strony', () => {
+  it('toTuiDay and toIsoDate convert yyyy-MM-dd dates both ways', () => {
     const day = toTuiDay('2026-01-05');
     expect(day.year).toBe(2026);
     expect(day.month).toBe(0);
@@ -22,26 +22,26 @@ describe('home-budget.models', () => {
     expect(toIsoDate(new TuiDay(2025, 11, 31))).toBe('2025-12-31');
   });
 
-  it('formatPeriodLabel formatuje zakres jako dd.mm.yyyy – dd.mm.yyyy', () => {
+  it('formatPeriodLabel formats the range as dd.mm.yyyy – dd.mm.yyyy', () => {
     expect(formatPeriodLabel({ startDate: '2026-10-13', endDate: '2026-11-14' })).toBe(
       '13.10.2026 – 14.11.2026',
     );
   });
 
-  it('HOME_BUDGET_PERIOD_HEADING_ID jest niepustym identyfikatorem bez spacji', () => {
+  it('HOME_BUDGET_PERIOD_HEADING_ID is a non-empty id without spaces', () => {
     expect(HOME_BUDGET_PERIOD_HEADING_ID).toMatch(/^\S+$/);
   });
 
   describe('suggestNextPeriodRange', () => {
     const today = new TuiDay(2026, 10, 16);
 
-    it('bez okresów proponuje miesiąc od dziś', () => {
+    it('without periods suggests a month starting today', () => {
       const range = suggestNextPeriodRange([], today);
       expect(range.from.daySame(today)).toBe(true);
       expect(range.to.daySame(new TuiDay(2026, 11, 15))).toBe(true);
     });
 
-    it('proponuje start dzień po końcu najpóźniej kończącego się okresu', () => {
+    it('suggests a start one day after the latest ending period', () => {
       const range = suggestNextPeriodRange(
         [period(2, '2026-11-15', '2026-12-14'), period(1, '2026-10-13', '2026-11-14')],
         today,
@@ -50,18 +50,18 @@ describe('home-budget.models', () => {
       expect(range.to.daySame(new TuiDay(2027, 0, 14))).toBe(true);
     });
 
-    it('proponuje dzień po końcu ostatniego okresu, nawet gdy skończył się dawno temu', () => {
+    it('suggests the day after the last period end, even if it ended long ago', () => {
       const range = suggestNextPeriodRange([period(1, '2026-09-01', '2026-09-30')], today);
       expect(range.from.daySame(new TuiDay(2026, 9, 1))).toBe(true);
       expect(range.to.daySame(new TuiDay(2026, 9, 31))).toBe(true);
     });
 
-    it('proponuje dzisiejszy dzień, gdy ostatni okres skończył się wczoraj', () => {
+    it('suggests today when the last period ended yesterday', () => {
       const range = suggestNextPeriodRange([period(1, '2026-10-16', '2026-11-15')], today);
       expect(range.from.daySame(today)).toBe(true);
     });
 
-    it('nie zależy od kolejności okresów na liście', () => {
+    it('does not depend on the order of periods in the list', () => {
       const range = suggestNextPeriodRange(
         [
           period(1, '2026-10-13', '2026-11-14'),
@@ -74,7 +74,7 @@ describe('home-budget.models', () => {
       expect(range.to.daySame(new TuiDay(2027, 1, 28))).toBe(true);
     });
 
-    it('przechodzi przez koniec roku', () => {
+    it('crosses the end of the year', () => {
       const range = suggestNextPeriodRange([period(1, '2026-12-01', '2026-12-31')], today);
       expect(range.from.daySame(new TuiDay(2027, 0, 1))).toBe(true);
       expect(range.to.daySame(new TuiDay(2027, 0, 31))).toBe(true);

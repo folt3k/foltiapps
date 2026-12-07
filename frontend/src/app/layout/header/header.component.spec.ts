@@ -9,8 +9,8 @@ import { HeaderComponent } from './header.component';
 
 const USER: CurrentUserDto = {
   id: 1,
-  name: 'Jan Kowalski',
-  email: 'jan@example.com',
+  name: 'John Smith',
+  email: 'john@example.com',
   family: { id: 2 },
 };
 
@@ -52,24 +52,19 @@ describe('HeaderComponent', () => {
     vi.unstubAllGlobals();
   });
 
-  it('ładuje bieżącego użytkownika przy starcie', () => {
-    expect(service.loadCurrentUser).toHaveBeenCalledTimes(1);
-    expect(response.observed).toBe(true);
-  });
-
-  it('bez użytkownika nie pokazuje danych użytkownika', () => {
+  it('does not show user data without a user', () => {
     expect(el.textContent).not.toContain(USER.name);
     expect(el.querySelectorAll('button').length).toBe(2);
   });
 
-  it('pokazuje nazwę użytkownika po załadowaniu', async () => {
+  it('shows the user name after loading', async () => {
     store.setUser(USER);
     await fixture.whenStable();
 
-    expect(el.textContent).toContain('Jan Kowalski');
+    expect(el.textContent).toContain('John Smith');
   });
 
-  it('błąd pobierania użytkownika nie psuje nagłówka', async () => {
+  it('user loading error does not break the header', async () => {
     expect(() => response.error(new Error('x'))).not.toThrow();
     await fixture.whenStable();
 

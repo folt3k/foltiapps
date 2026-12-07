@@ -31,8 +31,8 @@ class CurrentUserProviderTest {
   private static User user(Long id, Long familyId) {
     var user = new User();
     user.setId(id);
-    user.setName("Jan");
-    user.setEmail("jan@example.com");
+    user.setName("John");
+    user.setEmail("john@example.com");
     user.setFamilyId(familyId);
     return user;
   }

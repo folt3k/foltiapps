@@ -19,7 +19,7 @@ class UserControllerTest {
 
   @Test
   void findCurrentUserDelegatesToService() {
-    var dto = new CurrentUserDto(1L, "Jan", "jan@example.com", new FamilyDto(2L));
+    var dto = new CurrentUserDto(1L, "John", "john@example.com", new FamilyDto(2L));
     when(userService.findCurrentUser()).thenReturn(dto);
 
     assertThat(new UserController(userService).findCurrentUser()).isSameAs(dto);

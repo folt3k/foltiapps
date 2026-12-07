@@ -8,12 +8,12 @@ describe('CurrentUserStore', () => {
     store = TestBed.inject(CurrentUserStore);
   });
 
-  it('domyślnie nie ma użytkownika', () => {
+  it('has no user by default', () => {
     expect(store.user()).toBeNull();
   });
 
-  it('setUser ustawia i nadpisuje użytkownika', () => {
-    const first = { id: 1, name: 'Jan', email: 'jan@example.com', family: { id: 2 } };
+  it('setUser sets and overwrites the user', () => {
+    const first = { id: 1, name: 'John', email: 'john@example.com', family: { id: 2 } };
     const second = { id: 3, name: 'Anna', email: 'anna@example.com', family: { id: 4 } };
 
     store.setUser(first);

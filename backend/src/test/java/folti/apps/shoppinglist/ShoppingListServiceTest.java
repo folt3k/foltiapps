@@ -61,7 +61,7 @@ class ShoppingListServiceTest {
 
   @Test
   void findAllItemsReturnsOnlyFamilyItems() {
-    var items = List.of(item(1L, "Mleko"));
+    var items = List.of(item(1L, "Milk"));
     when(repository.findAllByFamilyIdOrderByCreatedAtAsc(FAMILY_ID)).thenReturn(items);
 
     assertThat(service.findAllItems()).isSameAs(items);
@@ -69,10 +69,10 @@ class ShoppingListServiceTest {
 
   @ParameterizedTest
   @CsvSource({
-    "'  Mleko  ', Mleko",
-    "Jabłka 3, Jabłka (3 szt.)",
+    "'  Milk  ', Milk",
+    "Apples 3, Apples (3 szt.)",
     "Ser 200, Ser (200g)",
-    "Mąka 1KG, Mąka (1kg)"
+    "Flour 1KG, Flour (1kg)"
   })
   void saveItemNormalizesNameAndAssignsFamily(String input, String expected) {
     when(repository.save(any(ShoppingListItem.class))).thenAnswer(inv -> inv.getArgument(0));
@@ -90,10 +90,10 @@ class ShoppingListServiceTest {
     when(repository.findByIdAndFamilyId(2L, FAMILY_ID)).thenReturn(Optional.of(existing));
     when(repository.save(existing)).thenReturn(existing);
 
-    var result = service.updateItem(2L, new UpsertShoppingListItemDto(" Chleb "));
+    var result = service.updateItem(2L, new UpsertShoppingListItemDto(" Bread "));
 
     assertThat(result).isSameAs(existing);
-    assertThat(existing.getName()).isEqualTo("Chleb");
+    assertThat(existing.getName()).isEqualTo("Bread");
     assertThat(existing.getFamilyId()).isEqualTo(FAMILY_ID);
   }
 
@@ -101,14 +101,14 @@ class ShoppingListServiceTest {
   void updateItemReturnsNotFoundForForeignItem() {
     when(repository.findByIdAndFamilyId(2L, FAMILY_ID)).thenReturn(Optional.empty());
 
-    assertThatThrownBy(() -> service.updateItem(2L, new UpsertShoppingListItemDto("Chleb")))
+    assertThatThrownBy(() -> service.updateItem(2L, new UpsertShoppingListItemDto("Bread")))
       .isInstanceOfSatisfying(ResponseStatusException.class, e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND));
     verify(repository, never()).save(any());
   }
 
   @Test
   void updateItemDoneStatusChangesFamilyItem() {
-    var existing = item(2L, "Chleb");
+    var existing = item(2L, "Bread");
     when(repository.findByIdAndFamilyId(2L, FAMILY_ID)).thenReturn(Optional.of(existing));
 
     service.updateItemDoneStatus(2L, new UpdateShoppingListItemDoneStatusDto(true));
@@ -144,8 +144,8 @@ class ShoppingListServiceTest {
 
   @Test
   void categorizeUsesOnlyOpenFamilyItems() {
-    var milk = item(1L, "Mleko");
-    var nails = item(2L, "Gwoździe");
+    var milk = item(1L, "Milk");
+    var nails = item(2L, "Nails");
     var open = List.of(milk, nails);
     var all = List.of(milk, nails, item(3L, "Kupione"));
     when(repository.findAllByFamilyIdAndDoneFalseOrderByCreatedAtAsc(FAMILY_ID)).thenReturn(open);

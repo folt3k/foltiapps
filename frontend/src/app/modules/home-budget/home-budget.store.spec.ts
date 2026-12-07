@@ -4,7 +4,7 @@ import { HomeBudgetStore } from './home-budget.store';
 import { HOME_BUDGET_CATEGORIES } from './home-budget.models';
 
 function item(id: number, amount: number, category: HomeBudgetCategory): HomeBudgetItem {
-  return { id, name: `Wydatek ${id}`, amount, category, spentOn: '2026-11-16', periodId: 1 };
+  return { id, name: `Expense ${id}`, amount, category, spentOn: new Date('2026-11-16'), periodId: 1 };
 }
 
 function period(id: number, startDate: string, endDate: string): HomeBudgetPeriod {
@@ -19,7 +19,7 @@ describe('HomeBudgetStore', () => {
     store = TestBed.inject(HomeBudgetStore);
   });
 
-  it('startuje bez okresów i bez wybranego okresu', () => {
+  it('starts without periods and without a selected period', () => {
     expect(store.periods()).toEqual([]);
     expect(store.hasPeriods()).toBe(false);
     expect(store.selectedPeriodId()).toBeNull();
@@ -30,7 +30,7 @@ describe('HomeBudgetStore', () => {
     expect(store.periodLabel()).toBe('');
   });
 
-  it('setPeriods sortuje okresy po dacie początku', () => {
+  it('setPeriods sorts periods by start date', () => {
     store.setPeriods([
       period(3, '2026-12-15', '2027-01-14'),
       period(1, '2026-10-13', '2026-11-14'),
@@ -40,7 +40,7 @@ describe('HomeBudgetStore', () => {
     expect(store.hasPeriods()).toBe(true);
   });
 
-  it('addPeriod wstawia okres w kolejności dat', () => {
+  it('addPeriod inserts the period in date order', () => {
     store.setPeriods([period(1, '2026-10-13', '2026-11-14'), period(3, '2026-12-15', '2027-01-14')]);
     store.addPeriod(period(2, '2026-11-15', '2026-12-14'));
     expect(store.periods().map((e) => e.id)).toEqual([1, 2, 3]);
@@ -48,7 +48,7 @@ describe('HomeBudgetStore', () => {
     expect(store.periods().map((e) => e.id)).toEqual([0, 1, 2, 3]);
   });
 
-  it('selectPeriod wyznacza wybrany okres, indeks, etykietę i nawigację', () => {
+  it('selectPeriod derives the selected period, index, label and navigation', () => {
     store.setPeriods([
       period(1, '2026-10-13', '2026-11-14'),
       period(2, '2026-11-15', '2026-12-14'),
@@ -72,7 +72,7 @@ describe('HomeBudgetStore', () => {
     expect(store.periodLabel()).toBe('15.12.2026 – 14.01.2027');
   });
 
-  it('nieistniejący lub pusty wybór nie daje okresu ani nawigacji', () => {
+  it('missing or empty selection gives no period and no navigation', () => {
     store.setPeriods([period(1, '2026-10-13', '2026-11-14'), period(2, '2026-11-15', '2026-12-14')]);
     store.selectPeriod(99);
     expect(store.selectedPeriod()).toBeNull();
@@ -83,7 +83,7 @@ describe('HomeBudgetStore', () => {
     expect(store.selectedIndex()).toBe(-1);
   });
 
-  it('indeks wybranego okresu aktualizuje się po dodaniu wcześniejszego okresu', () => {
+  it('selected period index updates after adding an earlier period', () => {
     store.setPeriods([period(2, '2026-11-15', '2026-12-14')]);
     store.selectPeriod(2);
     expect(store.hasPrevious()).toBe(false);
@@ -92,7 +92,7 @@ describe('HomeBudgetStore', () => {
     expect(store.hasPrevious()).toBe(true);
   });
 
-  it('columns zawiera 4 kolumny w stałej kolejności, także bez wydatków', () => {
+  it('columns contains 4 columns in a fixed order, even without expenses', () => {
     const columns = store.columns();
     expect(columns.map((e) => e.category)).toEqual(HOME_BUDGET_CATEGORIES);
     expect(columns.every((e) => e.items.length === 0 && e.total === 0)).toBe(true);
@@ -102,7 +102,7 @@ describe('HomeBudgetStore', () => {
     expect(store.total()).toBe(0);
   });
 
-  it('columns grupuje wydatki według kategorii z zachowaniem kolejności', () => {
+  it('columns groups expenses by category preserving order', () => {
     store.setItems([
       item(1, 10, HomeBudgetCategory.FIXED_COSTS),
       item(2, 20, HomeBudgetCategory.UNEXPECTED),
@@ -115,7 +115,7 @@ describe('HomeBudgetStore', () => {
     expect(columns[3].items.map((e) => e.id)).toEqual([2]);
   });
 
-  it('sumuje kwoty w groszach bez błędów zmiennoprzecinkowych', () => {
+  it('sums amounts in cents without floating point errors', () => {
     store.setItems([
       item(1, 0.1, HomeBudgetCategory.ENTERTAINMENT),
       item(2, 0.2, HomeBudgetCategory.ENTERTAINMENT),
@@ -128,7 +128,7 @@ describe('HomeBudgetStore', () => {
     expect(store.total()).toBe(3.8);
   });
 
-  it('rowIndexes i rows odpowiadają najdłuższej kolumnie', () => {
+  it('rowIndexes and rows match the longest column', () => {
     store.setItems([
       item(1, 1, HomeBudgetCategory.FIXED_COSTS),
       item(2, 1, HomeBudgetCategory.UNEXPECTED),
@@ -142,7 +142,7 @@ describe('HomeBudgetStore', () => {
     expect(rows[2][0].key).toBe('FIXED_COSTS-empty');
   });
 
-  it('addItem, editItem, removeItem i setItemLoading aktualizują listę', () => {
+  it('addItem, editItem, removeItem and setItemLoading update the list', () => {
     store.setItems([item(1, 5, HomeBudgetCategory.FIXED_COSTS)]);
     store.addItem(item(2, 7, HomeBudgetCategory.FIXED_COSTS));
     expect(store.items().map((e) => e.id)).toEqual([1, 2]);
@@ -158,7 +158,7 @@ describe('HomeBudgetStore', () => {
     expect(store.items().map((e) => e.id)).toEqual([2]);
   });
 
-  it('setInitialized i setLoading ustawiają flagi', () => {
+  it('setInitialized and setLoading set the flags', () => {
     expect(store.initialized()).toBe(false);
     store.setInitialized();
     expect(store.initialized()).toBe(true);

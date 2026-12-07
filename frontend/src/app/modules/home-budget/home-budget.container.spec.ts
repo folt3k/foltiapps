@@ -38,7 +38,7 @@ describe('HomeBudgetContainer', () => {
     fixture.detectChanges();
   });
 
-  it('inicjalizuje dane przy starcie i pokazuje loader do czasu odpowiedzi', () => {
+  it('initializes data on start and shows the loader until the response', () => {
     expect(service.init).toHaveBeenCalledTimes(1);
     expect(store.initialized()).toBe(false);
     expect(el.querySelector('fa-home-budget-table')).toBeNull();
@@ -46,7 +46,7 @@ describe('HomeBudgetContainer', () => {
     expect(alert()).toBeNull();
   });
 
-  it('bez okresów pokazuje pusty stan z przyciskiem dodania okresu', async () => {
+  it('without periods shows the empty state with the add period button', async () => {
     responses[0].next([]);
     await fixture.whenStable();
 
@@ -59,7 +59,7 @@ describe('HomeBudgetContainer', () => {
     expect(el.querySelector('fa-home-budget-table')).toBeNull();
   });
 
-  it('z okresami pokazuje przełącznik okresów i tabelę', async () => {
+  it('with periods shows the period switcher and the table', async () => {
     store.setPeriods([{ id: 1, startDate: '2026-10-13', endDate: '2026-11-14' }]);
     store.selectPeriod(1);
     responses[0].next([]);
@@ -70,7 +70,7 @@ describe('HomeBudgetContainer', () => {
     expect(el.textContent).not.toContain('Nie masz jeszcze żadnego okresu wydatkowego.');
   });
 
-  it('po błędzie pokazuje komunikat z przyciskiem ponowienia zamiast tabeli', async () => {
+  it('on error shows a message with a retry button instead of the table', async () => {
     responses[0].error(new Error('x'));
     await fixture.whenStable();
 
@@ -81,7 +81,7 @@ describe('HomeBudgetContainer', () => {
     expect(el.querySelector('fa-home-budget-table')).toBeNull();
   });
 
-  it('przycisk ponowienia inicjalizuje dane ponownie', async () => {
+  it('retry button initializes data again', async () => {
     responses[0].error(new Error('x'));
     await fixture.whenStable();
 
@@ -97,7 +97,7 @@ describe('HomeBudgetContainer', () => {
     expect(store.initialized()).toBe(true);
   });
 
-  it('ponowny błąd znowu pokazuje komunikat', async () => {
+  it('another error shows the message again', async () => {
     responses[0].error(new Error('x'));
     await fixture.whenStable();
     fixture.componentInstance.load();

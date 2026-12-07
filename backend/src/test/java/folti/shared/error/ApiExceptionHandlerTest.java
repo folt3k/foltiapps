@@ -10,7 +10,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.server.ResponseStatusException;
 
-import static org.hamcrest.Matchers.empty;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -39,9 +38,7 @@ class ApiExceptionHandlerTest {
       .perform(post("/api/shopping-list/items").contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"  \"}"))
       .andExpect(status().isBadRequest())
       .andExpect(jsonPath("$.status").value(400))
-      .andExpect(jsonPath("$.message").value("Nazwa jest wymagana."))
-      .andExpect(jsonPath("$.errors[0].field").value("name"))
-      .andExpect(jsonPath("$.errors[0].message").value("Nazwa jest wymagana."));
+      .andExpect(jsonPath("$.message").value("Nieprawidłowe dane żądania."));
     verifyNoInteractions(service);
   }
 
@@ -50,21 +47,19 @@ class ApiExceptionHandlerTest {
     mockMvc
       .perform(post("/api/shopping-list/items").contentType(MediaType.APPLICATION_JSON).content("{"))
       .andExpect(status().isBadRequest())
-      .andExpect(jsonPath("$.message").value("Nieprawidłowe dane żądania."))
-      .andExpect(jsonPath("$.errors", empty()));
+      .andExpect(jsonPath("$.message").value("Nieprawidłowe dane żądania."));
     verifyNoInteractions(service);
   }
 
   @Test
   void returnsReasonOfResponseStatusException() throws Exception {
-    when(service.categorize()).thenThrow(new ResponseStatusException(HttpStatus.BAD_REQUEST, "Lista jest pusta."));
+    when(service.categorize()).thenThrow(new ResponseStatusException(HttpStatus.BAD_REQUEST, "The list is empty."));
 
     mockMvc
       .perform(post("/api/shopping-list/items/categorize"))
       .andExpect(status().isBadRequest())
       .andExpect(jsonPath("$.status").value(400))
-      .andExpect(jsonPath("$.message").value("Lista jest pusta."))
-      .andExpect(jsonPath("$.errors", empty()));
+      .andExpect(jsonPath("$.message").value("The list is empty."));
   }
 
   @Test
@@ -72,7 +67,7 @@ class ApiExceptionHandlerTest {
     when(service.updateItem(any(), any())).thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND));
 
     mockMvc
-      .perform(put("/api/shopping-list/items/5").contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Mleko\"}"))
+      .perform(put("/api/shopping-list/items/5").contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Milk\"}"))
       .andExpect(status().isNotFound())
       .andExpect(jsonPath("$.status").value(404))
       .andExpect(jsonPath("$.message").value("Nie znaleziono."));
@@ -88,28 +83,26 @@ class ApiExceptionHandlerTest {
       .perform(post("/api/shopping-list/items/categorize"))
       .andExpect(status().isBadGateway())
       .andExpect(jsonPath("$.status").value(502))
-      .andExpect(jsonPath("$.message").value("Nie udało się skategoryzować listy."))
-      .andExpect(jsonPath("$.errors", empty()));
+      .andExpect(jsonPath("$.message").value("Nie udało się skategoryzować listy."));
   }
 
   @Test
   void hidesReasonOfInternalServerError() throws Exception {
     when(service.categorize()).thenThrow(
-      new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Brak użytkownika w bazie.")
+      new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "User is missing in the database.")
     );
 
     mockMvc
       .perform(post("/api/shopping-list/items/categorize"))
       .andExpect(status().isInternalServerError())
       .andExpect(jsonPath("$.status").value(500))
-      .andExpect(jsonPath("$.message").value("Wystąpił błąd serwera."))
-      .andExpect(jsonPath("$.errors", empty()));
+      .andExpect(jsonPath("$.message").value("Wystąpił błąd serwera."));
   }
 
   @Test
   void returnsBadRequestForInvalidPathVariable() throws Exception {
     mockMvc
-      .perform(put("/api/shopping-list/items/abc").contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Mleko\"}"))
+      .perform(put("/api/shopping-list/items/abc").contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Milk\"}"))
       .andExpect(status().isBadRequest())
       .andExpect(jsonPath("$.status").value(400))
       .andExpect(jsonPath("$.message").value("Nieprawidłowe dane żądania."));

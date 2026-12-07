@@ -7,7 +7,7 @@ import { HomeBudgetApiService } from './home-budget-api.service';
 describe('HomeBudgetApiService', () => {
   let service: HomeBudgetApiService;
   let http: HttpTestingController;
-  const dto = { name: 'Kawa', amount: 10, category: HomeBudgetCategory.ENTERTAINMENT };
+  const dto = { name: 'Coffee', amount: 10, category: HomeBudgetCategory.ENTERTAINMENT };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -21,7 +21,7 @@ describe('HomeBudgetApiService', () => {
     http.verify();
   });
 
-  it('findPeriods i addPeriod używają adresu okresów', () => {
+  it('findPeriods and addPeriod use the periods url', () => {
     service.findPeriods().subscribe();
     const get = http.expectOne('/home-budget/periods');
     expect(get.request.method).toBe('GET');
@@ -35,7 +35,7 @@ describe('HomeBudgetApiService', () => {
     post.flush({ id: 1, ...periodDto });
   });
 
-  it('findItems i addItem używają adresu wydatków okresu', () => {
+  it('findItems and addItem use the period items url', () => {
     service.findItems(5).subscribe();
     const get = http.expectOne('/home-budget/periods/5/items');
     expect(get.request.method).toBe('GET');
@@ -49,7 +49,7 @@ describe('HomeBudgetApiService', () => {
     post.flush({});
   });
 
-  it('editItem i removeItem używają adresu wydatku', () => {
+  it('editItem and removeItem use the item url', () => {
     service.editItem(3, dto).subscribe();
     const put = http.expectOne('/home-budget/items/3');
     expect(put.request.method).toBe('PUT');

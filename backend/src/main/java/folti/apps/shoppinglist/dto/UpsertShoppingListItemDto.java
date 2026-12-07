@@ -13,7 +13,7 @@ public record UpsertShoppingListItemDto(@NotBlank @Size(max = 255) String name) 
   private static final Pattern NUMBER_SUFFIX = Pattern.compile("^(.*?)\\s+(\\d+)$");
 
   public UpsertShoppingListItemDto {
-    name = name == null ? null : normalize(name).strip();
+    name = name == null ? null : normalize(name.strip());
   }
 
   private String normalize(String name) {
