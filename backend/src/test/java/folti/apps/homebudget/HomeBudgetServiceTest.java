@@ -14,8 +14,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.NullAndEmptySource;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -145,31 +143,6 @@ class HomeBudgetServiceTest {
   }
 
   @Test
-  void createPeriodRejectsStartAfterEnd() {
-    assertStatus(
-      () -> service.createPeriod(new CreateHomeBudgetPeriodDto(LocalDate.of(2026, 11, 15), LocalDate.of(2026, 11, 14))),
-      HttpStatus.BAD_REQUEST,
-      "Data początku musi być wcześniejsza lub równa dacie końca."
-    );
-    verifyNoInteractions(periodRepository);
-  }
-
-  @ParameterizedTest
-  @CsvSource(value = {
-    "null, 2026-11-14",
-    "2026-10-13, null",
-    "null, null"
-  }, nullValues = "null")
-  void createPeriodRejectsMissingDates(LocalDate start, LocalDate end) {
-    assertStatus(
-      () -> service.createPeriod(new CreateHomeBudgetPeriodDto(start, end)),
-      HttpStatus.BAD_REQUEST,
-      "Daty okresu są wymagane."
-    );
-    verifyNoInteractions(periodRepository);
-  }
-
-  @Test
   void findItemsReturnsItemsOfPeriod() {
     periodExists();
     var items = List.of(item(1L, "Czynsz", "100.00", HomeBudgetCategory.FIXED_COSTS, Instant.parse("2026-11-01T10:00:00Z")));
@@ -240,53 +213,6 @@ class HomeBudgetServiceTest {
     assertThat(result.getAmount().scale()).isEqualTo(2);
   }
 
-  @ParameterizedTest
-  @NullAndEmptySource
-  @ValueSource(strings = {"   ", "\t\n"})
-  void createItemRejectsBlankName(String name) {
-    periodExists();
-    assertStatus(
-      () -> service.createItem(PERIOD_ID, new UpsertHomeBudgetItemDto(name, BigDecimal.TEN, HomeBudgetCategory.FIXED_COSTS)),
-      HttpStatus.BAD_REQUEST,
-      "Nazwa jest wymagana."
-    );
-    verify(itemRepository, never()).save(any());
-  }
-
-  @ParameterizedTest
-  @ValueSource(strings = {"0", "0.00", "-1", "-0.01"})
-  void createItemRejectsNonPositiveAmount(String amount) {
-    periodExists();
-    assertStatus(
-      () -> service.createItem(PERIOD_ID, new UpsertHomeBudgetItemDto("A", new BigDecimal(amount), HomeBudgetCategory.FIXED_COSTS)),
-      HttpStatus.BAD_REQUEST,
-      "Kwota musi być większa od zera."
-    );
-    verify(itemRepository, never()).save(any());
-  }
-
-  @Test
-  void createItemRejectsNullAmount() {
-    periodExists();
-    assertStatus(
-      () -> service.createItem(PERIOD_ID, new UpsertHomeBudgetItemDto("A", null, HomeBudgetCategory.FIXED_COSTS)),
-      HttpStatus.BAD_REQUEST,
-      "Kwota musi być większa od zera."
-    );
-    verify(itemRepository, never()).save(any());
-  }
-
-  @Test
-  void createItemRejectsMissingCategory() {
-    periodExists();
-    assertStatus(
-      () -> service.createItem(PERIOD_ID, new UpsertHomeBudgetItemDto("A", BigDecimal.ONE, null)),
-      HttpStatus.BAD_REQUEST,
-      "Kategoria jest wymagana."
-    );
-    verify(itemRepository, never()).save(any());
-  }
-
   @Test
   void updateItemChangesDataButKeepsIdAndSpentOn() {
     var spentOn = Instant.parse("2025-03-14T10:00:00Z");
@@ -317,20 +243,6 @@ class HomeBudgetServiceTest {
   }
 
   @Test
-  void updateItemValidatesData() {
-    var existing = item(5L, "Stare", "1.00", HomeBudgetCategory.FIXED_COSTS, Instant.parse("2025-03-14T10:00:00Z"));
-    when(itemRepository.findByIdAndFamilyId(5L, FAMILY_ID)).thenReturn(Optional.of(existing));
-
-    assertStatus(
-      () -> service.updateItem(5L, new UpsertHomeBudgetItemDto("  ", BigDecimal.ONE, HomeBudgetCategory.FIXED_COSTS)),
-      HttpStatus.BAD_REQUEST,
-      "Nazwa jest wymagana."
-    );
-    assertThat(existing.getName()).isEqualTo("Stare");
-    verify(itemRepository, never()).save(any());
-  }
-
-  @Test
   void createItemAcceptsNameWithMaxLength() {
     periodExists();
     when(itemRepository.save(any(HomeBudgetItem.class))).thenAnswer(inv -> inv.getArgument(0));
@@ -339,29 +251,6 @@ class HomeBudgetServiceTest {
     var result = service.createItem(PERIOD_ID, new UpsertHomeBudgetItemDto("  " + name + "  ", BigDecimal.ONE, HomeBudgetCategory.FIXED_COSTS));
 
     assertThat(result.getName()).isEqualTo(name);
-  }
-
-  @Test
-  void createItemRejectsTooLongName() {
-    periodExists();
-    assertStatus(
-      () -> service.createItem(PERIOD_ID, new UpsertHomeBudgetItemDto("a".repeat(256), BigDecimal.ONE, HomeBudgetCategory.FIXED_COSTS)),
-      HttpStatus.BAD_REQUEST,
-      "Nazwa jest za długa."
-    );
-    verify(itemRepository, never()).save(any());
-  }
-
-  @ParameterizedTest
-  @ValueSource(strings = {"0.004", "0.001", "-0.004"})
-  void createItemRejectsAmountRoundedToZero(String amount) {
-    periodExists();
-    assertStatus(
-      () -> service.createItem(PERIOD_ID, new UpsertHomeBudgetItemDto("A", new BigDecimal(amount), HomeBudgetCategory.FIXED_COSTS)),
-      HttpStatus.BAD_REQUEST,
-      "Kwota musi być większa od zera."
-    );
-    verify(itemRepository, never()).save(any());
   }
 
   @ParameterizedTest
@@ -376,38 +265,6 @@ class HomeBudgetServiceTest {
     var result = service.createItem(PERIOD_ID, new UpsertHomeBudgetItemDto("A", new BigDecimal(input), HomeBudgetCategory.FIXED_COSTS));
 
     assertThat(result.getAmount()).isEqualTo(new BigDecimal(expected));
-  }
-
-  @ParameterizedTest
-  @ValueSource(strings = {"9999999999.995", "10000000000", "1E+20"})
-  void createItemRejectsTooLargeAmount(String amount) {
-    periodExists();
-    assertStatus(
-      () -> service.createItem(PERIOD_ID, new UpsertHomeBudgetItemDto("A", new BigDecimal(amount), HomeBudgetCategory.FIXED_COSTS)),
-      HttpStatus.BAD_REQUEST,
-      "Kwota jest za duża."
-    );
-    verify(itemRepository, never()).save(any());
-  }
-
-  @Test
-  void updateItemRejectsTooLongNameAndTooLargeAmount() {
-    var existing = item(5L, "Stare", "1.00", HomeBudgetCategory.FIXED_COSTS, Instant.parse("2025-03-14T10:00:00Z"));
-    when(itemRepository.findByIdAndFamilyId(5L, FAMILY_ID)).thenReturn(Optional.of(existing));
-
-    assertStatus(
-      () -> service.updateItem(5L, new UpsertHomeBudgetItemDto("a".repeat(256), BigDecimal.ONE, HomeBudgetCategory.FIXED_COSTS)),
-      HttpStatus.BAD_REQUEST,
-      "Nazwa jest za długa."
-    );
-    assertStatus(
-      () -> service.updateItem(5L, new UpsertHomeBudgetItemDto("A", new BigDecimal("10000000000"), HomeBudgetCategory.FIXED_COSTS)),
-      HttpStatus.BAD_REQUEST,
-      "Kwota jest za duża."
-    );
-    assertThat(existing.getName()).isEqualTo("Stare");
-    assertThat(existing.getAmount()).isEqualTo(new BigDecimal("1.00"));
-    verify(itemRepository, never()).save(any());
   }
 
   @Test

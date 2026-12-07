@@ -351,7 +351,7 @@ Po zmianach w kodzie wystarczy lokalnie:
 DEPLOY_HOST=ubuntu@foltiapps.pl ./deploy/deploy.sh
 ```
 
-Aplikacja jest PWA (service worker) – po deployu przeglądarka pobierze nową wersję w tle i pokaże ją po kolejnym odświeżeniu / ponownym otwarciu.
+Aplikacja nie używa service workera – `index.html` jest serwowany z `Cache-Control: no-cache`, a pliki JS/CSS mają hash w nazwie, więc po deployu każde wejście na stronę ładuje najnowszą wersję. Plik `ngsw-worker.js` to jedynie worker sprzątający, który wyrejestrowuje dawny service worker u użytkowników – nie usuwaj go ani reguły `no-cache` dla niego w nginx.
 
 ### Migracje bazy (Flyway)
 
@@ -380,7 +380,7 @@ sudo apt update && sudo apt full-upgrade -y && sudo reboot
 | `502 Bad Gateway` na `/api/...` | Backend nie działa: `sudo journalctl -u foltiapps -n 100`. Najczęściej złe hasło do bazy w `/etc/foltiapps/foltiapps.env`. |
 | Backend restartuje się w pętli, `OutOfMemoryError` | Zwiększ `-Xmx` w `/etc/systemd/system/foltiapps.service`, potem `sudo systemctl daemon-reload && sudo systemctl restart foltiapps`. |
 | Certbot: `Timeout during connect` / `unauthorized` | DNS nie wskazuje jeszcze na serwer (sprawdź `dig`), istnieje stary rekord AAAA albo port 80 jest zablokowany (`sudo ufw status`). |
-| Stara wersja frontu po deployu | Cache service workera – odśwież stronę 2× lub zamknij i otwórz kartę. |
+| Stara wersja frontu po deployu | Sprawdź nagłówek `Cache-Control: no-cache` dla `index.html` (DevTools → Network). U użytkowników z dawnym service workerem stara wersja zniknie po pierwszym wejściu (automatyczne przeładowanie). |
 | Odświeżenie podstrony daje 404 | Brak `try_files ... /index.html` w configu nginx – porównaj z `deploy/nginx/foltiapps.conf`. |
 | Kategoryzacja listy zakupów nie działa | Brak/zły `OPENROUTER_API_KEY` w `/etc/foltiapps/foltiapps.env`. |
 

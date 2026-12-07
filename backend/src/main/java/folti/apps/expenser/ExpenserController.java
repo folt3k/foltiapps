@@ -4,6 +4,7 @@ import folti.apps.expenser.dto.UpdateExpenserItemDoneStatusDto;
 import folti.apps.expenser.dto.UpsertExpenserItemDto;
 import folti.apps.expenser.dto.UpsertExpenserBudgetDto;
 import folti.apps.expenser.entity.ExpenserItem;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -31,12 +32,12 @@ public class ExpenserController {
   }
 
   @PostMapping("/items")
-  ExpenserItem create(@RequestBody UpsertExpenserItemDto dto) {
+  ExpenserItem create(@Valid @RequestBody UpsertExpenserItemDto dto) {
     return this.expenserService.saveItem(dto);
   }
 
   @PutMapping("/items/{id}")
-  void update(@PathVariable Long id, @RequestBody UpsertExpenserItemDto dto) {
+  void update(@PathVariable Long id, @Valid @RequestBody UpsertExpenserItemDto dto) {
     this.expenserService.updateItem(id, dto);
   }
 

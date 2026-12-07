@@ -34,7 +34,7 @@ public class TodoListService {
 
   @Transactional
   public TodoSection createSection(UpsertTodoSectionDto dto) {
-    var section = mapper.createSectionFromDto(new UpsertTodoSectionDto(normalizeName(dto.name())));
+    var section = mapper.createSectionFromDto(dto);
     section.setFamilyId(currentUserProvider.currentFamilyId());
     return sectionRepository.save(section);
   }
@@ -42,7 +42,7 @@ public class TodoListService {
   @Transactional
   public TodoSection updateSection(Long id, UpsertTodoSectionDto dto) {
     var section = findSection(id, currentUserProvider.currentFamilyId());
-    mapper.updateSectionFromDto(new UpsertTodoSectionDto(normalizeName(dto.name())), section);
+    mapper.updateSectionFromDto(dto, section);
     return sectionRepository.save(section);
   }
 
@@ -57,7 +57,7 @@ public class TodoListService {
   public TodoTask createTask(Long sectionId, UpsertTodoTaskDto dto) {
     var familyId = currentUserProvider.currentFamilyId();
     findSection(sectionId, familyId);
-    var task = mapper.createTaskFromDto(new UpsertTodoTaskDto(normalizeName(dto.name())));
+    var task = mapper.createTaskFromDto(dto);
     task.setSectionId(sectionId);
     task.setFamilyId(familyId);
     task.setPosition(taskRepository.findMaxPosition(sectionId) + 1);
@@ -67,7 +67,7 @@ public class TodoListService {
   @Transactional
   public TodoTask updateTask(Long id, UpsertTodoTaskDto dto) {
     var task = findTask(id, currentUserProvider.currentFamilyId());
-    mapper.updateTaskFromDto(new UpsertTodoTaskDto(normalizeName(dto.name())), task);
+    mapper.updateTaskFromDto(dto, task);
     return taskRepository.save(task);
   }
 
@@ -123,13 +123,5 @@ public class TodoListService {
     return taskRepository
       .findByIdAndFamilyId(id, familyId)
       .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-  }
-
-  private String normalizeName(String name) {
-    var normalized = name == null ? "" : name.trim();
-    if (normalized.isEmpty()) {
-      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nazwa jest wymagana.");
-    }
-    return normalized;
   }
 }

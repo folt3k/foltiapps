@@ -99,13 +99,6 @@ class TodoListServiceTest {
   }
 
   @Test
-  void createSectionRejectsBlankName() {
-    assertThatThrownBy(() -> service.createSection(new UpsertTodoSectionDto(" ")))
-      .isInstanceOfSatisfying(ResponseStatusException.class, e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST));
-    verify(sectionRepository, never()).save(any());
-  }
-
-  @Test
   void updateSectionChangesFamilySection() {
     var existing = section(1L, "Stara");
     when(sectionRepository.findByIdAndFamilyId(1L, FAMILY_ID)).thenReturn(Optional.of(existing));

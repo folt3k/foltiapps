@@ -3,6 +3,7 @@ package folti.apps.todolist;
 import folti.apps.todolist.dto.*;
 import folti.apps.todolist.entity.TodoSection;
 import folti.apps.todolist.entity.TodoTask;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,12 +19,12 @@ public class TodoListController {
   }
 
   @PostMapping("/sections")
-  TodoSection createSection(@RequestBody UpsertTodoSectionDto dto) {
+  TodoSection createSection(@Valid @RequestBody UpsertTodoSectionDto dto) {
     return this.todoListService.createSection(dto);
   }
 
   @PutMapping("/sections/{id}")
-  TodoSection updateSection(@PathVariable Long id, @RequestBody UpsertTodoSectionDto dto) {
+  TodoSection updateSection(@PathVariable Long id, @Valid @RequestBody UpsertTodoSectionDto dto) {
     return this.todoListService.updateSection(id, dto);
   }
 
@@ -33,12 +34,12 @@ public class TodoListController {
   }
 
   @PostMapping("/sections/{id}/tasks")
-  TodoTask createTask(@PathVariable Long id, @RequestBody UpsertTodoTaskDto dto) {
+  TodoTask createTask(@PathVariable Long id, @Valid @RequestBody UpsertTodoTaskDto dto) {
     return this.todoListService.createTask(id, dto);
   }
 
   @PutMapping("/tasks/{id}")
-  TodoTask updateTask(@PathVariable Long id, @RequestBody UpsertTodoTaskDto dto) {
+  TodoTask updateTask(@PathVariable Long id, @Valid @RequestBody UpsertTodoTaskDto dto) {
     return this.todoListService.updateTask(id, dto);
   }
 
@@ -48,7 +49,7 @@ public class TodoListController {
   }
 
   @PatchMapping("/tasks/{id}/move")
-  void moveTask(@PathVariable Long id, @RequestBody MoveTodoTaskDto dto) {
+  void moveTask(@PathVariable Long id, @Valid @RequestBody MoveTodoTaskDto dto) {
     this.todoListService.moveTask(id, dto);
   }
 

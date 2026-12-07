@@ -85,13 +85,6 @@ class ShoppingListServiceTest {
   }
 
   @Test
-  void saveItemRejectsBlankName() {
-    assertThatThrownBy(() -> service.saveItem(new UpsertShoppingListItemDto("  ")))
-      .isInstanceOfSatisfying(ResponseStatusException.class, e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST));
-    verify(repository, never()).save(any());
-  }
-
-  @Test
   void updateItemChangesFamilyItem() {
     var existing = item(2L, "Stare");
     when(repository.findByIdAndFamilyId(2L, FAMILY_ID)).thenReturn(Optional.of(existing));

@@ -3,6 +3,7 @@ package folti.apps.shoppinglist;
 import folti.apps.shoppinglist.dto.UpdateShoppingListItemDoneStatusDto;
 import folti.apps.shoppinglist.dto.UpsertShoppingListItemDto;
 import folti.apps.shoppinglist.entity.ShoppingListItem;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,12 +21,12 @@ public class ShoppingListController {
   }
 
   @PostMapping("/items")
-  ShoppingListItem create(@RequestBody UpsertShoppingListItemDto dto) {
+  ShoppingListItem create(@Valid @RequestBody UpsertShoppingListItemDto dto) {
     return this.shoppingListService.saveItem(dto);
   }
 
   @PutMapping("/items/{id}")
-  ShoppingListItem update(@PathVariable Long id, @RequestBody UpsertShoppingListItemDto dto) {
+  ShoppingListItem update(@PathVariable Long id, @Valid @RequestBody UpsertShoppingListItemDto dto) {
     return this.shoppingListService.updateItem(id, dto);
   }
 

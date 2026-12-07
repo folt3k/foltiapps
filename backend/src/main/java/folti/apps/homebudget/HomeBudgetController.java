@@ -4,6 +4,7 @@ import folti.apps.homebudget.dto.CreateHomeBudgetPeriodDto;
 import folti.apps.homebudget.dto.UpsertHomeBudgetItemDto;
 import folti.apps.homebudget.entity.HomeBudgetItem;
 import folti.apps.homebudget.entity.HomeBudgetPeriod;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -21,7 +22,7 @@ public class HomeBudgetController {
   }
 
   @PostMapping("/periods")
-  HomeBudgetPeriod createPeriod(@RequestBody CreateHomeBudgetPeriodDto dto) {
+  HomeBudgetPeriod createPeriod(@Valid @RequestBody CreateHomeBudgetPeriodDto dto) {
     return this.homeBudgetService.createPeriod(dto);
   }
 
@@ -31,12 +32,12 @@ public class HomeBudgetController {
   }
 
   @PostMapping("/periods/{id}/items")
-  HomeBudgetItem createItem(@PathVariable Long id, @RequestBody UpsertHomeBudgetItemDto dto) {
+  HomeBudgetItem createItem(@PathVariable Long id, @Valid @RequestBody UpsertHomeBudgetItemDto dto) {
     return this.homeBudgetService.createItem(id, dto);
   }
 
   @PutMapping("/items/{id}")
-  HomeBudgetItem updateItem(@PathVariable Long id, @RequestBody UpsertHomeBudgetItemDto dto) {
+  HomeBudgetItem updateItem(@PathVariable Long id, @Valid @RequestBody UpsertHomeBudgetItemDto dto) {
     return this.homeBudgetService.updateItem(id, dto);
   }
 

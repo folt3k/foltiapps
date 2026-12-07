@@ -2,8 +2,7 @@ package folti.apps.shoppinglist;
 
 import folti.apps.shoppinglist.entity.ShoppingCategory;
 import folti.apps.shoppinglist.entity.ShoppingListItem;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -25,9 +24,9 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
+@Slf4j
 @Component
 public class ShoppingListCategorizer {
-  private static final Logger log = LoggerFactory.getLogger(ShoppingListCategorizer.class);
   private static final Pattern FENCED_JSON = Pattern.compile("```(?:json)?\\s*([\\s\\S]*?)```", Pattern.CASE_INSENSITIVE);
   private static final Map<String, ShoppingCategory> CATEGORIES_BY_LABEL = Arrays
     .stream(ShoppingCategory.values())
@@ -161,12 +160,12 @@ public class ShoppingListCategorizer {
     return first != -1 && last > first ? text.substring(first, last + 1) : text;
   }
 
-  private ResponseStatusException error(String message) {
-    return error(message, null);
+  private ResponseStatusException error(String details) {
+    return error(details, null);
   }
 
-  private ResponseStatusException error(String message, Throwable cause) {
-    log.error("Kategoryzacja listy zakupów nie powiodła się: {}", message, cause);
-    return new ResponseStatusException(HttpStatus.BAD_GATEWAY, message, cause);
+  private ResponseStatusException error(String details, Throwable cause) {
+    log.error("Kategoryzacja listy zakupów nie powiodła się: {}", details, cause);
+    return new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Nie udało się skategoryzować listy.", cause);
   }
 }
