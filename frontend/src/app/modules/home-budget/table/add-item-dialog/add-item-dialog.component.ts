@@ -1,4 +1,13 @@
-import { afterNextRender, Component, ElementRef, inject, Injector, signal, viewChild } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  ElementRef,
+  inject,
+  Injector,
+  OnInit,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TuiAutoFocus } from '@taiga-ui/cdk';
 import { TuiButton, TuiDialogContext, TuiInput, TuiNumberFormat, TuiTextfield } from '@taiga-ui/core';
@@ -29,7 +38,7 @@ export interface HomeBudgetAddItemDialogData {
   ],
   templateUrl: './add-item-dialog.component.html',
 })
-export class HomeBudgetAddItemDialogComponent {
+export class HomeBudgetAddItemDialogComponent implements OnInit {
   private context = injectContext<TuiDialogContext<void, HomeBudgetAddItemDialogData>>();
   private service = inject(HomeBudgetService);
   private injector = inject(Injector);
@@ -39,11 +48,19 @@ export class HomeBudgetAddItemDialogComponent {
   saving = signal(false);
   error = signal<string | null>(null);
   lastAdded = signal<string | null>(null);
+  placeholder = '';
+
+  ngOnInit() {
+    this.placeholder = this.getPlaceholder();
+  }
 
   form = new FormGroup({
     name: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(HOME_BUDGET_MAX_NAME_LENGTH)],
+      validators: [
+        ...(this.isCategoryWithDefaultNameValue() ? [] : [Validators.required]),
+        Validators.maxLength(HOME_BUDGET_MAX_NAME_LENGTH),
+      ],
     }),
     amount: new FormControl<number | null>(null, [
       Validators.required,
@@ -53,8 +70,12 @@ export class HomeBudgetAddItemDialogComponent {
   });
 
   submit(): void {
-    const name = this.form.value.name?.trim();
+    let name = this.form.value.name?.trim();
     const amount = this.form.value.amount;
+
+    if (!name && this.isCategoryWithDefaultNameValue()) {
+      name = this.placeholder;
+    }
 
     if (this.form.invalid || !name || !amount || this.saving()) {
       this.form.markAllAsTouched();
@@ -79,6 +100,23 @@ export class HomeBudgetAddItemDialogComponent {
 
   close(): void {
     this.context.completeWith();
+  }
+
+  private getPlaceholder(): string {
+    switch (this.context.data.category) {
+      case HomeBudgetCategory.FIXED_COSTS:
+        return 'Zakupy spożywcze';
+      case HomeBudgetCategory.ENTERTAINMENT:
+        return 'Słodycze';
+      default:
+        return '';
+    }
+  }
+
+  private isCategoryWithDefaultNameValue(): boolean {
+    return [HomeBudgetCategory.FIXED_COSTS, HomeBudgetCategory.ENTERTAINMENT].includes(
+      this.context.data.category,
+    );
   }
 
   private focusName(): void {
