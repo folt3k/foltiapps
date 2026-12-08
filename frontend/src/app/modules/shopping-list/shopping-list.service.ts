@@ -1,9 +1,10 @@
 import { inject, Service } from '@angular/core';
-import { finalize, Observable, tap } from 'rxjs';
+import { catchError, EMPTY, finalize, Observable, tap } from 'rxjs';
 import { ShoppingListItem, UpdateShoppingListItemDoneStatusDto, UpsertShoppingListItemDto } from '@api';
 import { ShoppingListApiService } from './shopping-list-api.service';
 import { ShoppingListStore, UiShoppingListItem } from './shopping-list.store';
 import { UndoRemoveService } from '../../shared/services/undo-remove.service';
+import { nextTempId } from '../../shared/utils/temp-id';
 
 @Service()
 export class ShoppingListService {
@@ -20,10 +21,13 @@ export class ShoppingListService {
   }
 
   addItem(dto: UpsertShoppingListItemDto): Observable<ShoppingListItem> {
+    const tempId = nextTempId();
+    this.store.addItem({ id: tempId, name: dto.name, done: false, category: null, loading: true });
     return this.apiService.addItem(dto).pipe(
       tap((addedItem) => {
-        this.store.addItem(addedItem);
+        this.store.replaceItem(tempId, addedItem);
       }),
+      catchError(() => EMPTY),
     );
   }
 

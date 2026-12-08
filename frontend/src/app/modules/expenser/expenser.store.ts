@@ -35,6 +35,14 @@ export class ExpenserStore {
     this._items.set(items);
   }
 
+  addItem(item: UiExpenserItem): void {
+    this._items.update((curr) => [...curr, item]);
+  }
+
+  replaceItem(itemId: number, item: UiExpenserItem): void {
+    this._items.update((curr) => curr.map((e) => (e.id === itemId ? item : e)));
+  }
+
   editItem(itemId: number, changes: Partial<UiExpenserItem>): void {
     this._items.update((curr) => {
       return curr.map((e) => (e.id === itemId ? { ...e, ...changes } : e));

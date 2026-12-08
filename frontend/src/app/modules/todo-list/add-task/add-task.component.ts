@@ -33,10 +33,9 @@ export class TodoListAddTaskComponent {
       return;
     }
 
-    this.service.addTask(this.sectionId(), { name }).subscribe(() => {
-      this.addForm.reset();
-      this.focusInput();
-    });
+    this.service.addTask(this.sectionId(), { name }).subscribe();
+    this.addForm.reset();
+    this.focusInput();
   }
 
   onBlur(): void {

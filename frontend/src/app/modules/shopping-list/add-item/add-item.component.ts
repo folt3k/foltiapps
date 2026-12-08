@@ -24,9 +24,8 @@ export class ShoppingListAddItemComponent {
       return;
     }
 
-    this.shoppingListService.addItem({ name }).subscribe(() => {
-      this.addForm.reset();
-      this.nameInputEl()?.nativeElement.focus();
-    });
+    this.shoppingListService.addItem({ name }).subscribe();
+    this.addForm.reset();
+    this.nameInputEl()?.nativeElement.focus();
   }
 }

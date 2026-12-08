@@ -24,10 +24,6 @@
     />
   </tui-textfield>
 
-  @if (error(); as message) {
-    <p class="text-(--tui-text-negative)" role="alert">{{ message }}</p>
-  }
-
   <p class="sr-only" aria-live="polite">
     @if (lastAdded(); as added) {
       Dodano wydatek {{ added }}
@@ -36,8 +32,6 @@
 
   <div class="flex justify-end gap-2">
     <button tuiButton appearance="secondary" type="button" size="m" (click)="close()">Zamknij</button>
-    <button tuiButton appearance="primary" type="submit" size="m" [disabled]="form.invalid || saving()">
-      Dodaj
-    </button>
+    <button tuiButton appearance="primary" type="submit" size="m" [disabled]="form.invalid">Dodaj</button>
   </div>
 </form>

@@ -32,10 +32,9 @@ export class ExpenserListAddItemComponent {
         name: this.addForm.value.name!,
         value: this.addForm.value.value!,
       })
-      .subscribe(() => {
-        this.addForm.reset();
-        this.nameInputEl()?.nativeElement.focus();
-      });
+      .subscribe();
+    this.addForm.reset();
+    this.nameInputEl()?.nativeElement.focus();
   }
 
   cancel(): void {

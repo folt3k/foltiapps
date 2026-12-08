@@ -3,7 +3,8 @@ import { ExpenserStore } from './expenser.store';
 import { ExpenserApiService } from './expenser-api.service';
 import { UiExpenserItem } from './expenser.store';
 import { UndoRemoveService } from '../../shared/services/undo-remove.service';
-import { finalize, Observable, tap } from 'rxjs';
+import { nextTempId } from '../../shared/utils/temp-id';
+import { catchError, EMPTY, finalize, Observable, tap } from 'rxjs';
 import {
   ExpenserItem,
   UpdateExpenserItemDoneStatusDto,
@@ -41,10 +42,13 @@ export class ExpenserService {
   }
 
   addItem(dto: UpsertExpenserItemDto): Observable<ExpenserItem> {
+    const tempId = nextTempId();
+    this.store.addItem({ id: tempId, name: dto.name, value: dto.value, done: false, loading: true });
     return this.apiService.addItem(dto).pipe(
       tap((addedItem) => {
-        this.store.setItems([...this.store.items(), addedItem]);
+        this.store.replaceItem(tempId, addedItem);
       }),
+      catchError(() => EMPTY),
     );
   }
 

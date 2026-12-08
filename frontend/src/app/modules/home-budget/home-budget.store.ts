@@ -121,8 +121,12 @@ export class HomeBudgetStore {
     this._items.set(items);
   }
 
-  addItem(item: HomeBudgetItem): void {
+  addItem(item: UiHomeBudgetItem): void {
     this._items.update((curr) => [...curr, item]);
+  }
+
+  replaceItem(itemId: number, item: UiHomeBudgetItem): void {
+    this._items.update((curr) => curr.map((e) => (e.id === itemId ? item : e)));
   }
 
   editItem(itemId: number, changes: Partial<UiHomeBudgetItem>): void {

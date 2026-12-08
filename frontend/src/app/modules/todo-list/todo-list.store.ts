@@ -83,6 +83,10 @@ export class TodoListStore {
     this._tasks.update((curr) => [...curr, task]);
   }
 
+  replaceTask(taskId: number, task: UiTodoTask): void {
+    this._tasks.update((curr) => curr.map((e) => (e.id === taskId ? task : e)));
+  }
+
   editTask(taskId: number, changes: Partial<UiTodoTask>): void {
     this._tasks.update((curr) => curr.map((e) => (e.id === taskId ? { ...e, ...changes } : e)));
   }

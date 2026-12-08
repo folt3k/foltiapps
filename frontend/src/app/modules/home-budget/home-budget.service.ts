@@ -1,10 +1,11 @@
 import { inject, Service } from '@angular/core';
-import { EMPTY, finalize, Observable, of, switchMap, tap } from 'rxjs';
+import { catchError, EMPTY, finalize, Observable, of, switchMap, tap } from 'rxjs';
 import { TuiDay, TuiDayRange } from '@taiga-ui/cdk';
 import { HomeBudgetItem, HomeBudgetPeriod, UpsertHomeBudgetItemDto } from '@api';
 import { HomeBudgetApiService } from './home-budget-api.service';
 import { HomeBudgetStore, UiHomeBudgetItem } from './home-budget.store';
 import { UndoRemoveService } from '../../shared/services/undo-remove.service';
+import { nextTempId } from '../../shared/utils/temp-id';
 import { toIsoDate, toTuiDay } from './home-budget.models';
 
 @Service()
@@ -66,12 +67,13 @@ export class HomeBudgetService {
     if (periodId === null) {
       return EMPTY;
     }
+    const tempId = nextTempId();
+    this.store.addItem({ ...dto, id: tempId, periodId, spentOn: new Date(), loading: true });
     return this.apiService.addItem(periodId, dto).pipe(
       tap((item) => {
-        if (item.periodId === this.store.selectedPeriodId()) {
-          this.store.addItem(item);
-        }
+        this.store.replaceItem(tempId, item);
       }),
+      catchError(() => EMPTY),
     );
   }
 

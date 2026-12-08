@@ -1,9 +1,10 @@
 import { inject, Service } from '@angular/core';
-import { catchError, finalize, map, Observable, tap } from 'rxjs';
+import { catchError, EMPTY, finalize, map, Observable, tap } from 'rxjs';
 import { TodoBoardDto, TodoSection, TodoTask, UpsertTodoSectionDto, UpsertTodoTaskDto } from '@api';
 import { TodoListApiService } from './todo-list-api.service';
 import { TodoListStore, UiTodoTask } from './todo-list.store';
 import { UndoRemoveService } from '../../shared/services/undo-remove.service';
+import { nextTempId } from '../../shared/utils/temp-id';
 
 @Service()
 export class TodoListService {
@@ -55,10 +56,17 @@ export class TodoListService {
   }
 
   addTask(sectionId: number, dto: UpsertTodoTaskDto): Observable<TodoTask> {
+    const tempId = nextTempId();
+    const position = this.store
+      .tasks()
+      .filter((e) => e.sectionId === sectionId && !e.done)
+      .reduce((max, e) => Math.max(max, e.position + 1), 0);
+    this.store.addTask({ id: tempId, name: dto.name, sectionId, position, done: false, loading: true });
     return this.apiService.addTask(sectionId, dto).pipe(
       tap((task) => {
-        this.store.addTask(task);
+        this.store.replaceTask(tempId, task);
       }),
+      catchError(() => EMPTY),
     );
   }
 

@@ -48,6 +48,10 @@ export class ShoppingListStore {
     this._items.update((curr) => [...curr, item]);
   }
 
+  replaceItem(itemId: number, item: UiShoppingListItem): void {
+    this._items.update((curr) => curr.map((e) => (e.id === itemId ? item : e)));
+  }
+
   editItem(itemId: number, changes: Partial<UiShoppingListItem>): void {
     this._items.update((curr) => {
       return curr.map((e) => (e.id === itemId ? { ...e, ...changes } : e));

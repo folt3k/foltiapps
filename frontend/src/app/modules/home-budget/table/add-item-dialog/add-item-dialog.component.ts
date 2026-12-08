@@ -45,8 +45,6 @@ export class HomeBudgetAddItemDialogComponent implements OnInit {
 
   nameInputEl = viewChild<ElementRef<HTMLInputElement>>('nameInputEl');
 
-  saving = signal(false);
-  error = signal<string | null>(null);
   lastAdded = signal<string | null>(null);
   placeholder = '';
 
@@ -77,25 +75,15 @@ export class HomeBudgetAddItemDialogComponent implements OnInit {
       name = this.placeholder;
     }
 
-    if (this.form.invalid || !name || !amount || this.saving()) {
+    if (this.form.invalid || !name || !amount) {
       this.form.markAllAsTouched();
       return;
     }
 
-    this.saving.set(true);
-    this.error.set(null);
-    this.service.addItem({ name, amount, category: this.context.data.category }).subscribe({
-      next: () => {
-        this.saving.set(false);
-        this.lastAdded.set(name);
-        this.form.reset();
-        this.focusName();
-      },
-      error: () => {
-        this.saving.set(false);
-        this.error.set('Nie udało się dodać wydatku.');
-      },
-    });
+    this.service.addItem({ name, amount, category: this.context.data.category }).subscribe();
+    this.lastAdded.set(name);
+    this.form.reset();
+    this.focusName();
   }
 
   close(): void {
