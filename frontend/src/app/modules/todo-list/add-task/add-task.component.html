@@ -1,6 +1,6 @@
 @if (open()) {
   <form class="flex w-full items-center gap-2" [formGroup]="addForm" (ngSubmit)="submit()">
-    <tui-textfield [tuiTextfieldCleaner]="false" class="flex-1">
+    <tui-textfield class="no-invalid-outline flex-1" [tuiTextfieldCleaner]="false">
       <input
         #nameInputEl
         [formControlName]="'name'"
@@ -15,7 +15,16 @@
       />
     </tui-textfield>
 
-    <button tuiIconButton appearance="primary" type="submit" iconStart="@tui.check" size="s">Dodaj</button>
+    <button
+      tuiIconButton
+      appearance="primary"
+      type="submit"
+      iconStart="@tui.check"
+      size="s"
+      [disabled]="addForm.invalid"
+    >
+      Dodaj
+    </button>
   </form>
 } @else {
   <button

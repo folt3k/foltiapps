@@ -1,5 +1,5 @@
 <form class="card flex w-full items-center gap-3 p-3" [formGroup]="addForm" (ngSubmit)="submit()">
-  <tui-textfield class="flex-1">
+  <tui-textfield class="no-invalid-outline flex-1">
     <input
       #nameInputEl
       [formControlName]="'name'"
@@ -12,5 +12,14 @@
     />
   </tui-textfield>
 
-  <button tuiIconButton appearance="primary" type="submit" iconStart="@tui.plus" size="s">Dodaj</button>
+  <button
+    tuiIconButton
+    appearance="primary"
+    type="submit"
+    iconStart="@tui.plus"
+    size="s"
+    [disabled]="addForm.invalid"
+  >
+    Dodaj
+  </button>
 </form>

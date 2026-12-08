@@ -145,6 +145,20 @@
   });
 }
 
+tui-textfield.no-invalid-outline[tuiAppearance][data-appearance='textfield'] {
+  .appearance-invalid({
+    outline-color: var(--tui-border-normal);
+
+    [tuiInput]:not(._empty) ~ [tuiLabel] {
+      color: var(--tui-text-secondary);
+    }
+
+    .appearance-focus({
+      outline-color: var(--tui-background-accent-1);
+    });
+  });
+}
+
 body tui-root {
   border-image: conic-gradient(var(--fa-bg) 0 0) fill 0/0/0 0 100vh 0;
 }

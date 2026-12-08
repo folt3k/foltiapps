@@ -1,5 +1,5 @@
 <form class="flex flex-col gap-4" [formGroup]="form" (ngSubmit)="submit()">
-  <tui-textfield [tuiTextfieldCleaner]="false">
+  <tui-textfield class="no-invalid-outline" [tuiTextfieldCleaner]="false">
     <label tuiLabel for="todo-list-add-section-name">Nazwa sekcji</label>
     <input
       id="todo-list-add-section-name"

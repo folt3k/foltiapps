@@ -1,5 +1,5 @@
 <form class="flex flex-col gap-4" [formGroup]="form" (ngSubmit)="submit()">
-  <tui-textfield [tuiTextfieldCleaner]="false">
+  <tui-textfield class="no-invalid-outline" [tuiTextfieldCleaner]="false">
     <label tuiLabel for="expenser-edit-item-name">Nazwa</label>
     <input
       id="expenser-edit-item-name"
@@ -11,7 +11,7 @@
     />
   </tui-textfield>
 
-  <tui-textfield>
+  <tui-textfield class="no-invalid-outline">
     <label tuiLabel for="expenser-edit-item-value">Kwota</label>
     <input id="expenser-edit-item-value" formControlName="value" tuiInputNumber postfix=" zł" />
   </tui-textfield>

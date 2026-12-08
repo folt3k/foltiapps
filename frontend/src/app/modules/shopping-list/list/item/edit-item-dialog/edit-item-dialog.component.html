@@ -1,5 +1,5 @@
 <form class="flex flex-col gap-4" [formGroup]="form" (ngSubmit)="submit()">
-  <tui-textfield [tuiTextfieldCleaner]="false">
+  <tui-textfield class="no-invalid-outline" [tuiTextfieldCleaner]="false">
     <label tuiLabel for="shopping-list-edit-item-name">Nazwa produktu</label>
     <input
       id="shopping-list-edit-item-name"

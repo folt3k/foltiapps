@@ -56,6 +56,10 @@ Jesteś ekspertem w TypeScript, Angular i tworzeniu skalowalnych aplikacji webow
 - Nie zakładaj, że globale takie jak (`new Date()`) są dostępne.
 - NIE używaj stylów wbudowanych, jeśli jest to niepotrzebne.
 
+## Style
+
+- NIE zaczynaj nazw klas CSS od prefiksu `fa-`.
+
 ## Serwisy
 
 - Projektuj serwisy wokół jednej odpowiedzialności

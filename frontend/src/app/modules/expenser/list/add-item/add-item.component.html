@@ -1,5 +1,5 @@
 <form class="card flex w-full items-center gap-3 px-4 py-3" [formGroup]="addForm" (ngSubmit)="submit()">
-  <tui-textfield class="flex-1 shadow-none!">
+  <tui-textfield class="no-invalid-outline flex-1 shadow-none!">
     <input
       #nameInputEl
       tuiAutoFocus
@@ -10,7 +10,7 @@
     />
   </tui-textfield>
 
-  <tui-textfield class="w-36 shadow-none!">
+  <tui-textfield class="no-invalid-outline w-36 shadow-none!">
     <input
       [formControlName]="'value'"
       tuiInputNumber
@@ -20,7 +20,16 @@
     />
   </tui-textfield>
 
-  <button tuiIconButton appearance="primary" type="submit" iconStart="@tui.check" size="s">Zapisz</button>
+  <button
+    tuiIconButton
+    appearance="primary"
+    type="submit"
+    iconStart="@tui.check"
+    size="s"
+    [disabled]="addForm.invalid"
+  >
+    Zapisz
+  </button>
 
   <button tuiIconButton appearance="surface" type="button" iconStart="@tui.x" size="s" (click)="cancel()">
     Anuluj

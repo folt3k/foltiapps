@@ -1,5 +1,5 @@
 <form class="flex flex-col gap-4" [formGroup]="form" (ngSubmit)="submit()">
-  <tui-textfield [disabledItemHandler]="disabledItemHandler()">
+  <tui-textfield class="no-invalid-outline" [disabledItemHandler]="disabledItemHandler()">
     <label tuiLabel for="home-budget-period-range">Zakres dat okresu</label>
     <input id="home-budget-period-range" tuiInputDateRange formControlName="range" />
     <tui-calendar-range *tuiDropdown />
