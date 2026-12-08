@@ -1,5 +1,6 @@
 package folti.apps.todolist;
 
+import folti.apps.todolist.dto.MoveTodoSectionDto;
 import folti.apps.todolist.dto.MoveTodoTaskDto;
 import folti.config.WebConfig;
 import folti.shared.error.ApiExceptionHandler;
@@ -84,5 +85,13 @@ class TodoListControllerTest {
       )
       .andExpect(status().isOk());
     verify(service).moveTask(3L, new MoveTodoTaskDto(2L, 1));
+  }
+
+  @Test
+  void moveSectionDelegatesValidRequest() throws Exception {
+    mockMvc
+      .perform(patch("/api/todo-list/sections/2/move").contentType(MediaType.APPLICATION_JSON).content("{\"index\":1}"))
+      .andExpect(status().isOk());
+    verify(service).moveSection(2L, new MoveTodoSectionDto(1));
   }
 }

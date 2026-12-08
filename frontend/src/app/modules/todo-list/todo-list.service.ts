@@ -47,6 +47,13 @@ export class TodoListService {
     });
   }
 
+  moveSection(sectionId: number, index: number): Observable<void> {
+    this.store.moveSection(sectionId, index);
+    return this.apiService
+      .moveSection(sectionId, { index })
+      .pipe(catchError(() => this.loadBoard().pipe(map(() => undefined))));
+  }
+
   addTask(sectionId: number, dto: UpsertTodoTaskDto): Observable<TodoTask> {
     return this.apiService.addTask(sectionId, dto).pipe(
       tap((task) => {

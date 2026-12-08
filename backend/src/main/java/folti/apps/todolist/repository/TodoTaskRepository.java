@@ -11,13 +11,13 @@ import java.util.Optional;
 
 @Repository
 public interface TodoTaskRepository extends JpaRepository<TodoTask, Long> {
-  List<TodoTask> findAllByFamilyIdAndDoneFalseOrderByPositionAscCreatedAtAsc(Long familyId);
+  List<TodoTask> findAllByFamilyIdAndDoneFalseOrderByPositionAsc(Long familyId);
 
   Optional<TodoTask> findByIdAndFamilyId(Long id, Long familyId);
 
   void deleteByIdAndFamilyId(Long id, Long familyId);
 
-  List<TodoTask> findAllBySectionIdAndDoneFalseOrderByPositionAscCreatedAtAsc(Long sectionId);
+  List<TodoTask> findAllBySectionIdAndDoneFalseOrderByPositionAsc(Long sectionId);
 
   void deleteAllBySectionId(Long sectionId);
 

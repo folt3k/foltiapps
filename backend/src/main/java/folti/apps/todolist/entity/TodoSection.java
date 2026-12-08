@@ -23,6 +23,9 @@ public class TodoSection {
   @Column(name = "name")
   private String name;
 
+  @Column(name = "position", nullable = false)
+  private int position;
+
   @JsonIgnore
   @Column(name = "family_id", nullable = false)
   private Long familyId;

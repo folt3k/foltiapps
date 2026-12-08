@@ -63,6 +63,18 @@ export class TodoListStore {
     this._tasks.update((curr) => [...curr.filter((e) => !ids.has(e.id)), ...tasks]);
   }
 
+  moveSection(sectionId: number, index: number): void {
+    this._sections.update((curr) => {
+      const section = curr.find((e) => e.id === sectionId);
+      if (!section) {
+        return curr;
+      }
+      const next = curr.filter((e) => e.id !== sectionId);
+      next.splice(Math.max(0, Math.min(index, next.length)), 0, section);
+      return next.map((e, i) => ({ ...e, position: i }));
+    });
+  }
+
   insertTask(task: UiTodoTask): void {
     this._tasks.update((curr) => [...curr.filter((e) => e.id !== task.id), task]);
   }

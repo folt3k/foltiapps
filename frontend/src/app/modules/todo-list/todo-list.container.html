@@ -3,7 +3,13 @@
     <fa-todo-list-add-section />
   </div>
 
-  <div cdkDropListGroup class="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3 3xl:grid-cols-4">
+  <div
+    cdkDropList
+    cdkDropListGroup
+    cdkDropListOrientation="mixed"
+    class="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3 3xl:grid-cols-4"
+    (cdkDropListDropped)="dropSection($event)"
+  >
     @for (view of store.board(); track view.section.id; let i = $index) {
       <fa-todo-list-section [data]="view" [index]="i" />
     }

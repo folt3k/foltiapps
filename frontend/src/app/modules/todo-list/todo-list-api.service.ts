@@ -2,6 +2,7 @@ import { inject, Service } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import {
+  MoveTodoSectionDto,
   MoveTodoTaskDto,
   TodoBoardDto,
   TodoSection,
@@ -29,6 +30,10 @@ export class TodoListApiService {
 
   removeSection(sectionId: number): Observable<void> {
     return this.http.delete<void>(`/todo-list/sections/${sectionId}`);
+  }
+
+  moveSection(sectionId: number, dto: MoveTodoSectionDto): Observable<void> {
+    return this.http.patch<void>(`/todo-list/sections/${sectionId}/move`, dto);
   }
 
   addTask(sectionId: number, dto: UpsertTodoTaskDto): Observable<TodoTask> {

@@ -27,15 +27,17 @@ public class TodoListService {
   public TodoBoardDto getBoard() {
     var familyId = currentUserProvider.currentFamilyId();
     return new TodoBoardDto(
-      sectionRepository.findAllByFamilyIdOrderByCreatedAtAsc(familyId),
-      taskRepository.findAllByFamilyIdAndDoneFalseOrderByPositionAscCreatedAtAsc(familyId)
+      sectionRepository.findAllByFamilyIdOrderByPositionAsc(familyId),
+      taskRepository.findAllByFamilyIdAndDoneFalseOrderByPositionAsc(familyId)
     );
   }
 
   @Transactional
   public TodoSection createSection(UpsertTodoSectionDto dto) {
+    var familyId = currentUserProvider.currentFamilyId();
     var section = mapper.createSectionFromDto(dto);
-    section.setFamilyId(currentUserProvider.currentFamilyId());
+    section.setFamilyId(familyId);
+    section.setPosition(sectionRepository.findMaxPosition(familyId) + 1);
     return sectionRepository.save(section);
   }
 
@@ -51,6 +53,19 @@ public class TodoListService {
     var section = findSection(id, currentUserProvider.currentFamilyId());
     taskRepository.deleteAllBySectionId(section.getId());
     sectionRepository.delete(section);
+  }
+
+  @Transactional
+  public void moveSection(Long id, MoveTodoSectionDto dto) {
+    var familyId = currentUserProvider.currentFamilyId();
+    var section = findSection(id, familyId);
+    var sections = new ArrayList<>(sectionRepository.findAllByFamilyIdOrderByPositionAsc(familyId));
+    sections.removeIf((e) -> e.getId().equals(section.getId()));
+    sections.add(Math.max(0, Math.min(dto.index(), sections.size())), section);
+    for (var i = 0; i < sections.size(); i++) {
+      sections.get(i).setPosition(i);
+    }
+    sectionRepository.saveAll(sections);
   }
 
   @Transactional
@@ -85,7 +100,7 @@ public class TodoListService {
     var targetSectionId = findSection(dto.sectionId(), familyId).getId();
     var sourceSectionId = task.getSectionId();
 
-    var targetTasks = new ArrayList<>(taskRepository.findAllBySectionIdAndDoneFalseOrderByPositionAscCreatedAtAsc(targetSectionId));
+    var targetTasks = new ArrayList<>(taskRepository.findAllBySectionIdAndDoneFalseOrderByPositionAsc(targetSectionId));
     targetTasks.removeIf((e) -> e.getId().equals(task.getId()));
     var index = Math.max(0, Math.min(dto.index(), targetTasks.size()));
     targetTasks.add(index, task);
@@ -94,7 +109,7 @@ public class TodoListService {
     renumber(targetTasks);
 
     if (!Objects.equals(sourceSectionId, targetSectionId)) {
-      renumber(taskRepository.findAllBySectionIdAndDoneFalseOrderByPositionAscCreatedAtAsc(sourceSectionId)
+      renumber(taskRepository.findAllBySectionIdAndDoneFalseOrderByPositionAsc(sourceSectionId)
         .stream()
         .filter((e) -> !e.getId().equals(task.getId()))
         .toList());

@@ -1,5 +1,6 @@
 import { Component, computed, inject, input } from '@angular/core';
-import { CdkDragDrop, CdkDropList } from '@angular/cdk/drag-drop';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDragPlaceholder, CdkDropList } from '@angular/cdk/drag-drop';
 import { TuiDialogService } from '@taiga-ui/core';
 import { PolymorpheusComponent } from '@taiga-ui/polymorpheus';
 import { TodoListService } from '../todo-list.service';
@@ -24,7 +25,8 @@ const SECTION_TONES = [
 
 @Component({
   selector: 'fa-todo-list-section',
-  imports: [CdkDropList, TodoListTaskComponent, TodoListAddTaskComponent],
+  imports: [CdkDropList, CdkDragHandle, CdkDragPlaceholder, TodoListTaskComponent, TodoListAddTaskComponent],
+  hostDirectives: [CdkDrag],
   templateUrl: './section.component.html',
   styleUrl: './section.component.css',
   host: {
@@ -41,6 +43,20 @@ export class TodoListSectionComponent {
 
   private service = inject(TodoListService);
   private dialogs = inject(TuiDialogService);
+  private drag = inject(CdkDrag);
+  private dragged = false;
+
+  constructor() {
+    this.drag.dragStartDelay = { touch: 250, mouse: 0 };
+    this.drag.started.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.dragged = true;
+    });
+    this.drag.ended.pipe(takeUntilDestroyed()).subscribe(() => {
+      setTimeout(() => {
+        this.dragged = false;
+      });
+    });
+  }
 
   drop(event: CdkDragDrop<number, number, number>): void {
     if (event.previousContainer === event.container && event.previousIndex === event.currentIndex) {
@@ -50,6 +66,9 @@ export class TodoListSectionComponent {
   }
 
   open(): void {
+    if (this.dragged) {
+      return;
+    }
     const data: TodoListEditSectionDialogData = { section: this.data().section };
     this.dialogs.open<void>(EDIT_SECTION_DIALOG, { label: 'Edycja sekcji', size: 's', data }).subscribe();
   }

@@ -33,6 +33,11 @@ public class TodoListController {
     this.todoListService.deleteSection(id);
   }
 
+  @PatchMapping("/sections/{id}/move")
+  void moveSection(@PathVariable Long id, @RequestBody MoveTodoSectionDto dto) {
+    this.todoListService.moveSection(id, dto);
+  }
+
   @PostMapping("/sections/{id}/tasks")
   TodoTask createTask(@PathVariable Long id, @Valid @RequestBody UpsertTodoTaskDto dto) {
     return this.todoListService.createTask(id, dto);

@@ -44,6 +44,10 @@ export interface HomeBudgetPeriod {
     startDate: string;
 }
 
+export interface MoveTodoSectionDto {
+    index: number;
+}
+
 export interface MoveTodoTaskDto {
     index: number;
     sectionId: number;
@@ -64,6 +68,7 @@ export interface TodoBoardDto {
 export interface TodoSection {
     id: number;
     name: string;
+    position: number;
 }
 
 export interface TodoTask {

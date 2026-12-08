@@ -1,5 +1,6 @@
 package folti.apps.todolist;
 
+import folti.apps.todolist.dto.MoveTodoSectionDto;
 import folti.apps.todolist.dto.MoveTodoTaskDto;
 import folti.apps.todolist.dto.UpdateTodoTaskDoneStatusDto;
 import folti.apps.todolist.dto.UpsertTodoSectionDto;
@@ -79,8 +80,8 @@ class TodoListServiceTest {
   void getBoardReturnsFamilySectionsAndOpenTasks() {
     var sections = List.of(section(1L, "Dom"));
     var tasks = List.of(task(5L, 1L, 0));
-    when(sectionRepository.findAllByFamilyIdOrderByCreatedAtAsc(FAMILY_ID)).thenReturn(sections);
-    when(taskRepository.findAllByFamilyIdAndDoneFalseOrderByPositionAscCreatedAtAsc(FAMILY_ID)).thenReturn(tasks);
+    when(sectionRepository.findAllByFamilyIdOrderByPositionAsc(FAMILY_ID)).thenReturn(sections);
+    when(taskRepository.findAllByFamilyIdAndDoneFalseOrderByPositionAsc(FAMILY_ID)).thenReturn(tasks);
 
     var board = service.getBoard();
 
@@ -96,6 +97,53 @@ class TodoListServiceTest {
 
     assertThat(result.getName()).isEqualTo("Dom");
     assertThat(result.getFamilyId()).isEqualTo(FAMILY_ID);
+  }
+
+  @Test
+  void createSectionAssignsNextPosition() {
+    when(sectionRepository.findMaxPosition(FAMILY_ID)).thenReturn(2);
+    when(sectionRepository.save(any(TodoSection.class))).thenAnswer(inv -> inv.getArgument(0));
+
+    var result = service.createSection(new UpsertTodoSectionDto("Dom"));
+
+    assertThat(result.getPosition()).isEqualTo(3);
+  }
+
+  @Test
+  void moveSectionReordersFamilySections() {
+    var first = section(1L, "Dom");
+    var second = section(2L, "Praca");
+    var third = section(3L, "Ogród");
+    when(sectionRepository.findByIdAndFamilyId(3L, FAMILY_ID)).thenReturn(Optional.of(third));
+    when(sectionRepository.findAllByFamilyIdOrderByPositionAsc(FAMILY_ID)).thenReturn(List.of(first, second, third));
+
+    service.moveSection(3L, new MoveTodoSectionDto(0));
+
+    assertThat(third.getPosition()).isZero();
+    assertThat(first.getPosition()).isEqualTo(1);
+    assertThat(second.getPosition()).isEqualTo(2);
+    verify(sectionRepository).saveAll(List.of(third, first, second));
+  }
+
+  @Test
+  void moveSectionClampsIndexToBounds() {
+    var first = section(1L, "Dom");
+    var second = section(2L, "Praca");
+    when(sectionRepository.findByIdAndFamilyId(1L, FAMILY_ID)).thenReturn(Optional.of(first));
+    when(sectionRepository.findAllByFamilyIdOrderByPositionAsc(FAMILY_ID)).thenReturn(List.of(first, second));
+
+    service.moveSection(1L, new MoveTodoSectionDto(10));
+
+    assertThat(second.getPosition()).isZero();
+    assertThat(first.getPosition()).isEqualTo(1);
+  }
+
+  @Test
+  void moveSectionReturnsNotFoundForForeignSection() {
+    when(sectionRepository.findByIdAndFamilyId(1L, FAMILY_ID)).thenReturn(Optional.empty());
+
+    assertNotFound(() -> service.moveSection(1L, new MoveTodoSectionDto(0)));
+    verify(sectionRepository, never()).saveAll(anyList());
   }
 
   @Test
@@ -208,8 +256,8 @@ class TodoListServiceTest {
     var target = task(7L, 2L, 0);
     when(taskRepository.findByIdAndFamilyId(5L, FAMILY_ID)).thenReturn(Optional.of(moved));
     when(sectionRepository.findByIdAndFamilyId(2L, FAMILY_ID)).thenReturn(Optional.of(section(2L, "Praca")));
-    when(taskRepository.findAllBySectionIdAndDoneFalseOrderByPositionAscCreatedAtAsc(2L)).thenReturn(new ArrayList<>(List.of(target)));
-    when(taskRepository.findAllBySectionIdAndDoneFalseOrderByPositionAscCreatedAtAsc(1L)).thenReturn(List.of(moved, sourceOther));
+    when(taskRepository.findAllBySectionIdAndDoneFalseOrderByPositionAsc(2L)).thenReturn(new ArrayList<>(List.of(target)));
+    when(taskRepository.findAllBySectionIdAndDoneFalseOrderByPositionAsc(1L)).thenReturn(List.of(moved, sourceOther));
 
     service.moveTask(5L, new MoveTodoTaskDto(2L, 0));
 

@@ -1,9 +1,18 @@
+<div
+  *cdkDragPlaceholder
+  class="min-h-40 rounded-(--fa-radius-card) border-2 border-dashed border-primary-300 bg-pastel-amber"
+></div>
+
 <section class="flex flex-1 flex-col gap-3" [attr.aria-labelledby]="titleId()">
-  <header class="flex min-h-11 items-center gap-2 rounded-2xl px-3 py-2" [class]="tone().header">
+  <header
+    cdkDragHandle
+    class="flex min-h-11 cursor-grab items-center gap-2 rounded-2xl px-3 py-2 select-none active:cursor-grabbing"
+    [class]="tone().header"
+  >
     <h2 class="min-w-0 font-bold">
       <button
         type="button"
-        class="flex cursor-pointer items-center gap-1.5 break-words rounded-md text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--tui-border-focus)"
+        class="flex cursor-[inherit] items-center gap-1.5 break-words rounded-md text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--tui-border-focus)"
         (click)="open()"
       >
         <span class="sr-only">Edytuj sekcję:</span>
