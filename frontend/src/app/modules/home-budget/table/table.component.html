@@ -50,7 +50,13 @@
     <tbody>
       @if (store.rows().length === 0) {
         <tr class="divide-x divide-line">
-          <td colspan="4" class="px-3 py-4 text-center text-content-muted">Brak wydatków w tym okresie.</td>
+          <td colspan="4" class="px-3 py-4 text-center text-content-muted">
+            {{
+              store.isFiltered()
+                ? 'Brak wydatków pasujących do wyszukiwania.'
+                : 'Brak wydatków w tym okresie.'
+            }}
+          </td>
         </tr>
       } @else {
         @for (row of store.rows(); track $index; let isFirstRow = $first) {

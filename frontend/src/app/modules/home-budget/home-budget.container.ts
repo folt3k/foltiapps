@@ -5,6 +5,7 @@ import { HomeBudgetStore } from './home-budget.store';
 import { HomeBudgetPeriodSwitcherComponent } from './period-switcher/period-switcher.component';
 import { HomeBudgetAddPeriodComponent } from './add-period/add-period.component';
 import { HomeBudgetTableComponent } from './table/table.component';
+import { HomeBudgetFilterComponent } from './filter/filter.component';
 import { DatePipe } from '@angular/common';
 
 @Component({
@@ -16,6 +17,7 @@ import { DatePipe } from '@angular/common';
     HomeBudgetPeriodSwitcherComponent,
     HomeBudgetAddPeriodComponent,
     HomeBudgetTableComponent,
+    HomeBudgetFilterComponent,
     DatePipe,
   ],
   templateUrl: './home-budget.container.html',

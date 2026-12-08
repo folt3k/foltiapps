@@ -3,12 +3,15 @@
     @if (store.hasPeriods()) {
       <fa-home-budget-period-switcher />
       <tui-loader class="mt-10" [overlay]="true" [loading]="store.loading()">
-        @if (store.lastUpdateDate()) {
-          <div class="mb-3 flex justify-end text-sm text-content-muted">
-            <span class="mr-2 font-semibold">Ostatnia aktualizacja: </span>
-            <span>{{ store.lastUpdateDate() | date: 'dd.MM.yyyy, HH:mm' }}</span>
-          </div>
-        }
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <fa-home-budget-filter class="w-full sm:w-72" />
+          @if (store.lastUpdateDate()) {
+            <div class="text-sm text-content-muted">
+              <span class="mr-2 font-semibold">Ostatnia aktualizacja: </span>
+              <span>{{ store.lastUpdateDate() | date: 'dd.MM.yyyy, HH:mm' }}</span>
+            </div>
+          }
+        </div>
         <fa-home-budget-table />
       </tui-loader>
     } @else {

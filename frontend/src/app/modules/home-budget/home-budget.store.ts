@@ -24,14 +24,6 @@ export interface HomeBudgetCell {
   item?: UiHomeBudgetItem;
 }
 
-function sumAmounts(items: HomeBudgetItem[]): number {
-  return items.reduce((total, item) => total + Math.round(item.amount * 100), 0) / 100;
-}
-
-function sortPeriods(periods: HomeBudgetPeriod[]): HomeBudgetPeriod[] {
-  return [...periods].sort((a, b) => a.startDate.localeCompare(b.startDate));
-}
-
 @Service()
 export class HomeBudgetStore {
   private _items = signal<UiHomeBudgetItem[]>([]);
@@ -39,12 +31,14 @@ export class HomeBudgetStore {
   private _loading = signal(false);
   private _periods = signal<HomeBudgetPeriod[]>([]);
   private _selectedPeriodId = signal<number | null>(null);
+  private _filter = signal('');
 
   items = this._items.asReadonly();
   initialized = this._initialized.asReadonly();
   loading = this._loading.asReadonly();
   periods = this._periods.asReadonly();
   selectedPeriodId = this._selectedPeriodId.asReadonly();
+  filter = this._filter.asReadonly();
 
   selectedIndex = computed(() => this._periods().findIndex((e) => e.id === this._selectedPeriodId()));
   selectedPeriod = computed<HomeBudgetPeriod | null>(() => this._periods()[this.selectedIndex()] ?? null);
@@ -65,15 +59,22 @@ export class HomeBudgetStore {
     return this.items()[this.items().length - 1].spentOn;
   });
 
-  columns = computed<HomeBudgetColumn[]>(() => {
+  isFiltered = computed(() => this.normalizeText(this._filter()).length > 0);
+  filteredItems = computed<UiHomeBudgetItem[]>(() => {
+    const phrase = this.normalizeText(this._filter());
     const items = this._items();
+    return phrase ? items.filter((e) => this.normalizeText(e.name).includes(phrase)) : items;
+  });
+
+  columns = computed<HomeBudgetColumn[]>(() => {
+    const items = this.filteredItems();
     return HOME_BUDGET_CATEGORIES.map((category) => {
       const columnItems = items.filter((e) => e.category === category);
       return {
         category,
         meta: HOME_BUDGET_CATEGORY_META[category],
         items: columnItems,
-        total: sumAmounts(columnItems),
+        total: this.sumAmounts(columnItems),
       };
     });
   });
@@ -90,7 +91,11 @@ export class HomeBudgetStore {
       }),
     );
   });
-  total = computed(() => sumAmounts(this._items()));
+  total = computed(() => this.sumAmounts(this.filteredItems()));
+
+  setFilter(filter: string): void {
+    this._filter.set(filter);
+  }
 
   setInitialized(): void {
     this._initialized.set(true);
@@ -101,11 +106,11 @@ export class HomeBudgetStore {
   }
 
   setPeriods(periods: HomeBudgetPeriod[]): void {
-    this._periods.set(sortPeriods(periods));
+    this._periods.set(this.sortPeriods(periods));
   }
 
   addPeriod(period: HomeBudgetPeriod): void {
-    this._periods.update((curr) => sortPeriods([...curr, period]));
+    this._periods.update((curr) => this.sortPeriods([...curr, period]));
   }
 
   selectPeriod(periodId: number | null): void {
@@ -138,5 +143,17 @@ export class HomeBudgetStore {
 
   setItemLoading(itemId: number, loading: boolean): void {
     this.editItem(itemId, { loading });
+  }
+
+  private sumAmounts(items: HomeBudgetItem[]): number {
+    return items.reduce((total, item) => total + Math.round(item.amount * 100), 0) / 100;
+  }
+
+  private normalizeText(value: string): string {
+    return value.toLowerCase().trim();
+  }
+
+  private sortPeriods(periods: HomeBudgetPeriod[]): HomeBudgetPeriod[] {
+    return [...periods].sort((a, b) => a.startDate.localeCompare(b.startDate));
   }
 }
