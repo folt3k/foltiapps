@@ -1,8 +1,8 @@
 <section class="flex flex-col gap-2">
-  <header class="flex items-center gap-2 px-1">
-    <span class="text-lg">{{ meta().icon }}</span>
-    <h3 class="text-xs text-content-muted font-semibold uppercase tracking-wide">{{ meta().label }}</h3>
-    <span class="text-xs text-content-muted">· {{ items().length }}</span>
+  <header class="flex items-center gap-3 px-1">
+    <span class="icon-tile size-9 rounded-xl text-lg" aria-hidden="true">{{ meta().icon }}</span>
+    <h3 class="text-sm font-bold">{{ meta().label }}</h3>
+    <span class="pill bg-pastel-amber text-ink-amber">{{ items().length }}</span>
   </header>
 
   @for (item of items(); track item.id) {

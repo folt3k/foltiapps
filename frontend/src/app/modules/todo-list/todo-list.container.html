@@ -1,14 +1,11 @@
 @if (store.initialized()) {
-  <div class="mb-8 flex justify-end">
+  <div class="mb-4 mt-4 flex justify-end">
     <fa-todo-list-add-section />
   </div>
 
-  <div
-    cdkDropListGroup
-    class="grid grid-cols-1 items-start gap-4 lg:grid-cols-2 2xl:grid-cols-3 3xl:grid-cols-4"
-  >
-    @for (view of store.board(); track view.section.id) {
-      <fa-todo-list-section [data]="view" />
+  <div cdkDropListGroup class="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3 3xl:grid-cols-4">
+    @for (view of store.board(); track view.section.id; let i = $index) {
+      <fa-todo-list-section [data]="view" [index]="i" />
     }
   </div>
 } @else {

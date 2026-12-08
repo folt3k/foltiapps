@@ -1,15 +1,53 @@
 @import '@taiga-ui/styles/utils.less';
 
-:root {
-  --tui-typography-family-text: 'Poppins', system-ui, sans-serif;
-  --tui-background-accent-1: #36ad64;
-  --tui-background-accent-1-hover: #4cbb76;
-  --tui-background-accent-1-pressed: #158540;
-  --tui-text-action: #36ad64;
-  --tui-text-action-hover: #4cbb76;
+:root,
+[tuiTheme] {
+  --tui-typography-family-text: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --tui-typography-family-display: 'Plus Jakarta Sans', system-ui, sans-serif;
 
+  --tui-background-accent-1: var(--color-primary-500);
+  --tui-background-accent-1-hover: var(--color-primary-400);
+  --tui-background-accent-1-pressed: var(--color-primary-600);
+  --tui-text-primary-on-accent-1: var(--fa-on-primary);
+  --tui-text-action: var(--fa-ink-amber);
+  --tui-text-action-hover: var(--color-primary-700);
+  --tui-border-focus: color-mix(in srgb, var(--color-primary-600) 80%, transparent);
+
+  --tui-background-base: var(--fa-card);
+  --tui-background-base-alt: var(--fa-bg);
+  --tui-background-elevation-1: var(--fa-card);
+  --tui-background-elevation-2: var(--fa-card);
+  --tui-background-elevation-3: var(--fa-card);
+  --tui-background-neutral-1: rgba(120, 90, 30, 0.06);
+  --tui-background-neutral-1-hover: rgba(120, 90, 30, 0.1);
+  --tui-background-neutral-1-pressed: rgba(120, 90, 30, 0.14);
+  --tui-border-normal: rgba(120, 100, 60, 0.14);
+  --tui-border-hover: rgba(120, 100, 60, 0.24);
+  --tui-text-primary: var(--fa-content);
+  --tui-text-secondary: var(--fa-content-muted);
+  --tui-text-tertiary: var(--fa-content-subtle);
+
+  --tui-status-info-pale: var(--fa-pastel-sky);
+  --tui-status-positive-pale: var(--fa-pastel-mint);
+  --tui-status-warning-pale: var(--fa-pastel-amber);
+  --tui-status-negative-pale: var(--fa-pastel-rose);
+
+  --tui-shadow-small: var(--fa-shadow-soft);
+  --tui-shadow-small-hover: var(--fa-shadow-lift);
+  --tui-shadow-medium: 0 4px 12px rgba(80, 60, 20, 0.06), 0 20px 40px -16px rgba(80, 60, 20, 0.18);
+  --tui-shadow-popup: 0 24px 56px -12px rgba(80, 60, 20, 0.28);
+
+  --tui-radius-xs: 0.375rem;
+  --tui-radius-s: 0.625rem;
+  --tui-radius-m: 0.875rem;
+  --tui-radius-l: 1rem;
+  --tui-radius-xl: 1.5rem;
+}
+
+:root {
   tui-root {
     font: var(--tui-typography-body-m);
+    color: var(--fa-content);
   }
 
   [tuiLabel] {
@@ -17,30 +55,96 @@
   }
 }
 
-[tuiAppearance][data-appearance='surface'] {
-  color: var(--color-content-muted);
+[tuiButton][tuiAppearance],
+[tuiIconButton][tuiAppearance] {
+  font-weight: 600;
+  transition:
+    translate 0.25s var(--fa-ease),
+    box-shadow 0.25s ease,
+    background 0.2s ease,
+    color 0.2s ease;
 
   .appearance-hover({
-    color: var(--tui-text-primary);
-    background-color: var(--color-surface-hover);
+    translate: 0 -2px;
+  });
+
+  .appearance-active({
+    translate: 0 0;
   });
 }
 
-[tuiTheme='dark'] {
-  --color-surface: var(--tui-background-base);
-  --color-surface-raised: var(--tui-background-elevation-1);
-  --color-surface-hover: var(--tui-background-neutral-1);
-  --color-content: var(--tui-text-primary);
-  --color-content-muted: var(--tui-text-secondary);
-  --color-line: var(--tui-border-normal);
-  --color-category-fixed: var(--tui-status-info);
-  --color-category-fixed-pale: var(--tui-status-info-pale);
-  --color-category-entertainment: var(--tui-status-warning);
-  --color-category-entertainment-pale: var(--tui-status-warning-pale);
-  --color-category-culture: var(--tui-status-positive);
-  --color-category-culture-pale: var(--tui-status-positive-pale);
-  --color-category-unexpected: var(--tui-status-negative);
-  --color-category-unexpected-pale: var(--tui-status-negative-pale);
-  --tui-text-action: #36ad64;
-  --tui-text-action-hover: #4cbb76;
+[tuiButton][tuiAppearance][data-appearance='primary'],
+[tuiIconButton][tuiAppearance][data-appearance='primary'] {
+  background: var(--fa-gradient-primary);
+  box-shadow: var(--fa-shadow-glow);
+
+  .appearance-hover({
+    background: var(--fa-gradient-primary-hover);
+    box-shadow: var(--fa-shadow-glow-lift);
+  });
+
+  .appearance-active({
+    background: var(--tui-background-accent-1-pressed);
+    box-shadow: var(--fa-shadow-glow);
+  });
+}
+
+[tuiButton][tuiAppearance][data-appearance='secondary'],
+[tuiIconButton][tuiAppearance][data-appearance='secondary'] {
+  background: var(--fa-pastel-amber);
+  color: var(--fa-ink-amber);
+
+  .appearance-hover({
+    background: var(--fa-pastel-amber-hover);
+    box-shadow: var(--fa-shadow-soft);
+  });
+}
+
+[tuiButton][tuiAppearance][data-appearance='secondary-destructive'],
+[tuiIconButton][tuiAppearance][data-appearance='secondary-destructive'] {
+  background: var(--fa-pastel-rose);
+  color: var(--fa-ink-rose);
+
+  .appearance-hover({
+    background: var(--fa-pastel-rose-hover);
+    box-shadow: var(--fa-shadow-soft);
+  });
+}
+
+[tuiAppearance][data-appearance='surface'] {
+  border: 1px solid var(--fa-card-border);
+  background-color: var(--fa-card);
+  background-image: var(--fa-tile-gradient);
+  box-shadow: var(--fa-shadow-soft);
+  color: var(--fa-content-muted);
+
+  .appearance-hover({
+    color: var(--fa-content);
+    box-shadow: var(--fa-shadow-lift);
+  });
+
+  .appearance-active({
+    box-shadow: var(--fa-shadow-soft);
+  });
+}
+
+[tuiButton][tuiAppearance][data-appearance='flat'],
+[tuiIconButton][tuiAppearance][data-appearance='flat'] {
+  color: var(--fa-ink-amber);
+
+  .appearance-hover({
+    background: var(--fa-pastel-amber);
+  });
+}
+
+[tuiAppearance][data-appearance='textfield'] {
+  --t-shadow: 0 1px 2px rgba(80, 60, 20, 0.05);
+
+  .appearance-hover({
+    --t-shadow: 0 2px 8px -2px rgba(80, 60, 20, 0.14);
+  });
+}
+
+body tui-root {
+  border-image: conic-gradient(var(--fa-bg) 0 0) fill 0/0/0 0 100vh 0;
 }

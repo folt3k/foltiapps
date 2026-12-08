@@ -1,35 +1,52 @@
-<!-- Backdrop for the mobile off-canvas drawer -->
 @if (store.sidebarOpen()) {
   <button
     type="button"
     aria-label="Zamknij menu"
-    class="fixed inset-0 z-30 bg-black/40 md:hidden"
+    class="fixed inset-0 z-30 bg-stone-900/30 backdrop-blur-sm md:hidden"
     (click)="store.closeSidebar()"
   ></button>
 }
 
 <aside
-  class="fixed inset-y-0 left-0 z-40 flex w-80 h-full -translate-x-full flex-col border-r border-line bg-surface-raised transition-transform duration-300 md:static md:translate-x-0"
+  class="bg-sidebar fixed inset-y-0 left-0 z-40 flex h-full w-72 shrink-0 -translate-x-full flex-col border-r border-line transition-transform duration-300 md:static md:translate-x-0"
   [class.translate-x-0]="store.sidebarOpen()"
 >
-  <div
-    class="flex h-16 shrink-0 items-center gap-2 border-b border-line px-6"
-  >
-    <div class="flex flex-col">
-      <span class="text-md font-semibold"><tui-icon [icon]="'@tui.lightbulb'" class="text-md! text-primary-600! mr-1"/>smartfamily</span>
-    </div>
+  <div class="flex h-20 shrink-0 items-center gap-3 border-b border-line px-5">
+    <span class="icon-tile icon-tile-active relative size-12 rounded-2xl">
+      <tui-icon icon="@tui.lightbulb" />
+      <span
+        class="absolute -top-0.5 -right-0.5 size-3 rounded-full border-2 border-[#fdf8ec] bg-emerald-400"
+        aria-hidden="true"
+      ></span>
+    </span>
+    <span class="flex flex-col leading-tight">
+      <span class="text-lg font-bold tracking-tight">smartfamily</span>
+      <span class="text-[0.6875rem] font-semibold tracking-[0.14em] text-content-muted uppercase"
+        >Rodzinne centrum</span
+      >
+    </span>
   </div>
 
-  <nav class="flex flex-1 flex-col gap-1 overflow-y-auto p-3" aria-label="Menu główne">
+  <nav class="flex flex-1 flex-col gap-1.5 overflow-y-auto p-3" aria-label="Menu główne">
     @for (item of store.items; track item.id) {
+      @let active = store.active() === item.id;
       <button
         type="button"
-        class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-colors"
-        [class]="itemClass(item.id)"
-        [attr.aria-current]="store.active() === item.id ? 'page' : null"
+        class="group flex items-center gap-3.5 rounded-2xl p-1.5 pr-3 text-left text-[0.9375rem] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+        [class]="
+          active
+            ? 'bg-gradient-active font-bold text-content'
+            : 'font-semibold text-content-muted hover:text-content'
+        "
+        [attr.aria-current]="active ? 'page' : null"
         (click)="store.select(item.id)"
       >
-        <tui-icon [icon]="item.icon" />
+        <span
+          class="icon-tile group-hover:-translate-y-0.5 group-hover:shadow-lift"
+          [class]="active ? 'icon-tile-active' : 'group-hover:text-primary-700'"
+        >
+          <tui-icon [icon]="item.icon" />
+        </span>
         <span>{{ item.label }}</span>
       </button>
     }

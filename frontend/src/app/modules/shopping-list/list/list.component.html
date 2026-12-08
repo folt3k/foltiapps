@@ -1,6 +1,9 @@
 @if (store.items().length === 0) {
-  <div class="text-content-muted text-center py-10">
-    <p>Twoja lista jest pusta.</p>
+  <div class="card flex flex-col items-center px-6 py-10 text-center text-content-muted">
+    <span class="icon-tile mb-4 size-14 rounded-2xl text-primary-700">
+      <tui-icon icon="@tui.shopping-cart" />
+    </span>
+    <p class="font-semibold text-content">Twoja lista jest pusta.</p>
     <p class="mt-1 text-sm">Dodaj pierwszy produkt powyżej.</p>
   </div>
 } @else if (store.grouped()) {
@@ -18,7 +21,7 @@
       <fa-shopping-list-item [item]="item" />
     }
     @if (store.openItems().length > 0 && store.doneItems().length > 0) {
-      <hr class="my-2 border-line" />
+      <hr class="my-3 border-line" />
     }
     @for (item of store.doneItems(); track item.id) {
       <fa-shopping-list-item [item]="item" />

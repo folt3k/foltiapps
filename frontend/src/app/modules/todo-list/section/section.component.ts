@@ -13,19 +13,31 @@ import {
 
 const EDIT_SECTION_DIALOG = new PolymorpheusComponent(TodoListEditSectionDialogComponent);
 
+const SECTION_TONES = [
+  { header: 'bg-pastel-amber', ink: 'text-ink-amber' },
+  { header: 'bg-pastel-mint', ink: 'text-ink-mint' },
+  { header: 'bg-pastel-sky', ink: 'text-ink-sky' },
+  { header: 'bg-pastel-rose', ink: 'text-ink-rose' },
+  { header: 'bg-pastel-lavender', ink: 'text-ink-lavender' },
+  { header: 'bg-pastel-peach', ink: 'text-ink-peach' },
+];
+
 @Component({
   selector: 'fa-todo-list-section',
   imports: [CdkDropList, TodoListTaskComponent, TodoListAddTaskComponent],
   templateUrl: './section.component.html',
   styleUrl: './section.component.css',
   host: {
-    class: 'block min-w-0 rounded-xl py-3 px-5 dark:bg-surface-raised bg-black/2',
+    class: 'card flex min-w-0 flex-col p-4',
   },
 })
 export class TodoListSectionComponent {
   data = input.required<TodoSectionView>();
+  index = input(0);
 
   titleId = computed(() => `todo-section-${this.data().section.id}-title`);
+
+  tone = computed(() => SECTION_TONES[this.index() % SECTION_TONES.length]);
 
   private service = inject(TodoListService);
   private dialogs = inject(TuiDialogService);

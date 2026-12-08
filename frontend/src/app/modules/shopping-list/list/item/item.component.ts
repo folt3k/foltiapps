@@ -3,7 +3,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Subscription, timer } from 'rxjs';
 import { TuiCheckbox, TuiDialogService } from '@taiga-ui/core';
-import { TuiBadge } from '@taiga-ui/kit';
 import { UiShoppingListItem } from '../../shopping-list.store';
 import { ShoppingListService } from '../../shopping-list.service';
 import { CheckSoundService } from '../../../../shared/services/check-sound.service';
@@ -25,7 +24,7 @@ const EDIT_ITEM_DIALOG = new PolymorpheusComponent(ShoppingListEditItemDialogCom
 
 @Component({
   selector: 'fa-shopping-list-item',
-  imports: [FormsModule, TuiCheckbox, TuiBadge],
+  imports: [FormsModule, TuiCheckbox],
   templateUrl: './item.component.html',
 })
 export class ShoppingListItemComponent {

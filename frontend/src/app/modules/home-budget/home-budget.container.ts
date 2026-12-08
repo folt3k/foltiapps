@@ -1,5 +1,5 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { TuiButton, TuiLoader } from '@taiga-ui/core';
+import { TuiButton, TuiIcon, TuiLoader } from '@taiga-ui/core';
 import { HomeBudgetService } from './home-budget.service';
 import { HomeBudgetStore } from './home-budget.store';
 import { HomeBudgetPeriodSwitcherComponent } from './period-switcher/period-switcher.component';
@@ -12,6 +12,7 @@ import { DatePipe } from '@angular/common';
   imports: [
     TuiLoader,
     TuiButton,
+    TuiIcon,
     HomeBudgetPeriodSwitcherComponent,
     HomeBudgetAddPeriodComponent,
     HomeBudgetTableComponent,

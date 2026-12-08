@@ -1,4 +1,11 @@
-<div class="flex flex-col gap-2">
+<div class="card flex flex-col gap-5 p-5 md:p-6">
+  <div class="flex items-center gap-3">
+    <span class="icon-tile size-10 text-primary-700">
+      <tui-icon icon="@tui.wallet" />
+    </span>
+    <h2 class="text-lg font-bold">Budżet miesiąca</h2>
+  </div>
+
   <label tuiLabel>
     Budżet (zł)
     <tui-textfield>
@@ -12,22 +19,25 @@
     </tui-textfield>
   </label>
 
-  <div class="grid grid-cols-2 gap-3 mt-5">
-    <div class="rounded-xl p-4 w-auto text-center border border-line">
-      <p class="text-xs text-content-muted font-semibold mb-1 uppercase tracking-wide">Zostało</p>
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+    <div
+      class="rounded-2xl border border-white/60 p-4"
+      [class]="store.remainingBudget() >= 0 ? 'bg-pastel-mint' : 'bg-pastel-rose'"
+    >
+      <p class="mb-1 text-sm text-content-muted">Zostało</p>
       <p
-        class="text-xl font-bold"
-        [class]="store.remainingBudget() >= 0 ? 'text-emerald-400' : 'text-red-400'"
+        class="text-2xl font-bold tracking-tight"
+        [class]="store.remainingBudget() >= 0 ? 'text-ink-mint' : 'text-ink-rose'"
       >
         {{ store.remainingBudget() | number: '1.2-2' }}
-        <span class="text-sm font-normal">zł</span>
+        <span class="text-sm font-semibold">zł</span>
       </p>
     </div>
-    <div class="glass-card rounded-xl p-4 text-center border border-line">
-      <p class="text-xs text-content-muted font-semibold mb-1 uppercase tracking-wide">Wydano</p>
-      <p class="text-xl font-bold text-red-400">
+    <div class="rounded-2xl border border-white/60 bg-pastel-amber p-4">
+      <p class="mb-1 text-sm text-content-muted">Wydano</p>
+      <p class="text-2xl font-bold tracking-tight text-ink-amber">
         {{ store.itemsTotalValue() | number: '1.2-2' }}
-        <span class="text-sm font-normal">zł</span>
+        <span class="text-sm font-semibold">zł</span>
       </p>
     </div>
   </div>

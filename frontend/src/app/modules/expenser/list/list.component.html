@@ -1,8 +1,11 @@
-<div class="rounded-2xl flex flex-col gap-4">
-  <h2 class="text-sm font-semibold">Wydatki</h2>
+<div class="flex flex-col gap-4">
+  <div class="flex items-center gap-2 px-1">
+    <h2 class="text-lg font-bold">Wydatki</h2>
+    <span class="pill bg-pastel-amber text-ink-amber">{{ store.items().length }}</span>
+  </div>
 
   @if (store.items().length === 0) {
-    <p class="dark:text-white/30 text-content-muted text-sm text-center py-4">Brak wydatków</p>
+    <p class="card py-8 text-center text-sm text-content-muted">Brak wydatków</p>
   } @else {
     <div class="flex flex-col gap-2">
       @for (expense of store.sortedItems(); track expense.id; let i = $index) {
@@ -14,7 +17,14 @@
   @if (adding()) {
     <fa-expenser-list-add-item (cancelled)="adding.set(false)" />
   } @else {
-    <button tuiButton appearance="surface" type="button" iconStart="@tui.plus" size="m" (click)="adding.set(true)">
+    <button
+      tuiButton
+      appearance="surface"
+      type="button"
+      iconStart="@tui.plus"
+      size="m"
+      (click)="adding.set(true)"
+    >
       Dodaj wydatek
     </button>
   }

@@ -16,7 +16,7 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
-    provideTaiga(),
+    provideTaiga({ mode: 'light' }),
     provideHttpClient(withInterceptors([apiRequestInterceptor])),
     provideAppInitializer(() => inject(CurrentUserService).loadCurrentUser()),
   ],

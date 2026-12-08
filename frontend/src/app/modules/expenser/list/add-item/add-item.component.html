@@ -1,8 +1,4 @@
-<form
-  class="flex w-full gap-3 items-center rounded-xl px-4 py-3 shadow-md border border-line"
-  [formGroup]="addForm"
-  (ngSubmit)="submit()"
->
+<form class="card flex w-full items-center gap-3 px-4 py-3" [formGroup]="addForm" (ngSubmit)="submit()">
   <tui-textfield class="flex-1 shadow-none!">
     <input
       #nameInputEl

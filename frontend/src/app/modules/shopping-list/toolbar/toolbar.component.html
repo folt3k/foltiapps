@@ -1,7 +1,9 @@
 <div class="flex items-center gap-2">
-  <h2 class="text-sm font-semibold">
+  <h2 class="flex items-center gap-2 px-1 text-lg font-bold">
     Produkty
-    <span class="text-content-muted font-normal">· {{ store.openItems().length }}/{{ store.items().length }}</span>
+    <span class="pill bg-pastel-mint text-ink-mint"
+      >{{ store.openItems().length }}/{{ store.items().length }}</span
+    >
   </h2>
 
   <button

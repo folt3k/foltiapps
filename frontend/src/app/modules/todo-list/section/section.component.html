@@ -1,6 +1,6 @@
-<section class="flex flex-col gap-3" [attr.aria-labelledby]="titleId()">
-  <header class="flex min-h-10 items-center gap-2 px-1">
-    <h2 class="min-w-0 font-semibold">
+<section class="flex flex-1 flex-col gap-3" [attr.aria-labelledby]="titleId()">
+  <header class="flex min-h-11 items-center gap-2 rounded-2xl px-3 py-2" [class]="tone().header">
+    <h2 class="min-w-0 font-bold">
       <button
         type="button"
         class="flex cursor-pointer items-center gap-1.5 break-words rounded-md text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--tui-border-focus)"
@@ -10,12 +10,12 @@
         <span [id]="titleId()">{{ data().section.name }}</span>
       </button>
     </h2>
-    <span class="text-sm text-content-muted">{{ data().tasks.length }}</span>
+    <span class="pill ml-auto bg-white/70" [class]="tone().ink">{{ data().tasks.length }}</span>
   </header>
 
   <div
     cdkDropList
-    class="flex min-h-14 flex-col gap-2"
+    class="flex min-h-14 flex-1 flex-col gap-2"
     [cdkDropListData]="data().section.id"
     (cdkDropListDropped)="drop($event)"
   >

@@ -1,8 +1,8 @@
-<header class="flex h-16 shrink-0 items-center gap-3 border-b border-line bg-surface-raised px-4 md:px-6">
+<header class="flex h-20 shrink-0 items-center gap-3 px-4 md:px-8 border-b border-line">
   <button
     tuiIconButton
     appearance="surface"
-    size="s"
+    size="m"
     type="button"
     iconStart="@tui.menu"
     class="md:hidden!"
@@ -11,27 +11,22 @@
     Otwórz menu
   </button>
 
-  <h1 class="text-base font-semibold text-content md:hidden">
+  <h1 class="truncate text-xl font-bold tracking-tight md:text-2xl md:hidden">
     {{ title() }}
   </h1>
 
-  <div class="ml-auto flex items-center gap-3">
-    @if (currentUser.user(); as user) {
-      <div class="hidden min-w-0 flex-col items-end text-right sm:flex">
-        <span class="truncate text-sm font-medium text-content">{{ user.name }}</span>
-      </div>
-    }
-
-    <button
-      tuiIconButton
-      appearance="surface"
-      size="s"
-      type="button"
-      [iconStart]="darkMode() ? '@tui.sun' : '@tui.moon'"
-      [attr.aria-label]="darkMode() ? 'Włącz jasny motyw' : 'Włącz ciemny motyw'"
-      (click)="toggleTheme()"
-    >
-      Zmień motyw
-    </button>
-  </div>
+  @if (currentUser.user(); as user) {
+    <div class="ml-auto flex min-w-0 items-center gap-3">
+      <span
+        class="bg-gradient-primary flex size-10 shrink-0 items-center justify-center rounded-xl text-sm font-bold text-on-primary shadow-glow"
+        aria-hidden="true"
+      >
+        {{ initials() }}
+      </span>
+      <span class="hidden min-w-0 flex-col leading-tight sm:flex">
+        <span class="truncate text-sm font-bold">{{ user.name }}</span>
+        <span class="truncate text-xs text-content-muted">{{ user.email }}</span>
+      </span>
+    </div>
+  }
 </header>

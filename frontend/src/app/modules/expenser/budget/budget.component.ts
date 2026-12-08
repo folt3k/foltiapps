@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { TuiInput, TuiTextfield } from '@taiga-ui/core';
+import { TuiIcon, TuiInput, TuiTextfield } from '@taiga-ui/core';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TuiInputNumber } from '@taiga-ui/kit';
 import { DecimalPipe } from '@angular/common';
@@ -9,7 +9,7 @@ import { ExpenserService } from '../expenser.service';
 
 @Component({
   selector: 'fa-expenser-budget',
-  imports: [TuiTextfield, TuiInput, FormsModule, TuiInputNumber, DecimalPipe, ReactiveFormsModule],
+  imports: [TuiIcon, TuiTextfield, TuiInput, FormsModule, TuiInputNumber, DecimalPipe, ReactiveFormsModule],
   templateUrl: './budget.component.html',
 })
 export class ExpenserBudgetComponent {

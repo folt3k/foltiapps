@@ -10,10 +10,4 @@ import { LayoutStore } from '../layout.store';
 })
 export class SidebarComponent {
   protected readonly store = inject(LayoutStore);
-
-  protected itemClass(id: string): string {
-    return this.store.active() === id
-      ? 'bg-primary-600 text-white'
-      : 'text-content-muted hover:bg-surface-hover hover:text-content';
-  }
 }

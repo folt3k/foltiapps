@@ -1,5 +1,7 @@
-import { effect, inject, Service, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { computed, inject, Service, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router } from '@angular/router';
+import { filter, map } from 'rxjs';
 
 export interface NavItem {
   readonly id: string;
@@ -16,19 +18,28 @@ export class LayoutStore {
     { id: 'tasks', label: 'Lista zadań', path: 'zadania', icon: '@tui.list-checks' },
     { id: 'home-budget', label: 'Budżet domowy', path: 'budzet-domowy', icon: '@tui.piggy-bank' },
   ];
-  readonly active = signal<string>('');
   readonly sidebarOpen = signal(false);
 
   private router = inject(Router);
 
-  constructor() {
-    effect(() => {
-      this.navigateToActive();
-    });
-  }
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects),
+    ),
+    { initialValue: this.router.url },
+  );
+
+  readonly active = computed(() => {
+    const segment = this.url().split(/[/?#]/)[1] ?? '';
+    return this.items.find((item) => item.path === segment)?.id ?? '';
+  });
 
   select(id: string): void {
-    this.active.set(id);
+    const item = this.items.find((navItem) => navItem.id === id);
+    if (item) {
+      this.router.navigate([item.path]);
+    }
     this.sidebarOpen.set(false);
   }
 
@@ -38,12 +49,5 @@ export class LayoutStore {
 
   closeSidebar(): void {
     this.sidebarOpen.set(false);
-  }
-
-  private navigateToActive(): void {
-    const activeItem = this.items.find((item) => item.id === this.active());
-    if (activeItem) {
-      this.router.navigate([activeItem.path]);
-    }
   }
 }

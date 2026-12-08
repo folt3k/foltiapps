@@ -4,22 +4,25 @@
       <fa-home-budget-period-switcher />
       <tui-loader class="mt-10" [overlay]="true" [loading]="store.loading()">
         @if (store.lastUpdateDate()) {
-          <div class="flex justify-end text-sm mb-2 text-content-muted">
-            <span class="font-bold mr-2">Ostatnia aktualizacja: </span>
+          <div class="mb-3 flex justify-end text-sm text-content-muted">
+            <span class="mr-2 font-semibold">Ostatnia aktualizacja: </span>
             <span>{{ store.lastUpdateDate() | date: 'dd.MM.yyyy, HH:mm' }}</span>
           </div>
         }
         <fa-home-budget-table />
       </tui-loader>
     } @else {
-      <div class="mx-auto mt-10 flex max-w-md flex-col items-center gap-4 text-center">
-        <p>Nie masz jeszcze żadnego okresu wydatkowego.</p>
+      <div class="card mx-auto mt-10 flex max-w-md flex-col items-center gap-4 p-8 text-center">
+        <span class="icon-tile size-14 rounded-2xl text-primary-700">
+          <tui-icon icon="@tui.piggy-bank" />
+        </span>
+        <p class="font-semibold">Nie masz jeszcze żadnego okresu wydatkowego.</p>
         <fa-home-budget-add-period appearance="primary" />
       </div>
     }
   </div>
 } @else if (loadError()) {
-  <div class="mx-auto mt-10 flex max-w-md flex-col items-center gap-4 text-center" role="alert">
+  <div class="card mx-auto mt-10 flex max-w-md flex-col items-center gap-4 p-8 text-center" role="alert">
     <p>Nie udało się wczytać wydatków.</p>
     <button tuiButton appearance="primary" type="button" size="m" (click)="load()">Spróbuj ponownie</button>
   </div>
