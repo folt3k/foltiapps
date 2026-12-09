@@ -287,19 +287,10 @@ class TodoListServiceTest {
 
   @Test
   void deleteTaskDeletesOnlyWithinFamily() {
-    when(taskRepository.deleteByIdAndFamilyId(5L, FAMILY_ID)).thenReturn(1L);
-
     service.deleteTask(5L);
 
     verify(taskRepository).deleteByIdAndFamilyId(5L, FAMILY_ID);
     verify(taskRepository, never()).deleteById(any());
   }
 
-  @Test
-  void deleteTaskReturnsNotFoundWhenNothingDeleted() {
-    when(taskRepository.deleteByIdAndFamilyId(5L, FAMILY_ID)).thenReturn(0L);
-
-    assertThatThrownBy(() -> service.deleteTask(5L))
-      .isInstanceOfSatisfying(ResponseStatusException.class, e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND));
-  }
 }

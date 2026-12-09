@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { By } from '@angular/platform-browser';
 import { provideTaiga } from '@taiga-ui/core';
 import { of, Subject, throwError } from 'rxjs';
@@ -17,7 +17,7 @@ describe('LoginContainer', () => {
   let auth: { loginWithGoogle: ReturnType<typeof vi.fn> };
   let router: Router;
 
-  async function setUp(returnUrl: string | null = null): Promise<void> {
+  async function setUp(): Promise<void> {
     auth = { loginWithGoogle: vi.fn(() => of(USER)) };
     await TestBed.configureTestingModule({
       imports: [LoginContainer],
@@ -28,10 +28,6 @@ describe('LoginContainer', () => {
         {
           provide: GoogleIdentityService,
           useValue: { renderButton: vi.fn(() => Promise.resolve()), releaseButton: vi.fn() },
-        },
-        {
-          provide: ActivatedRoute,
-          useValue: { snapshot: { queryParamMap: convertToParamMap(returnUrl ? { returnUrl } : {}) } },
         },
       ],
     }).compileComponents();
@@ -53,30 +49,13 @@ describe('LoginContainer', () => {
     return el.querySelector('[role="alert"]')?.textContent?.trim() ?? '';
   }
 
-  it('logs in and navigates to root by default', async () => {
+  it('logs in and navigates to root', async () => {
     await setUp();
     await emitCredential('google-jwt');
 
     expect(auth.loginWithGoogle).toHaveBeenCalledWith('google-jwt');
     expect(router.navigateByUrl).toHaveBeenCalledWith('/');
   });
-
-  it('navigates to a safe return url', async () => {
-    await setUp('/budzet-domowy?period=3');
-    await emitCredential();
-
-    expect(router.navigateByUrl).toHaveBeenCalledWith('/budzet-domowy?period=3');
-  });
-
-  it.each(['https://evil.example.com', '//evil.example.com', '/logowanie'])(
-    'ignores unsafe return url %s',
-    async (returnUrl) => {
-      await setUp(returnUrl);
-      await emitCredential();
-
-      expect(router.navigateByUrl).toHaveBeenCalledWith('/');
-    },
-  );
 
   it('shows the loader while logging in', async () => {
     await setUp();

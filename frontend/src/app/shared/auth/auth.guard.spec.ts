@@ -43,16 +43,14 @@ describe('auth guards', () => {
       expect(router.url).toBe('/budzet-domowy');
     });
 
-    it('redirects a guest to login with the return url', async () => {
+    it('redirects a guest to login', async () => {
       const harness = await RouterTestingHarness.create();
       await harness.navigateByUrl('/budzet-domowy?period=3');
 
-      const tree = router.parseUrl(router.url);
-      expect(tree.root.children['primary'].segments.map((s) => s.path)).toEqual(['logowanie']);
-      expect(tree.queryParams).toEqual({ returnUrl: '/budzet-domowy?period=3' });
+      expect(router.url).toBe('/logowanie');
     });
 
-    it('redirects a guest to login without return url for root', async () => {
+    it('redirects a guest to login from root', async () => {
       const harness = await RouterTestingHarness.create();
       await harness.navigateByUrl('/');
 

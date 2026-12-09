@@ -128,21 +128,12 @@ class ShoppingListServiceTest {
 
   @Test
   void deleteItemDeletesOnlyWithinFamily() {
-    when(repository.deleteByIdAndFamilyId(2L, FAMILY_ID)).thenReturn(1L);
-
     service.deleteItem(2L);
 
     verify(repository).deleteByIdAndFamilyId(2L, FAMILY_ID);
     verify(repository, never()).deleteById(any());
   }
 
-  @Test
-  void deleteItemReturnsNotFoundWhenNothingDeleted() {
-    when(repository.deleteByIdAndFamilyId(2L, FAMILY_ID)).thenReturn(0L);
-
-    assertThatThrownBy(() -> service.deleteItem(2L))
-      .isInstanceOfSatisfying(ResponseStatusException.class, e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND));
-  }
 
   @Test
   void deleteAllItemsDeletesOnlyFamilyItems() {

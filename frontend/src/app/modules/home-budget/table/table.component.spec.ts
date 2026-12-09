@@ -55,8 +55,8 @@ describe('HomeBudgetTableComponent', () => {
     expect(footer[1]).toContain('0.00 zł');
     expect(footer[2]).toContain('0.00 zł');
     expect(footer[3]).toContain('5.00 zł');
-    expect(el.textContent).toContain('Razem w okresie:');
-    expect(el.querySelector('p span')?.textContent).toContain('15.30 zł');
+    expect(el.textContent).toContain('Razem w okresie');
+    expect(el.querySelector('p span:last-child')?.textContent).toContain('15.30 zł');
     expect(el.querySelector('tbody')?.textContent).not.toContain('Brak wydatków');
   });
 

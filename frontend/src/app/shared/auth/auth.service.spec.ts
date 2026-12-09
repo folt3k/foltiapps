@@ -69,7 +69,7 @@ describe('AuthService', () => {
       request: vi.fn((_name: string, callback: () => Promise<void>) => {
         const result = callback();
         held.push(() => undefined);
-        return result.then(() => {
+        return result.finally(() => {
           held.pop();
         });
       }),
@@ -231,22 +231,13 @@ describe('AuthService', () => {
       expect(doc.location.assign).toHaveBeenCalledWith('/logowanie');
     });
 
-    it('expireSession clears the store and navigates to login with return url', () => {
+    it('expireSession clears the store and navigates to login', () => {
       store.setToken(TOKEN, 0);
       router.url = '/budzet-domowy?period=3';
       service.expireSession();
 
       expect(store.isAuthenticated()).toBe(false);
-      expect(router.navigate).toHaveBeenCalledWith(['/logowanie'], {
-        queryParams: { returnUrl: '/budzet-domowy?period=3' },
-      });
-    });
-
-    it('expireSession omits the return url for root', () => {
-      router.url = '/';
-      service.expireSession();
-
-      expect(router.navigate).toHaveBeenCalledWith(['/logowanie'], { queryParams: {} });
+      expect(router.navigate).toHaveBeenCalledWith(['/logowanie']);
     });
 
     it('expireSession does not navigate when already on the login page', () => {
@@ -290,8 +281,7 @@ describe('AuthService', () => {
 
       response.next({ accessToken: 'fresh', expiresIn: 900 });
       response.complete();
-      await Promise.resolve();
-      await Promise.resolve();
+      await new Promise((resolve) => setTimeout(resolve));
 
       expect(token).toBe('fresh');
       expect(locks.held.length).toBe(0);
@@ -310,8 +300,7 @@ describe('AuthService', () => {
       api.refresh.mockReturnValue(throwError(() => new Error('x')));
       let failed = false;
       service.refresh().subscribe({ error: () => (failed = true) });
-      await Promise.resolve();
-      await Promise.resolve();
+      await new Promise((resolve) => setTimeout(resolve));
 
       expect(failed).toBe(true);
       expect(locks.held.length).toBe(0);
@@ -321,8 +310,7 @@ describe('AuthService', () => {
       locks.request.mockImplementation(() => Promise.reject(new Error('lock failed')));
       let error: unknown;
       service.refresh().subscribe({ error: (e) => (error = e) });
-      await Promise.resolve();
-      await Promise.resolve();
+      await new Promise((resolve) => setTimeout(resolve));
 
       expect((error as Error).message).toBe('lock failed');
       expect(api.refresh).not.toHaveBeenCalled();

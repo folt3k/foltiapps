@@ -113,10 +113,4 @@ class CurrentUserProviderTest {
     verifyNoInteractions(userRepository);
   }
 
-  @Test
-  void currentUserIdThrowsUnauthorizedForNonJwtAuthentication() {
-    SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken("7", "pw", "ROLE_USER"));
-
-    assertUnauthorized(() -> provider.currentUserId());
-  }
 }

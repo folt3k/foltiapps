@@ -280,24 +280,28 @@ describe('HomeBudgetService', () => {
       expect(api.addItem).not.toHaveBeenCalled();
     });
 
-    it('does not append the expense when the period changed meanwhile', () => {
+    it('adds a loading placeholder and replaces it with the saved expense', () => {
       store.setPeriods(PERIODS);
       store.selectPeriod(2);
       const response = new Subject<HomeBudgetItem>();
       api.addItem.mockReturnValue(response);
       service.addItem(dto).subscribe();
-      store.selectPeriod(3);
+      expect(store.items()).toHaveLength(1);
+      expect(store.items()[0]).toMatchObject({ ...dto, periodId: 2, loading: true });
       response.next(item(5, { ...dto, periodId: 2 }));
       response.complete();
-      expect(store.items()).toEqual([]);
+      expect(store.items().map((e) => e.id)).toEqual([5]);
     });
 
-    it('does not change the view on error', () => {
+    it('completes without propagating the error', () => {
       store.setPeriods(PERIODS);
       store.selectPeriod(2);
       api.addItem.mockReturnValue(throwError(() => new Error('x')));
-      service.addItem(dto).subscribe({ error: () => undefined });
-      expect(store.items()).toEqual([]);
+      let failed = false;
+      let completed = false;
+      service.addItem(dto).subscribe({ error: () => (failed = true), complete: () => (completed = true) });
+      expect(failed).toBe(false);
+      expect(completed).toBe(true);
     });
   });
 
