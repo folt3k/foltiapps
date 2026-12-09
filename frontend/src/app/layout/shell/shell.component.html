@@ -1,0 +1,13 @@
+<div class="bg-app relative flex h-dvh overflow-hidden text-content">
+  <fa-sidebar />
+
+  <div class="flex min-w-0 flex-1 flex-col">
+    <fa-header />
+
+    <main
+      class="relative flex-1 overflow-y-auto px-4 pt-2 pb-[calc(2.5rem+env(safe-area-inset-bottom))] md:px-8 md:pt-4"
+    >
+      <router-outlet />
+    </main>
+  </div>
+</div>
