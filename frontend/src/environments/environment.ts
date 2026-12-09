@@ -1,5 +1,5 @@
 export const environment = {
   production: true,
   apiUrl: '/api',
-  googleClientId: 'UZUPELNIJ_GOOGLE_CLIENT_ID.apps.googleusercontent.com',
+  googleClientId: '931197955971-5rh60q51tplltimmtmfi7vs2j1ahlhau.apps.googleusercontent.com',
 };
