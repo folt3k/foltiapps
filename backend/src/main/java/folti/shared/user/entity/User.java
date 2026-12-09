@@ -28,6 +28,10 @@ public class User {
   private Long familyId;
 
   @JsonIgnore
+  @Column(name = "google_sub", unique = true)
+  private String googleSub;
+
+  @JsonIgnore
   @CreationTimestamp
   @Column(name = "created_at", nullable = false, updatable = false)
   private Instant createdAt;

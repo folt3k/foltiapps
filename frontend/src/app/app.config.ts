@@ -9,15 +9,15 @@ import { provideRouter } from '@angular/router';
 
 import { routes } from './app.routes';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { apiRequestInterceptor } from './shared/interceptors';
-import { CurrentUserService } from './shared/current-user/current-user.service';
+import { apiRequestInterceptor, authInterceptor } from './shared/interceptors';
+import { AuthService } from './shared/auth/auth.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
     provideTaiga({ mode: 'light' }),
-    provideHttpClient(withInterceptors([apiRequestInterceptor])),
-    provideAppInitializer(() => inject(CurrentUserService).loadCurrentUser()),
+    provideHttpClient(withInterceptors([apiRequestInterceptor, authInterceptor])),
+    provideAppInitializer(() => inject(AuthService).restoreSession()),
   ],
 };

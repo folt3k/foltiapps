@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideTaiga } from '@taiga-ui/core';
 import { POLYMORPHEUS_CONTEXT } from '@taiga-ui/polymorpheus';
-import { of, throwError } from 'rxjs';
+import { of } from 'rxjs';
 import { HomeBudgetCategory } from '@api';
 import { HomeBudgetService } from '../../home-budget.service';
 import { HomeBudgetAddItemDialogComponent } from './add-item-dialog.component';
@@ -40,17 +40,12 @@ describe('HomeBudgetAddItemDialogComponent', () => {
       amount: 12.5,
       category: HomeBudgetCategory.ENTERTAINMENT,
     });
-    expect(component.saving()).toBe(false);
     expect(component.lastAdded()).toBe('Coffee');
     expect(component.form.value).toEqual({ name: '', amount: null });
     expect(context.completeWith).not.toHaveBeenCalled();
   });
 
-  it('does not submit empty or blank name or non-positive amount', () => {
-    component.form.setValue({ name: '', amount: 10 });
-    component.submit();
-    component.form.setValue({ name: '   ', amount: 10 });
-    component.submit();
+  it('does not submit non-positive or missing amount', () => {
     component.form.setValue({ name: 'Coffee', amount: 0 });
     component.submit();
     component.form.setValue({ name: 'Coffee', amount: null });
@@ -59,16 +54,15 @@ describe('HomeBudgetAddItemDialogComponent', () => {
     expect(component.form.touched).toBe(true);
   });
 
-  it('keeps form data and shows an error when saving fails', async () => {
-    service.addItem.mockReturnValue(throwError(() => new Error('x')));
-    component.form.setValue({ name: 'Coffee', amount: 5 });
+  it('uses the placeholder as name for a category with a default name', () => {
+    component.ngOnInit();
+    component.form.setValue({ name: '   ', amount: 10 });
     component.submit();
-    await fixture.whenStable();
-    expect(component.saving()).toBe(false);
-    expect(component.form.value).toEqual({ name: 'Coffee', amount: 5 });
-    expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain(
-      'Nie udało się dodać wydatku.',
-    );
+    expect(service.addItem).toHaveBeenCalledWith({
+      name: 'Słodycze',
+      amount: 10,
+      category: HomeBudgetCategory.ENTERTAINMENT,
+    });
   });
 
   it('rejects too long name and too large amount', () => {

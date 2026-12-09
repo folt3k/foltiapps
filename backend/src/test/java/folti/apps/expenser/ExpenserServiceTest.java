@@ -175,9 +175,19 @@ class ExpenserServiceTest {
 
   @Test
   void deleteItemDeletesOnlyWithinFamily() {
+    when(itemRepository.deleteByIdAndFamilyId(4L, FAMILY_ID)).thenReturn(1L);
+
     service.deleteItem(4L);
 
     verify(itemRepository).deleteByIdAndFamilyId(4L, FAMILY_ID);
     verify(itemRepository, never()).deleteById(any());
+  }
+
+  @Test
+  void deleteItemReturnsNotFoundWhenNothingDeleted() {
+    when(itemRepository.deleteByIdAndFamilyId(4L, FAMILY_ID)).thenReturn(0L);
+
+    assertThatThrownBy(() -> service.deleteItem(4L))
+      .isInstanceOfSatisfying(ResponseStatusException.class, e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND));
   }
 }

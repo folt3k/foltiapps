@@ -72,8 +72,8 @@ class UserServiceTest {
   }
 
   @Test
-  void findCurrentUserPropagatesMissingUserError() {
-    var error = new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Brak użytkownika w bazie.");
+  void findCurrentUserPropagatesUnauthorizedError() {
+    var error = new ResponseStatusException(HttpStatus.UNAUTHORIZED);
     when(currentUserProvider.currentUser()).thenThrow(error);
 
     assertThatThrownBy(() -> service.findCurrentUser()).isSameAs(error);

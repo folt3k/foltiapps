@@ -1,6 +1,11 @@
 /* tslint:disable */
 /* eslint-disable */
 
+export interface AccessTokenDto {
+    accessToken: string;
+    expiresIn: number;
+}
+
 export interface ApiErrorDto {
     message: string;
     status: number;
@@ -27,6 +32,10 @@ export interface ExpenserItem {
 
 export interface FamilyDto {
     id: number;
+}
+
+export interface GoogleLoginDto {
+    credential: string;
 }
 
 export interface HomeBudgetItem {

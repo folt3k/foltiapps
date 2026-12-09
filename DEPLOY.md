@@ -170,10 +170,21 @@ SPRING_PROFILES_ACTIVE=prod
 DB_USERNAME=foltiapps
 DB_PASSWORD=TU_WKLEJ_HASLO
 OPENROUTER_API_KEY=TU_WKLEJ_KLUCZ_OPENROUTER
+GOOGLE_CLIENT_ID=TU_WKLEJ_CLIENT_ID.apps.googleusercontent.com
+APP_JWT_SECRET=TU_WKLEJ_WYNIK_OPENSSL_RAND
 EOF
 sudo chown root:foltiapps /etc/foltiapps/foltiapps.env
 sudo chmod 640 /etc/foltiapps/foltiapps.env
 ```
+
+| Zmienna | Opis |
+|---|---|
+| `GOOGLE_CLIENT_ID` | Client ID klienta OAuth z Google Cloud Console (sekcja 14.1). Ta sama wartość musi być w `frontend/src/environments/environment.ts`. |
+| `APP_JWT_SECRET` | Sekret podpisu access tokenów (HS256) w Base64, min. 32 bajty po zdekodowaniu. Wygeneruj: `openssl rand -base64 48`. Brak lub za krótki sekret blokuje start aplikacji. |
+
+W profilu `prod` zmienne `GOOGLE_CLIENT_ID` i `APP_JWT_SECRET` nie mają wartości domyślnych. Przy starcie są walidowane (Client ID w formacie `....apps.googleusercontent.com`, sekret Base64 min. 32 bajty) – brakująca lub niepoprawna wartość blokuje start aplikacji.
+
+Dozwolone originy (`app.cors.allowed-origins` – CORS) oraz przełącznik rejestracji (`app.auth.registration-enabled`) są wpisane na stałe w `backend/src/main/resources/application-prod.properties`.
 
 ## 6. Usługa systemd backendu
 
@@ -292,7 +303,8 @@ i wtedy: `DEPLOY_HOST=foltiapps ./deploy/deploy.sh`.
 ```bash
 curl -I http://foltiapps.pl                       # 301 → https://foltiapps.pl/
 curl -I https://foltiapps.pl                      # 200
-curl https://foltiapps.pl/api/todo-list/board     # JSON z backendu
+curl -i https://foltiapps.pl/api/todo-list/board  # 401 + JSON {"status":401,"message":"Wymagane zalogowanie."}
+curl -i -X POST https://foltiapps.pl/api/auth/refresh  # 401 (brak cookie)
 curl -I https://foltiapps.pl/home-budget          # 200 (fallback SPA na index.html)
 ```
 
@@ -384,23 +396,119 @@ sudo apt update && sudo apt full-upgrade -y && sudo reboot
 | Odświeżenie podstrony daje 404 | Brak `try_files ... /index.html` w configu nginx – porównaj z `deploy/nginx/foltiapps.conf`. |
 | Kategoryzacja listy zakupów nie działa | Brak/zły `OPENROUTER_API_KEY` w `/etc/foltiapps/foltiapps.env`. |
 
-## 14. Uwaga: brak logowania
+## 14. Uwierzytelnianie (Google + JWT)
 
-Aplikacja nie ma uwierzytelniania – każdy, kto zna adres `https://foltiapps.pl`, może odczytać i zmienić dane, a także wywoływać endpointy korzystające z płatnego klucza OpenRouter.
+Logowanie odbywa się wyłącznie przez **Sign In With Google**. Backend weryfikuje ID token Google, a następnie wydaje własne tokeny:
 
-Najszybsze zabezpieczenie bez zmian w kodzie – Basic Auth w nginx:
+- **access token** – JWT HS256 (`typ: at+jwt`), ważny 15 minut, trzymany tylko w pamięci przeglądarki i wysyłany w nagłówku `Authorization: Bearer`,
+- **refresh token** – losowy, 30 dni z przedłużaniem przy każdym użyciu (maks. 90 dni od zalogowania), w cookie `refresh_token` (`HttpOnly; Secure; SameSite=Strict; Path=/api/auth`). W bazie (`refresh_token`) zapisywany jest tylko hash SHA-256. Każde odświeżenie rotuje token; ponowne użycie zużytego tokenu unieważnia całą sesję.
+
+Wszystkie endpointy poza `POST /api/auth/google`, `/api/auth/refresh` i `/api/auth/logout` wymagają access tokenu, a dane są filtrowane po rodzinie (`family_id`) z tokenu.
+
+### 14.1. Google Cloud Console
+
+1. https://console.cloud.google.com → utwórz projekt (np. `foltiapps`).
+2. **Google Auth Platform → Branding** (dawniej *OAuth consent screen*):
+   - typ odbiorców: **External**,
+   - nazwa aplikacji: `smartfamily`, e-mail wsparcia i e-mail kontaktowy dewelopera,
+   - domena aplikacji / autoryzowana domena: `foltiapps.pl`.
+3. **Data access** (zakresy): `openid`, `email`, `profile` (zakresy podstawowe, nie wymagają weryfikacji Google).
+4. **Audience**: w trybie *Testing* dodaj konta Google członków rodziny jako **Test users** – albo opublikuj aplikację (**Publish app**). Przy samych zakresach podstawowych publikacja nie wymaga weryfikacji.
+5. **Clients → Create client** (dawniej *Credentials → Create credentials → OAuth client ID*):
+   - typ: **Web application**,
+   - **Authorized JavaScript origins**:
+     - `https://foltiapps.pl`
+     - `https://www.foltiapps.pl`
+     - `http://localhost`
+     - `http://localhost:4200`
+   - **Authorized redirect URIs**: zostaw puste (logowanie działa w trybie popup).
+6. Skopiuj **Client ID** (`....apps.googleusercontent.com`) i wpisz go w:
+   - `frontend/src/environments/environment.ts` (`googleClientId`),
+   - `frontend/src/environments/environment.development.ts` (`googleClientId`),
+   - `/etc/foltiapps/foltiapps.env` (`GOOGLE_CLIENT_ID`).
+
+Client ID nie jest sekretem – może być w repozytorium. Client secret nie jest potrzebny.
+
+Lokalnie backend czyta `GOOGLE_CLIENT_ID` ze zmiennej środowiskowej (domyślnie placeholder), a frontend przez `ng serve` korzysta z proxy (`frontend/proxy.conf.json`: `/api` → `http://localhost:3000`), więc cookie refresh tokenu działa jak na produkcji (same-origin). Przeglądarki traktują `http://localhost` jako bezpieczny kontekst, więc cookie `Secure` działa lokalnie; w razie problemów ustaw `AUTH_COOKIE_SECURE=false` tylko dla backendu deweloperskiego.
+
+### 14.2. Sekret JWT
 
 ```bash
-sudo apt install -y apache2-utils
-sudo htpasswd -c /etc/nginx/.htpasswd osoba1
-sudo htpasswd /etc/nginx/.htpasswd osoba2
+openssl rand -base64 48
 ```
 
-W `/etc/nginx/sites-available/foltiapps.conf`, w bloku `server { ... listen 443 ssl ... }` dodaj:
+Wynik wpisz jako `APP_JWT_SECRET` w `/etc/foltiapps/foltiapps.env` (plik `root:foltiapps`, `chmod 640`). Zmiana sekretu natychmiast unieważnia wszystkie access tokeny – użytkownicy dostaną nowy przy najbliższym odświeżeniu (refresh tokeny w bazie pozostają ważne).
 
-```nginx
-auth_basic "foltiapps";
-auth_basic_user_file /etc/nginx/.htpasswd;
+### 14.3. Rejestracja nowych kont (przełącznik)
+
+Przełącznik `app.auth.registration-enabled` w `backend/src/main/resources/application-prod.properties`.
+
+`false` (domyślnie) – logowanie kontem Google, którego nie ma w tabeli `users`, kończy się błędem `403` z komunikatem „Rejestracja nowych kont jest obecnie wyłączona.”; nic nie jest zapisywane w bazie.
+
+`true` – nieznane konto Google tworzy nową rodzinę i nowego użytkownika.
+
+Zmiana wymaga commita i ponownego wdrożenia (`./deploy/deploy.sh`).
+
+### 14.4. Migracja istniejących danych
+
+Migracja `V7__auth.sql` dodaje kolumnę `users.google_sub` i tabelę `refresh_token`. Istniejące dane mają już `family_id = 1`.
+
+1. Backup: `sudo -u postgres /usr/local/bin/foltiapps-backup-db`.
+2. Po deployu (Flyway wykona `V7`) sprawdź, czy e-mail właściciela odpowiada jego kontu Google:
+
+   ```bash
+   sudo -u postgres psql -d foltiapps -c "select id, name, email, family_id, google_sub from users;"
+   sudo -u postgres psql -d foltiapps -c "update users set email = 'konto@gmail.com' where id = 1;"
+   ```
+
+   Pierwsze logowanie kontem Google z tym (zweryfikowanym) adresem e-mail powiąże użytkownika (`google_sub`).
+3. Dodanie członka rodziny (przy wyłączonej rejestracji):
+
+   ```bash
+   sudo -u postgres psql -d foltiapps -c "insert into users (name, email, family_id, created_at) values ('Imię', 'osoba@gmail.com', 1, now());"
+   ```
+
+   Jego pierwsze logowanie powiąże konto Google. W trybie *Testing* (14.1 pkt 4) dodaj go też jako test usera.
+
+### 14.5. Kolejność wdrożenia
+
+1. Backup bazy (14.4 pkt 1).
+2. Uzupełnij `/etc/foltiapps/foltiapps.env` (`GOOGLE_CLIENT_ID`, `APP_JWT_SECRET`) i `googleClientId` w `environment.ts`.
+3. Zaktualizuj nginx o blok `location /api/auth/` i `limit_req_zone` z `deploy/nginx/foltiapps.conf` (przenieś tylko te fragmenty – patrz uwaga o certbocie w sekcji 8). **Jednocześnie usuń Basic Auth** (`auth_basic` / `auth_basic_user_file`), jeśli był włączony – używa tego samego nagłówka `Authorization` co access token i blokowałby logowanie. `sudo nginx -t && sudo systemctl reload nginx`.
+4. `DEPLOY_HOST=ubuntu@foltiapps.pl ./deploy/deploy.sh`.
+5. Test logowania kontem właściciela → widoczne dotychczasowe dane.
+6. Test obcego konta Google (spoza `users`) → komunikat „Rejestracja nowych kont jest obecnie wyłączona.”.
+7. Test wylogowania → przekierowanie na `/logowanie`; odświeżenie strony nie przywraca sesji.
+8. Weryfikacja z sekcji 10 (`/api/...` bez tokenu → `401`).
+
+### 14.6. Sytuacje awaryjne
+
+Unieważnienie wszystkich sesji (np. podejrzenie wycieku):
+
+```bash
+sudo -u postgres psql -d foltiapps -c "update refresh_token set revoked_at = now() where revoked_at is null;"
 ```
 
-i przeładuj: `sudo nginx -t && sudo systemctl reload nginx`.
+oraz rotacja sekretu JWT (14.2) i restart – unieważnia też wydane access tokeny.
+
+Zablokowanie konkretnego użytkownika:
+
+```bash
+sudo -u postgres psql -d foltiapps -c "update refresh_token set revoked_at = now() where user_id = ID and revoked_at is null;"
+sudo -u postgres psql -d foltiapps -c "update users set google_sub = null, email = concat('zablokowany-', id, '@invalid') where id = ID;"
+```
+
+Jego access token wygaśnie najpóźniej po 15 minutach (natychmiast – po rotacji sekretu).
+
+Ponowne użycie zużytego refresh tokenu jest logowane (`WARN ... ponowne użycie refresh tokenu`): `sudo journalctl -u foltiapps | grep "refresh tokenu"`.
+
+### 14.7. Rozwiązywanie problemów
+
+| Objaw | Przyczyna / co zrobić |
+|---|---|
+| Popup Google: `origin_mismatch` / `The given origin is not allowed` | Brak adresu strony w *Authorized JavaScript origins* (14.1 pkt 5). Zmiana w konsoli Google może zacząć działać po kilku minutach. |
+| Przycisk Google się nie pojawia | Zły `googleClientId` we froncie, blokada skryptu `accounts.google.com` (rozszerzenia) lub konto spoza test users w trybie *Testing*. |
+| Logowanie: „Nieprawidłowy token Google.” | `GOOGLE_CLIENT_ID` na backendzie różni się od `googleClientId` we froncie albo zegar serwera jest rozjechany (`timedatectl`). |
+| Po odświeżeniu strony trzeba logować się ponownie (`401` na `/api/auth/refresh`) | Strona otwarta przez HTTP (cookie `Secure` nie jest wysyłane), żądanie nie trafia pod `/api/auth` (ścieżka cookie) albo sesja wygasła / została unieważniona. |
+| `429` na `/api/auth/...` | Limit nginx (10 żądań/min na IP, burst 10). |
+| Aplikacja nie startuje: `Failed to bind properties under 'app.auth'` / `'app.cors'` | Brak lub za krótki `APP_JWT_SECRET` (min. 32 bajty po dekodowaniu Base64), brak lub niepoprawny `GOOGLE_CLIENT_ID` (musi kończyć się na `.apps.googleusercontent.com`) w `/etc/foltiapps/foltiapps.env`. Szczegóły: `sudo journalctl -u foltiapps -n 100`. |

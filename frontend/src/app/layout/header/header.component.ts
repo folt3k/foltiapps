@@ -1,8 +1,9 @@
 import { TuiButton } from '@taiga-ui/core';
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 
 import { LayoutStore } from '../layout.store';
 import { CurrentUserStore } from '../../shared/current-user/current-user.store';
+import { AuthService } from '../../shared/auth/auth.service';
 
 @Component({
   selector: 'fa-header',
@@ -12,6 +13,8 @@ import { CurrentUserStore } from '../../shared/current-user/current-user.store';
 export class HeaderComponent {
   protected readonly store = inject(LayoutStore);
   protected readonly currentUser = inject(CurrentUserStore);
+
+  private auth = inject(AuthService);
 
   protected readonly title = computed(
     () => this.store.items.find((item) => item.id === this.store.active())?.label ?? '',
@@ -25,4 +28,8 @@ export class HeaderComponent {
       .map((part) => part[0].toUpperCase())
       .join(''),
   );
+
+  protected logout(): void {
+    this.auth.logout().subscribe();
+  }
 }
