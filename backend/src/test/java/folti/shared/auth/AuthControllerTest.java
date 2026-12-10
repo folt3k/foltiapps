@@ -52,12 +52,11 @@ class AuthControllerTest {
 
   @Test
   void loginWithGoogleReturnsAccessTokenAndSetsRefreshCookie() throws Exception {
-    when(authService.loginWithGoogle("cred", "Firefox")).thenReturn(SESSION);
+    when(authService.loginWithGoogle("cred")).thenReturn(SESSION);
 
     mockMvc
       .perform(
         post("/api/auth/google")
-          .header(HttpHeaders.USER_AGENT, "Firefox")
           .contentType(MediaType.APPLICATION_JSON)
           .content("{\"credential\":\"cred\"}")
       )
@@ -91,27 +90,27 @@ class AuthControllerTest {
 
   @Test
   void loginWithGoogleReturnsForbiddenWhenRegistrationDisabled() throws Exception {
-    when(authService.loginWithGoogle(any(), any())).thenThrow(
-      new ResponseStatusException(HttpStatus.FORBIDDEN, AuthService.REGISTRATION_DISABLED_MESSAGE)
+    when(authService.loginWithGoogle(any())).thenThrow(
+      new ResponseStatusException(HttpStatus.FORBIDDEN, AuthSessionService.REGISTRATION_DISABLED_MESSAGE)
     );
 
     mockMvc
       .perform(post("/api/auth/google").contentType(MediaType.APPLICATION_JSON).content("{\"credential\":\"cred\"}"))
       .andExpect(status().isForbidden())
       .andExpect(jsonPath("$.status").value(403))
-      .andExpect(jsonPath("$.message").value(AuthService.REGISTRATION_DISABLED_MESSAGE));
+      .andExpect(jsonPath("$.message").value(AuthSessionService.REGISTRATION_DISABLED_MESSAGE));
   }
 
   @Test
   void loginWithGoogleReturnsConflictForEmailLinkedToOtherAccount() throws Exception {
-    when(authService.loginWithGoogle(any(), any())).thenThrow(
-      new ResponseStatusException(HttpStatus.CONFLICT, AuthService.ACCOUNT_CONFLICT_MESSAGE)
+    when(authService.loginWithGoogle(any())).thenThrow(
+      new ResponseStatusException(HttpStatus.CONFLICT, AuthSessionService.ACCOUNT_CONFLICT_MESSAGE)
     );
 
     mockMvc
       .perform(post("/api/auth/google").contentType(MediaType.APPLICATION_JSON).content("{\"credential\":\"cred\"}"))
       .andExpect(status().isConflict())
-      .andExpect(jsonPath("$.message").value(AuthService.ACCOUNT_CONFLICT_MESSAGE));
+      .andExpect(jsonPath("$.message").value(AuthSessionService.ACCOUNT_CONFLICT_MESSAGE));
   }
 
   @Test

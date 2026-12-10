@@ -28,7 +28,6 @@ import java.util.UUID;
 public class RefreshTokenService {
   static final int TOKEN_BYTES = 32;
   static final int MAX_TOKEN_LENGTH = 128;
-  static final int MAX_USER_AGENT_LENGTH = 255;
   static final Duration CLEANUP_RETENTION = Duration.ofDays(7);
 
   private static final SecureRandom SECURE_RANDOM = new SecureRandom();
@@ -39,10 +38,10 @@ public class RefreshTokenService {
   private final Clock clock;
 
   @Transactional
-  public IssuedRefreshToken create(User user, String userAgent) {
+  public IssuedRefreshToken create(User user) {
     var now = clock.instant();
     var sessionExpiresAt = now.plus(authProperties.refresh().absoluteTtl());
-    return store(user.getId(), UUID.randomUUID(), sessionExpiresAt, truncate(userAgent), now);
+    return store(user.getId(), UUID.randomUUID(), sessionExpiresAt, now);
   }
 
   @Transactional
@@ -74,7 +73,7 @@ public class RefreshTokenService {
     }
     token.setUsedAt(now);
     refreshTokenRepository.save(token);
-    var issued = store(token.getUserId(), token.getSessionId(), token.getSessionExpiresAt(), token.getUserAgent(), now);
+    var issued = store(token.getUserId(), token.getSessionId(), token.getSessionExpiresAt(), now);
     return new RotationResult.Rotated(user.get(), issued);
   }
 
@@ -102,7 +101,7 @@ public class RefreshTokenService {
     }
   }
 
-  private IssuedRefreshToken store(Long userId, UUID sessionId, Instant sessionExpiresAt, String userAgent, Instant now) {
+  private IssuedRefreshToken store(Long userId, UUID sessionId, Instant sessionExpiresAt, Instant now) {
     var rawToken = generateToken();
     var slidingExpiresAt = now.plus(authProperties.refresh().ttl());
     var expiresAt = slidingExpiresAt.isBefore(sessionExpiresAt) ? slidingExpiresAt : sessionExpiresAt;
@@ -112,7 +111,6 @@ public class RefreshTokenService {
     token.setTokenHash(hash(rawToken));
     token.setExpiresAt(expiresAt);
     token.setSessionExpiresAt(sessionExpiresAt);
-    token.setUserAgent(userAgent);
     refreshTokenRepository.save(token);
     return new IssuedRefreshToken(rawToken, expiresAt);
   }
@@ -134,12 +132,5 @@ public class RefreshTokenService {
 
   private static boolean isWellFormed(String rawToken) {
     return rawToken != null && !rawToken.isBlank() && rawToken.length() <= MAX_TOKEN_LENGTH;
-  }
-
-  private static String truncate(String userAgent) {
-    if (userAgent == null || userAgent.isBlank()) {
-      return null;
-    }
-    return userAgent.length() > MAX_USER_AGENT_LENGTH ? userAgent.substring(0, MAX_USER_AGENT_LENGTH) : userAgent;
   }
 }

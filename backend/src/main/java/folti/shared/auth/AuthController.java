@@ -12,7 +12,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.util.WebUtils;
@@ -27,11 +26,8 @@ public class AuthController {
   private final RefreshTokenCookieFactory cookieFactory;
 
   @PostMapping("/google")
-  ResponseEntity<AccessTokenDto> loginWithGoogle(
-    @Valid @RequestBody GoogleLoginDto dto,
-    @RequestHeader(value = HttpHeaders.USER_AGENT, required = false) String userAgent
-  ) {
-    return toResponse(authService.loginWithGoogle(dto.credential(), userAgent));
+  ResponseEntity<AccessTokenDto> loginWithGoogle(@Valid @RequestBody GoogleLoginDto dto) {
+    return toResponse(authService.loginWithGoogle(dto.credential()));
   }
 
   @PostMapping("/refresh")

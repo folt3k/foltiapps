@@ -9,7 +9,7 @@ export class GoogleSignInButtonComponent {
   readonly credential = output<string>();
   readonly failed = output<void>();
 
-  private google = inject(GoogleIdentityService);
+  private googleIdentityService = inject(GoogleIdentityService);
   private container = viewChild.required<ElementRef<HTMLElement>>('container');
   private destroyed = false;
   private readonly handleCredential = (credential: string) => {
@@ -21,11 +21,11 @@ export class GoogleSignInButtonComponent {
   constructor() {
     inject(DestroyRef).onDestroy(() => {
       this.destroyed = true;
-      this.google.releaseButton(this.handleCredential);
+      this.googleIdentityService.releaseButton(this.handleCredential);
     });
 
     afterNextRender(() => {
-      this.google.renderButton(this.container().nativeElement, this.handleCredential).catch(() => {
+      this.googleIdentityService.renderButton(this.container().nativeElement, this.handleCredential).catch(() => {
         if (!this.destroyed) {
           this.failed.emit();
         }

@@ -68,7 +68,7 @@ public class GoogleIdTokenVerifier {
       throw invalidToken();
     }
     var name = jwt.getClaimAsString("name");
-    return new GoogleIdentity(sub, email.trim().toLowerCase(Locale.ROOT), true, name == null ? null : name.trim());
+    return new GoogleIdentity(sub, email.trim().toLowerCase(), true, name == null ? null : name.trim());
   }
 
   static OAuth2TokenValidator<Jwt> createValidator(String clientId) {

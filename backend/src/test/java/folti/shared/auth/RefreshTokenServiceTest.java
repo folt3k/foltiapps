@@ -77,7 +77,6 @@ class RefreshTokenServiceTest {
     token.setTokenHash(RefreshTokenService.hash(RAW_TOKEN));
     token.setExpiresAt(NOW.plus(Duration.ofDays(10)));
     token.setSessionExpiresAt(NOW.plus(Duration.ofDays(20)));
-    token.setUserAgent("Firefox");
     return token;
   }
 
@@ -88,7 +87,7 @@ class RefreshTokenServiceTest {
 
   @Test
   void createStoresOnlyHashOfNewToken() {
-    var issued = service.create(user(), "Firefox");
+    var issued = service.create(user());
 
     var captor = ArgumentCaptor.forClass(RefreshToken.class);
     verify(refreshTokenRepository).save(captor.capture());
@@ -97,7 +96,6 @@ class RefreshTokenServiceTest {
     assertThat(saved.getTokenHash()).isEqualTo(RefreshTokenService.hash(issued.value())).isNotEqualTo(issued.value());
     assertThat(saved.getUserId()).isEqualTo(7L);
     assertThat(saved.getSessionId()).isNotNull();
-    assertThat(saved.getUserAgent()).isEqualTo("Firefox");
     assertThat(saved.getExpiresAt()).isEqualTo(NOW.plus(Duration.ofDays(30)));
     assertThat(saved.getSessionExpiresAt()).isEqualTo(NOW.plus(Duration.ofDays(90)));
     assertThat(issued.expiresAt()).isEqualTo(saved.getExpiresAt());
@@ -105,24 +103,13 @@ class RefreshTokenServiceTest {
 
   @Test
   void createGeneratesUniqueTokensAndSessions() {
-    var first = service.create(user(), null);
-    var second = service.create(user(), null);
+    var first = service.create(user());
+    var second = service.create(user());
 
     var captor = ArgumentCaptor.forClass(RefreshToken.class);
     verify(refreshTokenRepository, times(2)).save(captor.capture());
     assertThat(first.value()).isNotEqualTo(second.value());
     assertThat(captor.getAllValues().get(0).getSessionId()).isNotEqualTo(captor.getAllValues().get(1).getSessionId());
-  }
-
-  @Test
-  void createTruncatesLongUserAgentAndIgnoresBlank() {
-    service.create(user(), "a".repeat(400));
-    service.create(user(), "   ");
-
-    var captor = ArgumentCaptor.forClass(RefreshToken.class);
-    verify(refreshTokenRepository, times(2)).save(captor.capture());
-    assertThat(captor.getAllValues().get(0).getUserAgent()).hasSize(255);
-    assertThat(captor.getAllValues().get(1).getUserAgent()).isNull();
   }
 
   @Test
@@ -145,7 +132,6 @@ class RefreshTokenServiceTest {
     assertThat(created.getSessionId()).isEqualTo(SESSION_ID);
     assertThat(created.getTokenHash()).isEqualTo(RefreshTokenService.hash(rotated.refreshToken().value()));
     assertThat(created.getSessionExpiresAt()).isEqualTo(stored.getSessionExpiresAt());
-    assertThat(created.getUserAgent()).isEqualTo("Firefox");
     assertThat(created.getUsedAt()).isNull();
     verify(refreshTokenRepository, never()).revokeSession(any(), any());
   }

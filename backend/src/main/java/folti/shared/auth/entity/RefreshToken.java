@@ -42,7 +42,4 @@ public class RefreshToken {
 
   @Column(name = "revoked_at")
   private Instant revokedAt;
-
-  @Column(name = "user_agent")
-  private String userAgent;
 }
