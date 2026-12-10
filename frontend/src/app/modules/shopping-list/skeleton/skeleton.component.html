@@ -1,0 +1,24 @@
+<fa-skeleton-region label="Wczytywanie listy zakupów">
+  <div class="flex items-center gap-2">
+    <div class="skeleton h-5 w-24"></div>
+    <div class="skeleton h-5 w-10"></div>
+    <div class="skeleton ml-auto h-8 w-28 rounded-xl"></div>
+    <div class="skeleton size-8 rounded-xl"></div>
+  </div>
+
+  <div class="mt-4">
+    <div class="card flex items-center gap-3 p-3">
+      <div class="skeleton h-10 flex-1 rounded-xl"></div>
+      <div class="skeleton size-8 rounded-xl"></div>
+    </div>
+  </div>
+
+  <div class="mt-8 flex flex-col gap-2">
+    @for (width of rows; track $index) {
+      <div class="card flex items-center gap-3 px-4 py-3">
+        <div class="skeleton size-5 shrink-0 rounded-md"></div>
+        <div class="skeleton h-3.5" [class]="width"></div>
+      </div>
+    }
+  </div>
+</fa-skeleton-region>

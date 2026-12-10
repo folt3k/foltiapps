@@ -1,0 +1,46 @@
+<fa-skeleton-region label="Wczytywanie wydatków">
+  <div class="card flex flex-col gap-5 p-5 md:p-6">
+    <div class="flex items-center gap-3">
+      <div class="skeleton size-10 rounded-tile"></div>
+      <div class="skeleton h-5 w-40"></div>
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <div class="skeleton h-3.5 w-24"></div>
+      <div class="skeleton h-11 w-full rounded-xl"></div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class="rounded-2xl border border-white/60 bg-pastel-mint p-4">
+        <div class="skeleton h-3 w-16"></div>
+        <div class="skeleton mt-2 h-7 w-32"></div>
+      </div>
+      <div class="rounded-2xl border border-white/60 bg-pastel-amber p-4">
+        <div class="skeleton h-3 w-16"></div>
+        <div class="skeleton mt-2 h-7 w-32"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-8 flex flex-col gap-4">
+    <div class="flex items-center gap-2 px-1">
+      <div class="skeleton h-5 w-24"></div>
+      <div class="skeleton h-5 w-8"></div>
+    </div>
+
+    <div class="flex flex-col gap-2">
+      @for (width of rows; track $index) {
+        <div class="card flex items-center gap-3 px-4 py-3">
+          <div class="skeleton size-9 shrink-0 rounded-xl"></div>
+          <div class="flex flex-1 flex-col">
+            <div class="skeleton h-3.5" [class]="width"></div>
+            <div class="skeleton mt-2 h-4 w-20"></div>
+          </div>
+          <div class="skeleton size-8 shrink-0 rounded-xl"></div>
+        </div>
+      }
+    </div>
+
+    <div class="skeleton h-10 w-full rounded-xl"></div>
+  </div>
+</fa-skeleton-region>

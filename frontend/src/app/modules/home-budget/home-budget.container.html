@@ -2,7 +2,7 @@
   <div class="mx-auto max-w-6xl">
     @if (store.hasPeriods()) {
       <fa-home-budget-period-switcher />
-      <tui-loader class="mt-10" [overlay]="true" [loading]="store.loading()">
+      <div class="mt-10">
         <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
           <fa-home-budget-filter class="w-full sm:w-72" />
           @if (store.lastUpdateDate()) {
@@ -12,8 +12,12 @@
             </div>
           }
         </div>
-        <fa-home-budget-table />
-      </tui-loader>
+        @if (store.loading()) {
+          <fa-home-budget-table-skeleton />
+        } @else {
+          <fa-home-budget-table />
+        }
+      </div>
     } @else {
       <div class="card mx-auto mt-10 flex max-w-md flex-col items-center gap-4 p-8 text-center">
         <span class="icon-tile size-14 rounded-2xl text-primary-700">
@@ -30,5 +34,5 @@
     <button tuiButton appearance="primary" type="button" size="m" (click)="load()">Spróbuj ponownie</button>
   </div>
 } @else {
-  <tui-loader class="mt-10" size="l" />
+  <fa-home-budget-skeleton />
 }

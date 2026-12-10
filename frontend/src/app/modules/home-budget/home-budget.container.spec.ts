@@ -38,12 +38,42 @@ describe('HomeBudgetContainer', () => {
     fixture.detectChanges();
   });
 
-  it('initializes data on start and shows the loader until the response', () => {
+  it('initializes data on start and shows the skeleton until the response', () => {
     expect(service.init).toHaveBeenCalledTimes(1);
     expect(store.initialized()).toBe(false);
     expect(el.querySelector('fa-home-budget-table')).toBeNull();
-    expect(el.querySelector('tui-loader')).not.toBeNull();
+    expect(el.querySelector('fa-home-budget-skeleton')).not.toBeNull();
+    expect(el.querySelector('tui-loader')).toBeNull();
     expect(alert()).toBeNull();
+  });
+
+  it('hides the skeleton after the response', async () => {
+    responses[0].next([]);
+    await fixture.whenStable();
+
+    expect(el.querySelector('fa-home-budget-skeleton')).toBeNull();
+    expect(el.querySelector('[role="status"]')).toBeNull();
+  });
+
+  it('while loading a period shows the table skeleton instead of the table and keeps the filter', async () => {
+    store.setPeriods([{ id: 1, startDate: '2026-10-13', endDate: '2026-11-14' }]);
+    store.selectPeriod(1);
+    responses[0].next([]);
+    store.setLoading(true);
+    await fixture.whenStable();
+
+    expect(el.querySelector('fa-home-budget-table')).toBeNull();
+    expect(el.querySelector('fa-home-budget-table-skeleton')).not.toBeNull();
+    expect(el.querySelector('fa-home-budget-table-skeleton [role="status"]')).not.toBeNull();
+    expect(el.querySelector('fa-home-budget-filter')).not.toBeNull();
+    expect(el.querySelector('fa-home-budget-period-switcher')).not.toBeNull();
+    expect(el.querySelector('tui-loader')).toBeNull();
+
+    store.setLoading(false);
+    await fixture.whenStable();
+
+    expect(el.querySelector('fa-home-budget-table')).not.toBeNull();
+    expect(el.querySelector('fa-home-budget-table-skeleton')).toBeNull();
   });
 
   it('without periods shows the empty state with the add period button', async () => {
@@ -79,6 +109,7 @@ describe('HomeBudgetContainer', () => {
     expect(alert()?.textContent).toContain('Nie udało się wczytać wydatków.');
     expect(alert()?.querySelector('button')?.textContent).toContain('Spróbuj ponownie');
     expect(el.querySelector('fa-home-budget-table')).toBeNull();
+    expect(el.querySelector('fa-home-budget-skeleton')).toBeNull();
   });
 
   it('retry button initializes data again', async () => {
@@ -91,6 +122,7 @@ describe('HomeBudgetContainer', () => {
     expect(service.init).toHaveBeenCalledTimes(2);
     expect(fixture.componentInstance.loadError()).toBe(false);
     expect(alert()).toBeNull();
+    expect(el.querySelector('fa-home-budget-skeleton')).not.toBeNull();
 
     responses[1].next([]);
     await fixture.whenStable();

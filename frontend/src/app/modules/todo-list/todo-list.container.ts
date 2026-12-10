@@ -1,14 +1,20 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { CdkDragDrop, CdkDropList, CdkDropListGroup } from '@angular/cdk/drag-drop';
-import { TuiLoader } from '@taiga-ui/core';
 import { TodoListService } from './todo-list.service';
 import { TodoListStore } from './todo-list.store';
 import { TodoListSectionComponent } from './section/section.component';
 import { TodoListAddSectionComponent } from './add-section/add-section.component';
+import { TodoListSkeletonComponent } from './skeleton/skeleton.component';
 
 @Component({
   selector: 'fa-todo-list',
-  imports: [TuiLoader, CdkDropList, CdkDropListGroup, TodoListSectionComponent, TodoListAddSectionComponent],
+  imports: [
+    CdkDropList,
+    CdkDropListGroup,
+    TodoListSectionComponent,
+    TodoListAddSectionComponent,
+    TodoListSkeletonComponent,
+  ],
   templateUrl: './todo-list.container.html',
   styleUrl: './todo-list.container.css',
 })

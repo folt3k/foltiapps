@@ -1,0 +1,29 @@
+<fa-skeleton-region label="Wczytywanie zadań">
+  <div class="mb-4 mt-4 flex justify-end">
+    <div class="skeleton h-11 w-36 rounded-2xl"></div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3 3xl:grid-cols-4">
+    @for (section of sections; track $index) {
+      <div class="card flex-col gap-3 p-4" [class]="section.visibility">
+        <div class="flex min-h-11 items-center gap-2 rounded-2xl px-3 py-2" [class]="section.tone">
+          <div class="skeleton h-4 w-28"></div>
+          <div class="skeleton ml-auto h-5 w-8"></div>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          @for (width of section.rows; track $index) {
+            <div
+              class="flex items-center gap-3 rounded-2xl border border-line bg-surface-raised px-4 py-3 shadow-soft"
+            >
+              <div class="skeleton size-5 shrink-0"></div>
+              <div class="skeleton h-3.5" [class]="width"></div>
+            </div>
+          }
+        </div>
+
+        <div class="skeleton h-4 w-32"></div>
+      </div>
+    }
+  </div>
+</fa-skeleton-region>

@@ -7,6 +7,7 @@ import { PullToRefreshDirective } from './pull-to-refresh.directive';
 import { ShoppingListToolbarComponent } from './toolbar/toolbar.component';
 import { ShoppingListAddItemComponent } from './add-item/add-item.component';
 import { ShoppingListListComponent } from './list/list.component';
+import { ShoppingListSkeletonComponent } from './skeleton/skeleton.component';
 
 @Component({
   selector: 'fa-shopping-list',
@@ -16,6 +17,7 @@ import { ShoppingListListComponent } from './list/list.component';
     ShoppingListToolbarComponent,
     ShoppingListAddItemComponent,
     ShoppingListListComponent,
+    ShoppingListSkeletonComponent,
   ],
   templateUrl: './shopping-list.container.html',
 })
