@@ -20,6 +20,7 @@ const ADD_ITEM_DIALOG = new PolymorpheusComponent(HomeBudgetAddItemDialogCompone
 })
 export class HomeBudgetAddItemComponent {
   category = input.required<HomeBudgetCategory>();
+  revealOnHover = input(true);
 
   private dialogs = inject(TuiDialogService);
 

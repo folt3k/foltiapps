@@ -4,7 +4,8 @@ import { HomeBudgetService } from './home-budget.service';
 import { HomeBudgetStore } from './home-budget.store';
 import { HomeBudgetPeriodSwitcherComponent } from './period-switcher/period-switcher.component';
 import { HomeBudgetAddPeriodComponent } from './add-period/add-period.component';
-import { HomeBudgetTableComponent } from './table/table.component';
+import { HomeBudgetDataDesktopComponent } from './data-desktop/data-desktop.component';
+import { HomeBudgetDataMobileComponent } from './data-mobile/data-mobile.component';
 import { HomeBudgetFilterComponent } from './filter/filter.component';
 import { HomeBudgetSkeletonComponent } from './skeleton/skeleton.component';
 import { HomeBudgetTableSkeletonComponent } from './table-skeleton/table-skeleton.component';
@@ -17,7 +18,8 @@ import { DatePipe } from '@angular/common';
     TuiIcon,
     HomeBudgetPeriodSwitcherComponent,
     HomeBudgetAddPeriodComponent,
-    HomeBudgetTableComponent,
+    HomeBudgetDataDesktopComponent,
+    HomeBudgetDataMobileComponent,
     HomeBudgetFilterComponent,
     HomeBudgetSkeletonComponent,
     HomeBudgetTableSkeletonComponent,

@@ -9,34 +9,49 @@
 }
 
 <ng-template #drawing>
-  <div class="card overflow-hidden">
-    <div class="grid grid-cols-2 divide-x divide-line md:grid-cols-4">
+  <div class="hidden xl:block">
+    <div class="card overflow-hidden">
+      <div class="grid grid-cols-2 divide-x divide-line md:grid-cols-4">
+        @for (column of columns; track $index) {
+          <div [class]="column.visibility">
+            <div class="flex items-center gap-2.5 border-b border-line px-3 py-4">
+              <div class="size-9 shrink-0 rounded-xl" [class]="column.tile"></div>
+              <div class="skeleton h-4 w-24"></div>
+            </div>
+
+            <div class="flex flex-col py-3">
+              @for (width of column.rows; track $index) {
+                <div class="flex justify-between gap-3 px-3 py-1.5">
+                  <div class="skeleton h-3.5" [class]="width"></div>
+                  <div class="skeleton h-3.5 w-12"></div>
+                </div>
+              }
+            </div>
+
+            <div class="border-t border-line bg-primary-50/60 px-3 py-3">
+              <div class="skeleton h-3 w-10"></div>
+              <div class="skeleton mt-1.5 h-5 w-24"></div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="mt-5 flex justify-end">
+      <div class="skeleton h-14 w-64 rounded-2xl"></div>
+    </div>
+  </div>
+  <div class="xl:hidden">
+    <div class="skeleton mb-4 h-14 w-full rounded-2xl"></div>
+    <div class="flex flex-col gap-3">
       @for (column of columns; track $index) {
-        <div [class]="column.visibility">
-          <div class="flex items-center gap-2.5 border-b border-line px-3 py-4">
-            <div class="size-9 shrink-0 rounded-xl" [class]="column.tile"></div>
-            <div class="skeleton h-4 w-24"></div>
-          </div>
-
-          <div class="flex flex-col py-3">
-            @for (width of column.rows; track $index) {
-              <div class="flex justify-between gap-3 px-3 py-1.5">
-                <div class="skeleton h-3.5" [class]="width"></div>
-                <div class="skeleton h-3.5 w-12"></div>
-              </div>
-            }
-          </div>
-
-          <div class="border-t border-line bg-primary-50/60 px-3 py-3">
-            <div class="skeleton h-3 w-10"></div>
-            <div class="skeleton mt-1.5 h-5 w-24"></div>
-          </div>
+        <div class="card flex items-center gap-3 px-3 py-3">
+          <div class="size-9 shrink-0 rounded-xl" [class]="column.tile"></div>
+          <div class="skeleton h-4 w-28 flex-1"></div>
+          <div class="skeleton h-4 w-16"></div>
+          <div class="skeleton size-4"></div>
         </div>
       }
     </div>
-  </div>
-
-  <div class="mt-5 flex justify-end">
-    <div class="skeleton h-14 w-64 rounded-2xl"></div>
   </div>
 </ng-template>

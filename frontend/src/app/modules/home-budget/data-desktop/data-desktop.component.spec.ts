@@ -4,20 +4,20 @@ import { HomeBudgetCategory, HomeBudgetItem } from '@api';
 import { HOME_BUDGET_CATEGORIES, HOME_BUDGET_CATEGORY_META } from '../home-budget.models';
 import { HomeBudgetService } from '../home-budget.service';
 import { HomeBudgetStore } from '../home-budget.store';
-import { HomeBudgetTableComponent } from './table.component';
+import { HomeBudgetDataDesktopComponent } from './data-desktop.component';
 
 function item(id: number, amount: number, category: HomeBudgetCategory): HomeBudgetItem {
   return { id, name: `Expense ${id}`, amount, category, spentOn: new Date('2026-11-16'), periodId: 1 };
 }
 
-describe('HomeBudgetTableComponent', () => {
-  let fixture: ComponentFixture<HomeBudgetTableComponent>;
+describe('HomeBudgetDataDesktopComponent', () => {
+  let fixture: ComponentFixture<HomeBudgetDataDesktopComponent>;
   let store: HomeBudgetStore;
   let el: HTMLElement;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [HomeBudgetTableComponent],
+      imports: [HomeBudgetDataDesktopComponent],
       providers: [provideTaiga(), { provide: HomeBudgetService, useValue: {} }],
     }).compileComponents();
 
@@ -27,7 +27,7 @@ describe('HomeBudgetTableComponent', () => {
       { id: 2, startDate: '2026-11-15', endDate: '2026-12-14' },
     ]);
     store.selectPeriod(1);
-    fixture = TestBed.createComponent(HomeBudgetTableComponent);
+    fixture = TestBed.createComponent(HomeBudgetDataDesktopComponent);
     el = fixture.nativeElement;
     await fixture.whenStable();
   });
@@ -55,8 +55,9 @@ describe('HomeBudgetTableComponent', () => {
     expect(footer[1]).toContain('0.00 zł');
     expect(footer[2]).toContain('0.00 zł');
     expect(footer[3]).toContain('5.00 zł');
-    expect(el.textContent).toContain('Razem w okresie');
-    expect(el.querySelector('p span:last-child')?.textContent).toContain('15.30 zł');
+    const total = el.querySelector('fa-home-budget-total');
+    expect(total?.textContent).toContain('Razem w okresie');
+    expect(total?.textContent).toContain('15.30 zł');
     expect(el.querySelector('tbody')?.textContent).not.toContain('Brak wydatków');
   });
 
@@ -95,6 +96,22 @@ describe('HomeBudgetTableComponent', () => {
     for (const row of rows) {
       expect(row.classList).toContain('divide-x');
       expect(row.classList).toContain('divide-line');
+    }
+  });
+
+  it('renders the period total below the table', () => {
+    const total = el.querySelector('fa-home-budget-total');
+    expect(total).not.toBeNull();
+    expect(total?.parentElement?.classList).toContain('justify-end');
+    expect(el.querySelector('table')?.contains(total)).toBe(false);
+    expect(total?.textContent).toContain('0.00 zł');
+  });
+
+  it('reveals add item buttons on hover', () => {
+    const buttons = Array.from(el.querySelectorAll('fa-home-budget-add-item button'));
+    expect(buttons.length).toBe(4);
+    for (const button of buttons) {
+      expect(button.classList).toContain('opacity-0');
     }
   });
 });

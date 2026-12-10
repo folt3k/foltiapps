@@ -35,4 +35,17 @@ describe('HomeBudgetAddItemComponent', () => {
       data: { category: HomeBudgetCategory.ENTERTAINMENT },
     });
   });
+
+  it('hides the button until hover by default', () => {
+    const button: HTMLButtonElement = fixture.nativeElement.querySelector('button');
+    expect(fixture.componentInstance.revealOnHover()).toBe(true);
+    expect(button.classList).toContain('opacity-0');
+  });
+
+  it('keeps the button visible when hover reveal is disabled', async () => {
+    fixture.componentRef.setInput('revealOnHover', false);
+    await fixture.whenStable();
+    const button: HTMLButtonElement = fixture.nativeElement.querySelector('button');
+    expect(button.classList).not.toContain('opacity-0');
+  });
 });

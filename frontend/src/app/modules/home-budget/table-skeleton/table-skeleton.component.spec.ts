@@ -44,4 +44,23 @@ describe('HomeBudgetTableSkeletonComponent', () => {
     expect(columns[3].classList).toContain('md:block');
     expect(el.querySelectorAll('.skeleton').length).toBeGreaterThan(0);
   });
+
+  it('renders the desktop drawing only above xl', async () => {
+    await fixture.whenStable();
+
+    const desktop = el.querySelector('.card > .grid')?.closest('.hidden.xl\\:block');
+    expect(desktop).not.toBeNull();
+  });
+
+  it('renders the mobile drawing with a total and four collapsed sections below xl', async () => {
+    await fixture.whenStable();
+
+    const mobile = el.querySelector('.xl\\:hidden');
+    expect(mobile).not.toBeNull();
+    expect(mobile?.querySelector('.skeleton.h-14.w-full')).not.toBeNull();
+    const sections = mobile!.querySelectorAll('.flex-col > .card');
+    expect(sections.length).toBe(4);
+    expect(sections[0].querySelector('.bg-category-fixed-pale')).not.toBeNull();
+    expect(sections[3].querySelector('.bg-category-unexpected-pale')).not.toBeNull();
+  });
 });

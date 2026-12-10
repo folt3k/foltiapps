@@ -15,7 +15,8 @@
         @if (store.loading()) {
           <fa-home-budget-table-skeleton />
         } @else {
-          <fa-home-budget-table />
+          <fa-home-budget-data-desktop class="hidden xl:block" />
+          <fa-home-budget-data-mobile class="xl:hidden mt-8" />
         }
       </div>
     } @else {

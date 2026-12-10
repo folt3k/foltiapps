@@ -1,0 +1,42 @@
+<span class="sr-only" [id]="descId()">{{ column().meta.description }}</span>
+<div class="card overflow-hidden">
+  <tui-accordion>
+    <button
+      #toggleEl
+      tuiAccordion
+      appearance="flat"
+      class="h-auto! gap-3! px-3! py-3! font-normal!"
+      [id]="buttonId()"
+      [attr.aria-describedby]="descId()"
+    >
+      <span
+        class="flex size-9 shrink-0 items-center justify-center rounded-xl"
+        [class]="column().meta.tileClass"
+      >
+        <tui-icon [icon]="column().meta.icon" [class]="column().meta.iconClass" aria-hidden="true" />
+      </span>
+      <span class="min-w-0 flex-1 truncate font-bold text-content">{{ column().meta.label }}</span>
+      <span class="font-bold text-nowrap" [class]="column().meta.iconClass"
+        ><span class="sr-only">Suma: </span>{{ column().total | number: '1.2-2' }} zł</span
+      >
+    </button>
+    <tui-expand role="region" class="p-0! shadow-none!" [attr.aria-labelledby]="buttonId()">
+      <div *tuiItem class="border-t border-line py-2">
+        @for (item of column().items; track item.id) {
+          <fa-home-budget-item [item]="item" (detached)="focusToggle()" />
+        } @empty {
+          <p class="px-3 py-2 text-sm text-content-muted">
+            {{
+              store.isFiltered()
+                ? 'Brak wydatków pasujących do wyszukiwania.'
+                : 'Brak wydatków w tym okresie.'
+            }}
+          </p>
+        }
+        @if (store.selectedPeriod()) {
+          <fa-home-budget-add-item class="mt-2" [category]="column().category" [revealOnHover]="false" />
+        }
+      </div>
+    </tui-expand>
+  </tui-accordion>
+</div>

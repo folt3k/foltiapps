@@ -41,7 +41,7 @@ describe('HomeBudgetContainer', () => {
   it('initializes data on start and shows the skeleton until the response', () => {
     expect(service.init).toHaveBeenCalledTimes(1);
     expect(store.initialized()).toBe(false);
-    expect(el.querySelector('fa-home-budget-table')).toBeNull();
+    expect(el.querySelector('fa-home-budget-data-desktop')).toBeNull();
     expect(el.querySelector('fa-home-budget-skeleton')).not.toBeNull();
     expect(el.querySelector('tui-loader')).toBeNull();
     expect(alert()).toBeNull();
@@ -62,7 +62,8 @@ describe('HomeBudgetContainer', () => {
     store.setLoading(true);
     await fixture.whenStable();
 
-    expect(el.querySelector('fa-home-budget-table')).toBeNull();
+    expect(el.querySelector('fa-home-budget-data-desktop')).toBeNull();
+    expect(el.querySelector('fa-home-budget-data-mobile')).toBeNull();
     expect(el.querySelector('fa-home-budget-table-skeleton')).not.toBeNull();
     expect(el.querySelector('fa-home-budget-table-skeleton [role="status"]')).not.toBeNull();
     expect(el.querySelector('fa-home-budget-filter')).not.toBeNull();
@@ -72,7 +73,8 @@ describe('HomeBudgetContainer', () => {
     store.setLoading(false);
     await fixture.whenStable();
 
-    expect(el.querySelector('fa-home-budget-table')).not.toBeNull();
+    expect(el.querySelector('fa-home-budget-data-desktop')).not.toBeNull();
+    expect(el.querySelector('fa-home-budget-data-mobile')).not.toBeNull();
     expect(el.querySelector('fa-home-budget-table-skeleton')).toBeNull();
   });
 
@@ -86,7 +88,8 @@ describe('HomeBudgetContainer', () => {
       'Dodaj nowy okres wydatkowy',
     );
     expect(el.querySelector('fa-home-budget-period-switcher')).toBeNull();
-    expect(el.querySelector('fa-home-budget-table')).toBeNull();
+    expect(el.querySelector('fa-home-budget-data-desktop')).toBeNull();
+    expect(el.querySelector('fa-home-budget-data-mobile')).toBeNull();
   });
 
   it('with periods shows the period switcher and the table', async () => {
@@ -96,8 +99,24 @@ describe('HomeBudgetContainer', () => {
     await fixture.whenStable();
 
     expect(el.querySelector('fa-home-budget-period-switcher')).not.toBeNull();
-    expect(el.querySelector('fa-home-budget-table')).not.toBeNull();
+    expect(el.querySelector('fa-home-budget-data-desktop')).not.toBeNull();
     expect(el.textContent).not.toContain('Nie masz jeszcze żadnego okresu wydatkowego.');
+  });
+
+  it('renders the table above xl and the accordion below xl', async () => {
+    store.setPeriods([{ id: 1, startDate: '2026-10-13', endDate: '2026-11-14' }]);
+    store.selectPeriod(1);
+    responses[0].next([]);
+    await fixture.whenStable();
+
+    const table = el.querySelector('fa-home-budget-data-desktop')!;
+    const accordion = el.querySelector('fa-home-budget-data-mobile')!;
+    expect(table.classList).toContain('hidden');
+    expect(table.classList).toContain('xl:block');
+    expect(accordion.classList).toContain('xl:hidden');
+    expect(accordion.querySelectorAll('fa-home-budget-category-section').length).toBe(4);
+    expect(el.querySelectorAll('fa-home-budget-filter').length).toBe(1);
+    expect(el.querySelectorAll('fa-home-budget-period-switcher').length).toBe(1);
   });
 
   it('on error shows a message with a retry button instead of the table', async () => {
@@ -108,7 +127,8 @@ describe('HomeBudgetContainer', () => {
     expect(store.initialized()).toBe(false);
     expect(alert()?.textContent).toContain('Nie udało się wczytać wydatków.');
     expect(alert()?.querySelector('button')?.textContent).toContain('Spróbuj ponownie');
-    expect(el.querySelector('fa-home-budget-table')).toBeNull();
+    expect(el.querySelector('fa-home-budget-data-desktop')).toBeNull();
+    expect(el.querySelector('fa-home-budget-data-mobile')).toBeNull();
     expect(el.querySelector('fa-home-budget-skeleton')).toBeNull();
   });
 

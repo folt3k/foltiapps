@@ -1,0 +1,6 @@
+<fa-home-budget-total class="mb-4" />
+<div class="flex flex-col gap-3">
+  @for (column of store.columns(); track column.category) {
+    <fa-home-budget-category-section [column]="column" />
+  }
+</div>

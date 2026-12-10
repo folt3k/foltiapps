@@ -5,13 +5,21 @@ import { HomeBudgetCategory } from '@api';
 import { HomeBudgetStore } from '../home-budget.store';
 import { HomeBudgetItemComponent } from './item/item.component';
 import { HomeBudgetAddItemComponent } from './add-item/add-item.component';
+import { HomeBudgetTotalComponent } from '../total/total.component';
 
 @Component({
-  selector: 'fa-home-budget-table',
-  imports: [DecimalPipe, TuiIcon, TuiHint, HomeBudgetItemComponent, HomeBudgetAddItemComponent],
-  templateUrl: './table.component.html',
+  selector: 'fa-home-budget-data-desktop',
+  imports: [
+    DecimalPipe,
+    TuiIcon,
+    TuiHint,
+    HomeBudgetItemComponent,
+    HomeBudgetAddItemComponent,
+    HomeBudgetTotalComponent,
+  ],
+  templateUrl: './data-desktop.component.html',
 })
-export class HomeBudgetTableComponent {
+export class HomeBudgetDataDesktopComponent {
   store = inject(HomeBudgetStore);
 
   hoveredColumn = signal<HomeBudgetCategory | null>(null);

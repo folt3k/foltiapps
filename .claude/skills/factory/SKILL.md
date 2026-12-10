@@ -30,6 +30,7 @@ Prowadź listę kroków (TaskCreate/TodoWrite, jeśli dostępne), aby użytkowni
 4. Jeżeli użytkownik zgłasza zmiany - przekaż je do tego samego `plan-agent` (SendMessage do agenta, który przygotował plan; jeśli to niemożliwe, uruchom `plan-agent` ponownie z poprzednim planem i uwagami). Pokaż nową wersję i ponownie zapytaj o akceptację.
 5. Iteruj bez limitu, aż użytkownik zaakceptuje plan. „Przerwij” kończy workflow krótkim komunikatem.
 
+
 Nie przechodź dalej bez wyraźnej akceptacji planu.
 
 ## Krok 2 - Implementacja (`coding-agent`)
