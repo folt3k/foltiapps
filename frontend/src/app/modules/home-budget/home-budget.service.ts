@@ -20,19 +20,22 @@ export class HomeBudgetService {
         this.store.setPeriods(periods);
       }),
       switchMap(() => {
-        const period = this.findInitialPeriod(this.store.periods(), TuiDay.currentLocal());
+        const refresh = this.store.initialized();
+        const period =
+          (refresh ? this.store.selectedPeriod() : null) ??
+          this.findInitialPeriod(this.store.periods(), TuiDay.currentLocal());
         if (!period) {
           this.store.selectPeriod(null);
           this.store.setItems([]);
           return of([]);
         }
-        return this.loadItems(period.id);
+        return this.loadItems(period.id, !refresh);
       }),
     );
   }
 
-  loadItems(periodId: number): Observable<HomeBudgetItem[]> {
-    this.store.setLoading(true);
+  loadItems(periodId: number, showLoading = true): Observable<HomeBudgetItem[]> {
+    this.store.setLoading(showLoading);
     return this.apiService.findItems(periodId).pipe(
       tap((items) => {
         this.store.selectPeriod(periodId);

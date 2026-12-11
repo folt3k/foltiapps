@@ -1,4 +1,4 @@
-import { TuiButton } from '@taiga-ui/core';
+import { TuiButton, TuiDataList, TuiDropdown, TuiIcon } from '@taiga-ui/core';
 import { Component, computed, inject, signal } from '@angular/core';
 
 import { LayoutStore } from '../layout.store';
@@ -7,7 +7,7 @@ import { AuthService } from '../../shared/auth/auth.service';
 
 @Component({
   selector: 'fa-header',
-  imports: [TuiButton],
+  imports: [TuiButton, TuiDropdown, TuiDataList, TuiIcon],
   templateUrl: './header.component.html',
 })
 export class HeaderComponent {
@@ -15,6 +15,8 @@ export class HeaderComponent {
   protected readonly currentUser = inject(CurrentUserStore);
 
   private auth = inject(AuthService);
+
+  protected readonly menuOpen = signal(false);
 
   protected readonly title = computed(
     () => this.store.items.find((item) => item.id === this.store.active())?.label ?? '',
@@ -30,6 +32,7 @@ export class HeaderComponent {
   );
 
   protected logout(): void {
+    this.menuOpen.set(false);
     this.auth.logout().subscribe();
   }
 }
