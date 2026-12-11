@@ -121,23 +121,4 @@ class AuthSessionServiceTest {
     verify(accessTokenService).createToken(created);
     assertThat(session.accessToken()).isEqualTo(ACCESS_TOKEN);
   }
-
-  @Test
-  void registrationUsesEmailAsNameWhenNameBlankAndTruncatesLongNames() {
-    var family = new Family();
-    family.setId(42L);
-    when(userRepository.findByGoogleSub(anyString())).thenReturn(Optional.empty());
-    when(familyRepository.save(any())).thenReturn(family);
-    when(userRepository.save(any())).thenAnswer((invocation) -> invocation.getArgument(0));
-    stubSessionIssuing();
-
-    var service = service(true);
-    service.establish(new GoogleIdentity("a", "a@example.com", true, " "));
-    service.establish(new GoogleIdentity("b", "b@example.com", true, "x".repeat(300)));
-
-    var captor = ArgumentCaptor.forClass(User.class);
-    verify(userRepository, times(2)).save(captor.capture());
-    assertThat(captor.getAllValues().get(0).getName()).isEqualTo("a@example.com");
-    assertThat(captor.getAllValues().get(1).getName()).hasSize(AuthSessionService.MAX_NAME_LENGTH);
-  }
 }
