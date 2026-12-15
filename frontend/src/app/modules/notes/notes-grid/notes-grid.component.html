@@ -1,0 +1,33 @@
+<div
+  role="list"
+  cdkDropList
+  cdkDropListOrientation="mixed"
+  class="grid items-start justify-center gap-4"
+  [attr.aria-label]="label()"
+  [style.grid-template-columns]="template()"
+  [cdkDropListData]="notes()"
+  [cdkDropListDisabled]="!sortable()"
+  (cdkDropListDropped)="drop($event)"
+>
+  @for (note of notes(); track note.id; let i = $index) {
+    <div
+      cdkDrag
+      role="listitem"
+      class="min-w-0"
+      [attr.aria-posinset]="i + 1"
+      [attr.aria-setsize]="notes().length"
+      [class.cursor-grab]="sortable()"
+      [cdkDragData]="note"
+      [cdkDragDisabled]="!sortable() || !!note.loading"
+      [cdkDragStartDelay]="dragStartDelay"
+      (cdkDragStarted)="dragStarted($event)"
+    >
+      <div
+        *cdkDragPlaceholder
+        class="min-h-32 rounded-2xl border-2 border-dashed border-primary-300 bg-pastel-amber"
+        [style.height.px]="placeholderHeight()"
+      ></div>
+      <fa-note-card [note]="note" />
+    </div>
+  }
+</div>

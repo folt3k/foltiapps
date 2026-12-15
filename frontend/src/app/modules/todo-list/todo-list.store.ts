@@ -10,10 +10,6 @@ export interface TodoSectionView {
   tasks: UiTodoTask[];
 }
 
-function byPosition<T extends { position: number; id: number }>(a: T, b: T): number {
-  return a.position - b.position || a.id - b.id;
-}
-
 @Service()
 export class TodoListStore {
   private _sections = signal<TodoSection[]>([]);
@@ -27,7 +23,7 @@ export class TodoListStore {
     const tasks = this._tasks();
     return this._sections().map((section) => ({
       section,
-      tasks: tasks.filter((e) => e.sectionId === section.id && !e.done).sort(byPosition),
+      tasks: tasks.filter((e) => e.sectionId === section.id && !e.done).sort((a, b) => this.byPosition(a, b)),
     }));
   });
 
@@ -114,7 +110,9 @@ export class TodoListStore {
       }
 
       const openTasksOf = (id: number) =>
-        curr.filter((e) => e.sectionId === id && !e.done && e.id !== taskId).sort(byPosition);
+        curr
+          .filter((e) => e.sectionId === id && !e.done && e.id !== taskId)
+          .sort((a, b) => this.byPosition(a, b));
       const updates = new Map<number, UiTodoTask>();
 
       const target = openTasksOf(sectionId);
@@ -127,5 +125,9 @@ export class TodoListStore {
 
       return curr.map((e) => updates.get(e.id) ?? e);
     });
+  }
+
+  private byPosition<T extends { position: number; id: number }>(a: T, b: T): number {
+    return a.position - b.position || a.id - b.id;
   }
 }

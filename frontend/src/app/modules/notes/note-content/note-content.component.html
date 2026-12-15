@@ -1,0 +1,90 @@
+<ng-container *ngTemplateOutlet="nodesTpl; context: { $implicit: content().content ?? [] }" />
+
+<ng-template #nodesTpl let-nodes>
+  @for (node of nodes; track $index) {
+    @switch (node.type) {
+      @case ('paragraph') {
+        <p><ng-container *ngTemplateOutlet="nodesTpl; context: { $implicit: node.content ?? [] }" /></p>
+      }
+      @case ('heading') {
+        @if (headingLevel() === 3) {
+          <h3><ng-container *ngTemplateOutlet="nodesTpl; context: { $implicit: node.content ?? [] }" /></h3>
+        } @else {
+          <h4><ng-container *ngTemplateOutlet="nodesTpl; context: { $implicit: node.content ?? [] }" /></h4>
+        }
+      }
+      @case ('bulletList') {
+        <ul>
+          <ng-container *ngTemplateOutlet="nodesTpl; context: { $implicit: node.content ?? [] }" />
+        </ul>
+      }
+      @case ('orderedList') {
+        <ol [attr.start]="node.attrs?.start ?? null">
+          <ng-container *ngTemplateOutlet="nodesTpl; context: { $implicit: node.content ?? [] }" />
+        </ol>
+      }
+      @case ('listItem') {
+        <li><ng-container *ngTemplateOutlet="nodesTpl; context: { $implicit: node.content ?? [] }" /></li>
+      }
+      @case ('hardBreak') {
+        <br />
+      }
+      @case ('text') {
+        <ng-container
+          *ngTemplateOutlet="
+            marksTpl;
+            context: { $implicit: node.marks ?? [], text: node.text ?? '', index: 0 }
+          "
+        />
+      }
+    }
+  }
+</ng-template>
+
+<ng-template #marksTpl let-marks let-text="text" let-index="index">
+  @switch (marks[index]?.type) {
+    @case ('bold') {
+      <strong
+        ><ng-container
+          *ngTemplateOutlet="marksTpl; context: { $implicit: marks, text: text, index: index + 1 }"
+      /></strong>
+    }
+    @case ('italic') {
+      <em
+        ><ng-container
+          *ngTemplateOutlet="marksTpl; context: { $implicit: marks, text: text, index: index + 1 }"
+      /></em>
+    }
+    @case ('strike') {
+      <s
+        ><ng-container
+          *ngTemplateOutlet="marksTpl; context: { $implicit: marks, text: text, index: index + 1 }"
+      /></s>
+    }
+    @case ('link') {
+      @if (marks[index].attrs?.href | noteHref; as href) {
+        <a
+          [href]="href"
+          target="_blank"
+          rel="noopener noreferrer nofollow"
+          [attr.tabindex]="interactiveLinks() ? null : -1"
+          ><ng-container
+            *ngTemplateOutlet="marksTpl; context: { $implicit: marks, text: text, index: index + 1 }"
+        /></a>
+      } @else {
+        <ng-container
+          *ngTemplateOutlet="marksTpl; context: { $implicit: marks, text: text, index: index + 1 }"
+        />
+      }
+    }
+    @default {
+      @if (index < marks.length) {
+        <ng-container
+          *ngTemplateOutlet="marksTpl; context: { $implicit: marks, text: text, index: index + 1 }"
+        />
+      } @else {
+        {{ text }}
+      }
+    }
+  }
+</ng-template>

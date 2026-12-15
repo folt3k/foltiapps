@@ -1,0 +1,43 @@
+<div class="flex flex-1 flex-col gap-4">
+  <input
+    type="text"
+    maxlength="255"
+    autocomplete="off"
+    autocapitalize="sentences"
+    placeholder="Tytuł..."
+    aria-label="Tytuł"
+    class="w-full rounded-xl bg-transparent px-2 py-1 text-lg font-bold outline-none placeholder:font-normal placeholder:text-content-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+    [formControl]="title"
+  />
+
+  <fa-note-editor class="flex-1" [content]="content()" (contentChange)="content.set($event)" />
+
+  <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+    <div class="flex gap-2">
+      <button
+        tuiButton
+        appearance="secondary"
+        type="button"
+        size="m"
+        [iconStart]="pinned() ? '@tui.pin-off' : '@tui.pin'"
+        [attr.aria-pressed]="pinned()"
+        (click)="togglePinned()"
+      >
+        {{ pinned() ? 'Odepnij' : 'Przypnij' }}
+      </button>
+      @if (note) {
+        <button
+          tuiButton
+          appearance="secondary-destructive"
+          type="button"
+          size="m"
+          iconStart="@tui.trash-2"
+          (click)="remove()"
+        >
+          Usuń
+        </button>
+      }
+    </div>
+    <button tuiButton appearance="primary" type="button" size="m" (click)="close()">Zamknij</button>
+  </div>
+</div>

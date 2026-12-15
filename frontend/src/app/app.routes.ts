@@ -21,7 +21,7 @@ export const routes: Routes = [
         pathMatch: 'full',
       },
       {
-        path: 'wydatki-miesieczne',
+        path: 'planowanie-wydatkow',
         loadComponent: () => import('./modules/expenser/expenser.container').then((m) => m.ExpenserContainer),
       },
       {
@@ -38,6 +38,10 @@ export const routes: Routes = [
         path: 'budzet-domowy',
         loadComponent: () =>
           import('./modules/home-budget/home-budget.container').then((m) => m.HomeBudgetContainer),
+      },
+      {
+        path: 'notatki',
+        loadComponent: () => import('./modules/notes/notes.container').then((m) => m.NotesContainer),
       },
     ],
   },

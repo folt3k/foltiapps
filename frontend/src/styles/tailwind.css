@@ -89,6 +89,7 @@
   --color-content: var(--fa-content);
   --color-content-muted: var(--fa-content-muted);
   --color-line: var(--fa-line);
+  --color-focus: var(--tui-border-focus);
   --color-on-primary: var(--fa-on-primary);
 
   --color-pastel-amber: var(--fa-pastel-amber);

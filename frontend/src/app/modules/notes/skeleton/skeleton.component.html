@@ -1,0 +1,19 @@
+<fa-skeleton-region label="Wczytywanie notatek">
+  <div class="flex items-center gap-3 pt-3 pb-2 md:pt-2">
+    <div class="skeleton h-11 flex-1 rounded-2xl md:max-w-xl md:flex-none md:w-xl"></div>
+    <div class="skeleton ml-auto hidden h-11 w-40 rounded-2xl md:block"></div>
+  </div>
+
+  <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+    @for (card of cards; track $index) {
+      <div class="rounded-2xl border border-line bg-surface-raised p-4 shadow-soft" [class]="card.visibility">
+        <div class="skeleton mb-3 h-4 w-1/2"></div>
+        <div class="flex flex-col gap-2">
+          @for (width of card.rows; track $index) {
+            <div class="skeleton h-3" [class]="width"></div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</fa-skeleton-region>

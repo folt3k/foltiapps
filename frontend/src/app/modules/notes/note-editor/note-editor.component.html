@@ -1,0 +1,24 @@
+<div
+  role="toolbar"
+  aria-label="Formatowanie"
+  class="z-10 flex flex-wrap gap-1 border-b border-line bg-(--tui-background-base) pb-2 max-md:sticky max-md:top-[env(safe-area-inset-top)]"
+>
+  @for (action of actions; track action.id) {
+    <button
+      tuiIconButton
+      appearance="flat"
+      size="s"
+      type="button"
+      [iconStart]="action.icon"
+      [title]="action.label"
+      [attr.aria-pressed]="!!active()[action.id]"
+      [class.note-format-active]="active()[action.id]"
+      (mousedown)="$event.preventDefault()"
+      (click)="apply(action)"
+    >
+      {{ action.label }}
+    </button>
+  }
+</div>
+
+<div #host class="mt-3 flex flex-1 flex-col"></div>

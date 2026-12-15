@@ -1,0 +1,103 @@
+.note-rich {
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+.note-rich > * + * {
+  margin-top: 0.5rem;
+}
+
+.note-rich h3,
+.note-rich h4 {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.note-rich ul {
+  list-style: disc;
+  padding-left: 1.5rem;
+}
+
+.note-rich ol {
+  list-style: decimal;
+  padding-left: 1.5rem;
+}
+
+.note-rich li + li {
+  margin-top: 0.125rem;
+}
+
+.note-rich strong {
+  font-weight: 700;
+}
+
+.note-rich em {
+  font-style: italic;
+}
+
+.note-rich s {
+  text-decoration: line-through;
+}
+
+.note-rich a {
+  pointer-events: auto;
+  color: var(--tui-text-action);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.note-rich a:hover {
+  color: var(--tui-text-action-hover);
+}
+
+.note-rich a:focus-visible {
+  outline: 2px solid var(--tui-border-focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.note-editor {
+  min-height: 12rem;
+  border-radius: 0.75rem;
+  padding: 0.5rem;
+  outline: none;
+}
+
+.note-editor:focus-visible {
+  outline: 2px solid var(--tui-border-focus);
+  outline-offset: 2px;
+}
+
+.note-editor p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: var(--fa-content-muted);
+}
+
+.note-preview {
+  max-height: 20rem;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, #000 17rem, transparent 20rem);
+}
+
+.note-format-active {
+  background: var(--tui-background-neutral-1-hover);
+}
+
+@media (max-width: 767.98px) {
+  .note-editor {
+    flex: 1 1 auto;
+  }
+}
+
+tui-dialog[data-appearance~='notes'][data-appearance~='taiga'][data-size] {
+  inline-size: 45rem;
+}
+
+tui-dialog[data-appearance~='notes'][data-appearance~='fullscreen'][data-size] {
+  padding-inline: 0.75rem;
+  max-inline-size: none;
+}

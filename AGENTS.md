@@ -15,6 +15,7 @@ Jesteś ekspertem w TypeScript, Angular i tworzeniu skalowalnych aplikacji webow
 - Używaj ścisłej kontroli typów
 - Preferuj wnioskowanie typów, gdy typ jest oczywisty
 - Unikaj typu `any`; użyj `unknown` gdy typ jest niepewny
+- Używaj funkcji strzałkowych gdy możesz, zamiast deklaracji funkcji
 
 ## Najlepsze praktyki Angular
 
@@ -27,6 +28,7 @@ Jesteś ekspertem w TypeScript, Angular i tworzeniu skalowalnych aplikacji webow
 - NIE używaj dekoratorów `@HostBinding` i `@HostListener`. Umieść wiązania hosta wewnątrz obiektu `host` dekoratora `@Component` lub `@Directive`
 - Używaj `NgOptimizedImage` dla wszystkich obrazów statycznych.
   - `NgOptimizedImage` nie działa dla obrazów wbudowanych w base64.
+
   
 ### Komponenty
 - Utrzymuj komponenty małe i skoncentrowane na jednej odpowiedzialności

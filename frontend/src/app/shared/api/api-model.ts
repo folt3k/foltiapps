@@ -16,6 +16,12 @@ export interface CreateHomeBudgetPeriodDto {
     startDate: string;
 }
 
+export interface CreateNoteDto {
+    content: { [index: string]: any };
+    pinned: boolean;
+    title: string;
+}
+
 export interface CurrentUserDto {
     email: string;
     family: FamilyDto;
@@ -53,6 +59,10 @@ export interface HomeBudgetPeriod {
     startDate: string;
 }
 
+export interface MoveNoteDto {
+    index: number;
+}
+
 export interface MoveTodoSectionDto {
     index: number;
 }
@@ -60,6 +70,21 @@ export interface MoveTodoSectionDto {
 export interface MoveTodoTaskDto {
     index: number;
     sectionId: number;
+}
+
+export interface Note {
+    content: { [index: string]: any };
+    createdAt: Date;
+    id: number;
+    pinned: boolean;
+    position: number;
+    title: string;
+    updatedAt: Date;
+}
+
+export interface NotesDto {
+    others: Note[];
+    pinned: Note[];
 }
 
 export interface ShoppingListItem {
@@ -92,6 +117,10 @@ export interface UpdateExpenserItemDoneStatusDto {
     isDone: boolean;
 }
 
+export interface UpdateNotePinnedDto {
+    isPinned: boolean;
+}
+
 export interface UpdateShoppingListItemDoneStatusDto {
     isDone: boolean;
 }
@@ -113,6 +142,11 @@ export interface UpsertHomeBudgetItemDto {
     amount: number;
     category: HomeBudgetCategory;
     name: string;
+}
+
+export interface UpsertNoteDto {
+    content: { [index: string]: any };
+    title: string;
 }
 
 export interface UpsertShoppingListItemDto {

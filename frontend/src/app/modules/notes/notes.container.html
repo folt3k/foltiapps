@@ -1,0 +1,77 @@
+@if (store.initialized()) {
+  <div class="pb-24 md:pb-0">
+    <fa-notes-toolbar (add)="add()" />
+
+    @if (store.isEmpty()) {
+      <div class="card mx-auto mt-10 flex max-w-md flex-col items-center gap-4 p-8 text-center">
+        <span class="icon-tile size-14 rounded-2xl text-primary-700">
+          <tui-icon icon="@tui.notebook-pen" />
+        </span>
+        <p class="font-semibold">Nie masz jeszcze żadnych notatek.</p>
+        <button tuiButton appearance="primary" type="button" size="m" iconStart="@tui.plus" (click)="add()">
+          Dodaj notatkę
+        </button>
+      </div>
+    } @else if (store.noResults()) {
+      <div class="card mx-auto mt-10 flex max-w-md flex-col items-center gap-4 p-8 text-center">
+        <p class="font-semibold">Brak wyników</p>
+        <button tuiButton appearance="secondary" type="button" size="m" (click)="clearSearch()">
+          Wyczyść wyszukiwanie
+        </button>
+      </div>
+    } @else {
+      @if (store.filteredPinned().length) {
+        <section class="mt-6" aria-labelledby="notes-pinned-heading">
+          <h2
+            id="notes-pinned-heading"
+            class="mb-3 px-1 text-xs font-semibold tracking-wider text-content-muted uppercase"
+          >
+            Przypięte
+          </h2>
+          <fa-notes-grid
+            label="Przypięte notatki"
+            [notes]="store.filteredPinned()"
+            [sortable]="!store.searching()"
+            (moved)="move($event)"
+          />
+        </section>
+      }
+
+      @if (store.filteredOthers().length) {
+        <section
+          class="mt-6"
+          [attr.aria-labelledby]="store.filteredPinned().length ? 'notes-others-heading' : null"
+        >
+          @if (store.filteredPinned().length) {
+            <h2
+              id="notes-others-heading"
+              class="mb-3 px-1 text-xs font-semibold tracking-wider text-content-muted uppercase"
+            >
+              Inne
+            </h2>
+          }
+          <fa-notes-grid label="Notatki" [notes]="store.filteredOthers()" />
+        </section>
+      }
+    }
+  </div>
+
+  <button
+    tuiIconButton
+    appearance="primary"
+    type="button"
+    size="l"
+    iconStart="@tui.plus"
+    class="fixed! right-4 bottom-[calc(1.5rem+env(safe-area-inset-bottom))] z-30 rounded-full! shadow-glow md:hidden!"
+    (click)="add()"
+  >
+    Dodaj notatkę
+  </button>
+} @else if (loadError()) {
+  <div class="card mx-auto mt-10 flex max-w-md flex-col items-center gap-4 p-8 text-center" role="alert">
+    <p>Nie udało się wczytać notatek.</p>
+    <button tuiButton appearance="primary" type="button" size="m" (click)="load()">Spróbuj ponownie</button>
+  </div>
+} @else {
+  <fa-notes-skeleton />
+}

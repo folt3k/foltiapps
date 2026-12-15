@@ -32,7 +32,7 @@ export class LoginContainer {
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: () => this.router.navigateByUrl('/'),
-        error: (error: unknown) => this.error.set(toLoginError(error)),
+        error: (error: unknown) => this.error.set(this.toLoginError(error)),
       });
   }
 
@@ -42,36 +42,39 @@ export class LoginContainer {
       appearance: 'negative',
     });
   }
-}
 
-function toLoginError(error: unknown): LoginError {
-  if (!(error instanceof HttpErrorResponse)) {
-    return { message: 'Nie udało się zalogować. Spróbuj ponownie.', appearance: 'negative' };
+  private toLoginError(error: unknown): LoginError {
+    if (!(error instanceof HttpErrorResponse)) {
+      return { message: 'Nie udało się zalogować. Spróbuj ponownie.', appearance: 'negative' };
+    }
+    const body = this.isApiError(error.error) ? error.error : null;
+    if (error.status === HttpStatusCode.Forbidden && body) {
+      return { message: body.message, appearance: 'warning' };
+    }
+    if (error.status === HttpStatusCode.Unauthorized) {
+      return {
+        message: 'Nie udało się zweryfikować konta Google. Spróbuj ponownie.',
+        appearance: 'negative',
+      };
+    }
+    if (error.status === HttpStatusCode.Conflict && body) {
+      return { message: body.message, appearance: 'negative' };
+    }
+    if (error.status === 0) {
+      return {
+        message: 'Brak połączenia z serwerem. Sprawdź połączenie z internetem.',
+        appearance: 'negative',
+      };
+    }
+    return { message: 'Nie udało się zalogować. Spróbuj ponownie później.', appearance: 'negative' };
   }
-  const body = isApiError(error.error) ? error.error : null;
-  if (error.status === HttpStatusCode.Forbidden && body) {
-    return { message: body.message, appearance: 'warning' };
-  }
-  if (error.status === HttpStatusCode.Unauthorized) {
-    return { message: 'Nie udało się zweryfikować konta Google. Spróbuj ponownie.', appearance: 'negative' };
-  }
-  if (error.status === HttpStatusCode.Conflict && body) {
-    return { message: body.message, appearance: 'negative' };
-  }
-  if (error.status === 0) {
-    return {
-      message: 'Brak połączenia z serwerem. Sprawdź połączenie z internetem.',
-      appearance: 'negative',
-    };
-  }
-  return { message: 'Nie udało się zalogować. Spróbuj ponownie później.', appearance: 'negative' };
-}
 
-function isApiError(value: unknown): value is ApiErrorDto {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    typeof (value as Partial<ApiErrorDto>).message === 'string' &&
-    typeof (value as Partial<ApiErrorDto>).status === 'number'
-  );
+  private isApiError(value: unknown): value is ApiErrorDto {
+    return (
+      typeof value === 'object' &&
+      value !== null &&
+      typeof (value as Partial<ApiErrorDto>).message === 'string' &&
+      typeof (value as Partial<ApiErrorDto>).status === 'number'
+    );
+  }
 }

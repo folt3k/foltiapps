@@ -13,10 +13,11 @@ export interface NavItem {
 @Service()
 export class LayoutStore {
   readonly items: NavItem[] = [
-    { id: 'expenser', label: 'Wydatki miesięczne', path: 'wydatki-miesieczne', icon: '@tui.wallet' },
-    { id: 'shopping-list', label: 'Lista zakupów', path: 'lista-zakupow', icon: '@tui.shopping-cart' },
     { id: 'tasks', label: 'Lista zadań', path: 'zadania', icon: '@tui.list-checks' },
+    { id: 'shopping-list', label: 'Lista zakupów', path: 'lista-zakupow', icon: '@tui.shopping-cart' },
     { id: 'home-budget', label: 'Budżet domowy', path: 'budzet-domowy', icon: '@tui.piggy-bank' },
+    { id: 'notes', label: 'Notatki', path: 'notatki', icon: '@tui.notebook-pen' },
+    { id: 'expenser', label: 'Planowanie wydatków', path: 'planowanie-wydatkow', icon: '@tui.wallet' },
   ];
   readonly sidebarOpen = signal(false);
 
