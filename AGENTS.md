@@ -42,6 +42,10 @@ Jesteś ekspertem w TypeScript, Angular i tworzeniu skalowalnych aplikacji webow
 - Konwencje nazewnictwa: dodaj sufiksy charakterystyczne dla elementów (np. *.component.ts, *.directive.ts, *.pipe.ts) do nazw plików komponentów, dyrektyw i potoków. Ułatwia to identyfikację typu pliku na pierwszy rzut oka.
 - Zawsze twórz plik *.component.html.
 - Zawsze umieszczaj pliki komponentu w owijającym je katalogu z nazwą komponentu
+- Pola z wartością liczbową twórz przez `tuiInputNumber` (Taiga UI). NIE używaj `type="number"`
+- NIE ustawiaj ręcznie `inputmode` na polach liczbowych. `tuiInputNumber` ustawia go sam przez host binding, więc ręczny atrybut zostanie nadpisany. Globalne `min: 0` (`tuiInputNumberOptionsProvider` w `app.config.ts`) zapewnia klawiaturę numeryczną na iOS
+- Jeśli pole liczbowe musi przyjmować wartości ujemne, nadpisz lokalnie `[min]` wartością ujemną. Na iOS takie pole otworzy klawiaturę tekstową
+- Dla liczb całkowitych używaj `[tuiNumberFormat]="{ precision: 0 }"`
 
 ## Zarządzanie stanem
 

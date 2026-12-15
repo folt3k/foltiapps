@@ -1,4 +1,5 @@
 import { provideTaiga } from '@taiga-ui/core';
+import { tuiInputNumberOptionsProvider } from '@taiga-ui/kit';
 import {
   ApplicationConfig,
   inject,
@@ -17,6 +18,7 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
     provideTaiga({ mode: 'light' }),
+    tuiInputNumberOptionsProvider({ min: 0 }),
     provideHttpClient(withInterceptors([apiRequestInterceptor, authInterceptor])),
     provideAppInitializer(() => inject(AuthService).restoreSession()),
   ],
