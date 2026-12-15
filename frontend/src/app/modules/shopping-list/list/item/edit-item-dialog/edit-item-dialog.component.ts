@@ -5,6 +5,7 @@ import { TuiButton, TuiDialogContext, TuiInput, TuiTextfield } from '@taiga-ui/c
 import { injectContext } from '@taiga-ui/polymorpheus';
 import { ShoppingListService } from '../../../shopping-list.service';
 import { UiShoppingListItem } from '../../../shopping-list.store';
+import { CapitalizeInputMaskDirective } from '../../../../../shared/directives/capitalize-input-mask/capitalize-input-mask.directive';
 
 export interface ShoppingListEditItemDialogData {
   item: UiShoppingListItem;
@@ -12,7 +13,14 @@ export interface ShoppingListEditItemDialogData {
 
 @Component({
   selector: 'fa-shopping-list-edit-item-dialog',
-  imports: [ReactiveFormsModule, TuiAutoFocus, TuiTextfield, TuiButton, TuiInput],
+  imports: [
+    ReactiveFormsModule,
+    TuiAutoFocus,
+    TuiTextfield,
+    TuiButton,
+    TuiInput,
+    CapitalizeInputMaskDirective,
+  ],
   templateUrl: './edit-item-dialog.component.html',
 })
 export class ShoppingListEditItemDialogComponent {

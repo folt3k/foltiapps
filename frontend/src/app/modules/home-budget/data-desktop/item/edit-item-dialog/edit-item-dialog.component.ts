@@ -11,6 +11,7 @@ import {
   HOME_BUDGET_MAX_NAME_LENGTH,
   HOME_BUDGET_MIN_AMOUNT,
 } from '../../../home-budget.models';
+import { CapitalizeInputMaskDirective } from '../../../../../shared/directives/capitalize-input-mask/capitalize-input-mask.directive';
 
 export interface HomeBudgetEditItemDialogData {
   item: UiHomeBudgetItem;
@@ -28,6 +29,7 @@ export type HomeBudgetEditItemDialogResult = 'saved' | 'removed';
     TuiNumberFormat,
     TuiButton,
     TuiInput,
+    CapitalizeInputMaskDirective,
   ],
   templateUrl: './edit-item-dialog.component.html',
 })

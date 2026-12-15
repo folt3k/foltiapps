@@ -50,4 +50,9 @@ public class ExpenserController {
   void delete(@PathVariable Long id) {
     this.expenserService.deleteItem(id);
   }
+
+  @DeleteMapping("/items")
+  void deleteAll() {
+    this.expenserService.deleteAllItems();
+  }
 }

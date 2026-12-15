@@ -4,10 +4,19 @@ import { TuiButton, TuiInput, TuiTextfield } from '@taiga-ui/core';
 import { TuiAutoFocus } from '@taiga-ui/cdk';
 import { TuiInputNumber } from '@taiga-ui/kit';
 import { ExpenserService } from '../../expenser.service';
+import { CapitalizeInputMaskDirective } from '../../../../shared/directives/capitalize-input-mask/capitalize-input-mask.directive';
 
 @Component({
   selector: 'fa-expenser-list-add-item',
-  imports: [ReactiveFormsModule, TuiAutoFocus, TuiTextfield, TuiInputNumber, TuiButton, TuiInput],
+  imports: [
+    ReactiveFormsModule,
+    TuiAutoFocus,
+    TuiTextfield,
+    TuiInputNumber,
+    TuiButton,
+    TuiInput,
+    CapitalizeInputMaskDirective,
+  ],
   templateUrl: './add-item.component.html',
 })
 export class ExpenserListAddItemComponent {

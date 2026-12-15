@@ -46,6 +46,14 @@ describe('HomeBudgetEditItemDialogComponent', () => {
     expect(component.form.value).toEqual({ name: 'Rent', amount: 1500 });
   });
 
+  it('capitalizes the first letter of the typed name', async () => {
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('#home-budget-edit-item-name');
+    input.value = 'electricity';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    await fixture.whenStable();
+    expect(component.form.controls.name.value).toBe('Electricity');
+  });
+
   it('saves trimmed changes and closes with saved result', () => {
     component.form.setValue({ name: '  Electricity  ', amount: 200 });
     component.submit();

@@ -2,10 +2,11 @@ import { Component, ElementRef, inject, viewChild } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TuiButton, TuiInput, TuiTextfield } from '@taiga-ui/core';
 import { ShoppingListService } from '../shopping-list.service';
+import { CapitalizeInputMaskDirective } from '../../../shared/directives/capitalize-input-mask/capitalize-input-mask.directive';
 
 @Component({
   selector: 'fa-shopping-list-add-item',
-  imports: [ReactiveFormsModule, TuiTextfield, TuiButton, TuiInput],
+  imports: [ReactiveFormsModule, TuiTextfield, TuiButton, TuiInput, CapitalizeInputMaskDirective],
   templateUrl: './add-item.component.html',
 })
 export class ShoppingListAddItemComponent {

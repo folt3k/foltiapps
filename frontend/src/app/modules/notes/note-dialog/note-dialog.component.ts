@@ -6,6 +6,7 @@ import { NoteEditorComponent } from '../note-editor/note-editor.component';
 import { NotesService } from '../notes.service';
 import { NotesStore } from '../notes.store';
 import { EMPTY_NOTE_CONTENT, NoteContent, UiNote } from '../notes.models';
+import { CapitalizeInputMaskDirective } from '../../../shared/directives/capitalize-input-mask/capitalize-input-mask.directive';
 
 export interface NoteDialogData {
   note: UiNote | null;
@@ -13,7 +14,7 @@ export interface NoteDialogData {
 
 @Component({
   selector: 'fa-note-dialog',
-  imports: [ReactiveFormsModule, TuiButton, NoteEditorComponent],
+  imports: [ReactiveFormsModule, TuiButton, NoteEditorComponent, CapitalizeInputMaskDirective],
   templateUrl: './note-dialog.component.html',
   host: {
     class: 'flex flex-1 flex-col',

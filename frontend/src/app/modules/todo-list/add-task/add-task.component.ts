@@ -2,10 +2,11 @@ import { Component, ElementRef, inject, input, signal, viewChild } from '@angula
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TuiButton, TuiInput, TuiTextfield } from '@taiga-ui/core';
 import { TodoListService } from '../todo-list.service';
+import { CapitalizeInputMaskDirective } from '../../../shared/directives/capitalize-input-mask/capitalize-input-mask.directive';
 
 @Component({
   selector: 'fa-todo-list-add-task',
-  imports: [ReactiveFormsModule, TuiTextfield, TuiButton, TuiInput],
+  imports: [ReactiveFormsModule, TuiTextfield, TuiButton, TuiInput, CapitalizeInputMaskDirective],
   templateUrl: './add-task.component.html',
 })
 export class TodoListAddTaskComponent {

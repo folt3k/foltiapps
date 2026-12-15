@@ -14,4 +14,6 @@ public interface ExpenserItemRepository extends JpaRepository<ExpenserItem, Long
   Optional<ExpenserItem> findByIdAndFamilyId(Long id, Long familyId);
 
   void deleteByIdAndFamilyId(Long id, Long familyId);
+
+  void deleteAllByFamilyId(Long familyId);
 }

@@ -8,6 +8,7 @@
     aria-label="Tytuł"
     class="w-full rounded-xl bg-transparent px-2 py-1 text-lg font-bold outline-none placeholder:font-normal placeholder:text-content-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
     [formControl]="title"
+    faCapitalizeInputMask
   />
 
   <fa-note-editor class="flex-1" [content]="content()" (contentChange)="content.set($event)" />

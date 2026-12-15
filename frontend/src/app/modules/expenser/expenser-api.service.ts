@@ -39,4 +39,8 @@ export class ExpenserApiService {
   removeItem(itemId: number): Observable<void> {
     return this.http.delete<void>(`/expenser/items/${itemId}`);
   }
+
+  removeAllItems(): Observable<void> {
+    return this.http.delete<void>(`/expenser/items`);
+  }
 }

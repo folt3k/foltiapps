@@ -76,6 +76,11 @@ public class ExpenserService {
     expenserItemRepository.deleteByIdAndFamilyId(id, currentUserProvider.currentFamilyId());
   }
 
+  @Transactional
+  public void deleteAllItems() {
+    expenserItemRepository.deleteAllByFamilyId(currentUserProvider.currentFamilyId());
+  }
+
   private Optional<ExpenserBudget> findExistingBudget(Long familyId) {
     return expenserBudgetRepository.findFirstByFamilyIdOrderByCreatedAtAsc(familyId);
   }

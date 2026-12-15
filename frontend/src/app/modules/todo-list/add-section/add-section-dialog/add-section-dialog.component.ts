@@ -4,10 +4,18 @@ import { TuiAutoFocus } from '@taiga-ui/cdk';
 import { TuiButton, TuiDialogContext, TuiInput, TuiTextfield } from '@taiga-ui/core';
 import { injectContext } from '@taiga-ui/polymorpheus';
 import { TodoListService } from '../../todo-list.service';
+import { CapitalizeInputMaskDirective } from '../../../../shared/directives/capitalize-input-mask/capitalize-input-mask.directive';
 
 @Component({
   selector: 'fa-todo-list-add-section-dialog',
-  imports: [ReactiveFormsModule, TuiAutoFocus, TuiTextfield, TuiButton, TuiInput],
+  imports: [
+    ReactiveFormsModule,
+    TuiAutoFocus,
+    TuiTextfield,
+    TuiButton,
+    TuiInput,
+    CapitalizeInputMaskDirective,
+  ],
   templateUrl: './add-section-dialog.component.html',
 })
 export class TodoListAddSectionDialogComponent {

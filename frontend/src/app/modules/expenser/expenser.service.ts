@@ -87,4 +87,13 @@ export class ExpenserService {
       commit: () => this.apiService.removeItem(item.id).pipe(tap(() => this.store.removeItem(item.id))),
     });
   }
+
+  removeAllItems(): Observable<void> {
+    this.undoRemove.flush();
+    return this.apiService.removeAllItems().pipe(
+      tap(() => {
+        this.store.setItems([]);
+      }),
+    );
+  }
 }

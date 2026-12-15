@@ -15,9 +15,11 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -103,5 +105,19 @@ class ExpenserControllerTest {
       .andExpect(status().isBadRequest())
       .andExpect(jsonPath("$.message").value("Nieprawidłowe dane żądania."));
     verifyNoInteractions(service);
+  }
+
+  @Test
+  void deleteAllItemsDelegatesToService() throws Exception {
+    mockMvc.perform(delete("/api/expenser/items")).andExpect(status().isOk());
+    verify(service).deleteAllItems();
+    verify(service, never()).deleteItem(any());
+  }
+
+  @Test
+  void deleteSingleItemDoesNotDeleteAllItems() throws Exception {
+    mockMvc.perform(delete("/api/expenser/items/3")).andExpect(status().isOk());
+    verify(service).deleteItem(3L);
+    verify(service, never()).deleteAllItems();
   }
 }

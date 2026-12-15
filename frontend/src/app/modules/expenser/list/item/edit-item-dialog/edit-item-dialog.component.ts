@@ -6,6 +6,7 @@ import { TuiInputNumber } from '@taiga-ui/kit';
 import { injectContext } from '@taiga-ui/polymorpheus';
 import { ExpenserService } from '../../../expenser.service';
 import { UiExpenserItem } from '../../../expenser.store';
+import { CapitalizeInputMaskDirective } from '../../../../../shared/directives/capitalize-input-mask/capitalize-input-mask.directive';
 
 export interface ExpenserEditItemDialogData {
   expense: UiExpenserItem;
@@ -13,7 +14,15 @@ export interface ExpenserEditItemDialogData {
 
 @Component({
   selector: 'fa-expenser-edit-item-dialog',
-  imports: [ReactiveFormsModule, TuiAutoFocus, TuiTextfield, TuiInputNumber, TuiButton, TuiInput],
+  imports: [
+    ReactiveFormsModule,
+    TuiAutoFocus,
+    TuiTextfield,
+    TuiInputNumber,
+    TuiButton,
+    TuiInput,
+    CapitalizeInputMaskDirective,
+  ],
   templateUrl: './edit-item-dialog.component.html',
 })
 export class ExpenserEditItemDialogComponent {

@@ -45,6 +45,14 @@ describe('HomeBudgetAddItemDialogComponent', () => {
     expect(context.completeWith).not.toHaveBeenCalled();
   });
 
+  it('capitalizes the first letter of the typed name', async () => {
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('#home-budget-add-item-name');
+    input.value = 'coffee';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    await fixture.whenStable();
+    expect(component.form.controls.name.value).toBe('Coffee');
+  });
+
   it('does not submit non-positive or missing amount', () => {
     component.form.setValue({ name: 'Coffee', amount: 0 });
     component.submit();

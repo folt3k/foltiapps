@@ -5,6 +5,7 @@ import { TuiButton, TuiDialogContext, TuiInput, TuiTextfield } from '@taiga-ui/c
 import { injectContext } from '@taiga-ui/polymorpheus';
 import { TodoListService } from '../../todo-list.service';
 import { UiTodoTask } from '../../todo-list.store';
+import { CapitalizeInputMaskDirective } from '../../../../shared/directives/capitalize-input-mask/capitalize-input-mask.directive';
 
 export interface TodoListEditTaskDialogData {
   task: UiTodoTask;
@@ -12,7 +13,14 @@ export interface TodoListEditTaskDialogData {
 
 @Component({
   selector: 'fa-todo-list-edit-task-dialog',
-  imports: [ReactiveFormsModule, TuiAutoFocus, TuiTextfield, TuiButton, TuiInput],
+  imports: [
+    ReactiveFormsModule,
+    TuiAutoFocus,
+    TuiTextfield,
+    TuiButton,
+    TuiInput,
+    CapitalizeInputMaskDirective,
+  ],
   templateUrl: './edit-task-dialog.component.html',
 })
 export class TodoListEditTaskDialogComponent {

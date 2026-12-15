@@ -2,6 +2,20 @@
   <div class="flex items-center gap-2 px-1">
     <h2 class="text-lg font-bold">Wydatki</h2>
     <span class="pill bg-pastel-amber text-ink-amber">{{ store.items().length }}</span>
+    <button
+      tuiIconButton
+      appearance="surface"
+      type="button"
+      iconStart="@tui.trash-2"
+      size="s"
+      class="ml-auto"
+      title="Wyczyść listę"
+      aria-label="Wyczyść listę wydatków"
+      [disabled]="store.items().length === 0"
+      (click)="clearAll()"
+    >
+      Wyczyść listę
+    </button>
   </div>
 
   @if (store.items().length === 0) {

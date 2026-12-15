@@ -99,6 +99,14 @@ describe('NoteDialogComponent', () => {
       expect(button('Usuń')).toBeUndefined();
     });
 
+    it('capitalizes the first letter of the typed title', async () => {
+      const input = el.querySelector('input')!;
+      input.value = 'shopping';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      await fixture.whenStable();
+      expect(component.title.value).toBe('Shopping');
+    });
+
     it('toggles the pin flag locally', async () => {
       button('Przypnij')!.click();
       await fixture.whenStable();

@@ -27,6 +27,7 @@ import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -181,4 +182,19 @@ class ExpenserServiceTest {
     verify(itemRepository, never()).deleteById(any());
   }
 
+  @Test
+  void deleteAllItemsDeletesOnlyFamilyItems() {
+    service.deleteAllItems();
+
+    verify(itemRepository).deleteAllByFamilyId(FAMILY_ID);
+    verify(itemRepository, never()).deleteAll();
+    verify(currentUserProvider, times(1)).currentFamilyId();
+  }
+
+  @Test
+  void deleteAllItemsDoesNotTouchBudget() {
+    service.deleteAllItems();
+
+    verifyNoInteractions(budgetRepository);
+  }
 }
