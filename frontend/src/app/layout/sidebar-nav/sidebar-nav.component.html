@@ -1,0 +1,31 @@
+<nav class="flex flex-1 flex-col gap-1.5 overflow-x-hidden overflow-y-auto p-3" aria-label="Menu główne">
+  @for (item of store.items; track item.id) {
+    @let active = store.active() === item.id;
+    <button
+      type="button"
+      class="group flex items-center gap-3.5 rounded-2xl p-1.5 pr-3 text-left text-[0.9375rem] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+      [class]="
+        active
+          ? 'bg-gradient-active font-bold text-content'
+          : 'font-semibold text-content-muted hover:text-content'
+      "
+      [attr.aria-current]="active ? 'page' : null"
+      [tuiHint]="collapsed() && canHover() ? item.label : null"
+      tuiHintAppearance="floating"
+      tuiHintDirection="end"
+      (click)="store.select(item.id)"
+    >
+      <span
+        class="icon-tile group-hover:-translate-y-0.5 group-hover:shadow-lift"
+        [class]="active ? 'icon-tile-active' : 'group-hover:text-primary-700'"
+      >
+        <tui-icon [icon]="item.icon" />
+      </span>
+      <span
+        class="min-w-0 truncate transition-opacity duration-300 motion-reduce:transition-none"
+        [class.opacity-0]="collapsed()"
+        >{{ item.label }}</span
+      >
+    </button>
+  }
+</nav>

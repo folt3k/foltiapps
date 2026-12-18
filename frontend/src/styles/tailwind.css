@@ -64,6 +64,7 @@
 }
 
 @theme {
+  --breakpoint-wide: 82rem;
   --breakpoint-3xl: 120rem;
 
   --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;

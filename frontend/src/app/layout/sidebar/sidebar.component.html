@@ -1,54 +1,49 @@
-@if (store.sidebarOpen()) {
+<aside
+  id="main-sidebar"
+  class="bg-sidebar hidden shrink-0 flex-col overflow-hidden border-r border-line transition-[width] duration-300 motion-reduce:transition-none md:flex"
+  [class.w-72]="!store.railCollapsed()"
+  [class.w-20]="store.railCollapsed()"
+>
+  <fa-sidebar-nav [collapsed]="store.railCollapsed()" />
+</aside>
+
+@if (store.overlayOpen()) {
   <button
     type="button"
     aria-label="Zamknij menu"
-    class="fixed inset-0 z-30 bg-stone-900/30 backdrop-blur-sm md:hidden"
+    class="fixed inset-0 z-30 bg-stone-900/30 backdrop-blur-sm wide:hidden"
     (click)="store.closeSidebar()"
   ></button>
 }
 
 <aside
-  class="bg-sidebar fixed inset-y-0 left-0 z-40 flex h-full w-72 shrink-0 -translate-x-full flex-col border-r border-line transition-transform duration-300 md:static md:translate-x-0"
-  [class.translate-x-0]="store.sidebarOpen()"
+  #drawer
+  id="main-drawer"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Panel menu"
+  class="bg-sidebar fixed inset-y-0 left-0 z-40 flex w-72 -translate-x-full flex-col border-r border-line transition-transform duration-300 motion-reduce:transition-none wide:hidden"
+  [class.translate-x-0]="store.overlayOpen()"
+  [attr.inert]="store.overlayOpen() ? null : ''"
+  [cdkTrapFocus]="store.overlayOpen()"
 >
-  <div class="flex h-20 shrink-0 items-center gap-3 border-b border-line px-5">
-    <span class="icon-tile icon-tile-active relative size-12 rounded-2xl">
-      <tui-icon icon="@tui.lightbulb" />
-      <span
-        class="absolute -top-0.5 -right-0.5 size-3 rounded-full border-2 border-[#fdf8ec] bg-emerald-400"
-        aria-hidden="true"
-      ></span>
-    </span>
-    <span class="flex flex-col leading-tight">
-      <span class="text-lg font-bold tracking-tight">smartfamily</span>
-      <span class="text-[0.6875rem] font-semibold tracking-[0.14em] text-content-muted uppercase"
-        >Rodzinne centrum</span
+  <div class="flex h-20 shrink-0 items-center gap-3 border-b border-line px-4 md:pr-8 md:pl-0">
+    <div class="hidden w-20 shrink-0 justify-center md:flex">
+      <button
+        tuiIconButton
+        appearance="surface"
+        size="m"
+        type="button"
+        iconStart="@tui.menu"
+        aria-controls="main-drawer"
+        aria-expanded="true"
+        (click)="store.closeSidebar()"
       >
-    </span>
+        Zamknij menu
+      </button>
+    </div>
+    <fa-brand (click)="store.closeSidebar()" />
   </div>
 
-  <nav class="flex flex-1 flex-col gap-1.5 overflow-y-auto p-3" aria-label="Menu główne">
-    @for (item of store.items; track item.id) {
-      @let active = store.active() === item.id;
-      <button
-        type="button"
-        class="group flex items-center gap-3.5 rounded-2xl p-1.5 pr-3 text-left text-[0.9375rem] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
-        [class]="
-          active
-            ? 'bg-gradient-active font-bold text-content'
-            : 'font-semibold text-content-muted hover:text-content'
-        "
-        [attr.aria-current]="active ? 'page' : null"
-        (click)="store.select(item.id)"
-      >
-        <span
-          class="icon-tile group-hover:-translate-y-0.5 group-hover:shadow-lift"
-          [class]="active ? 'icon-tile-active' : 'group-hover:text-primary-700'"
-        >
-          <tui-icon [icon]="item.icon" />
-        </span>
-        <span>{{ item.label }}</span>
-      </button>
-    }
-  </nav>
+  <fa-sidebar-nav />
 </aside>
