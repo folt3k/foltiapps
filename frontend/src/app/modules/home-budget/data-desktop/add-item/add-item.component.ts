@@ -2,7 +2,7 @@ import { Component, inject, input } from '@angular/core';
 import { TuiButton, TuiDialogService } from '@taiga-ui/core';
 import { PolymorpheusComponent } from '@taiga-ui/polymorpheus';
 import { HomeBudgetCategory } from '@api';
-import { HOME_BUDGET_CATEGORY_META } from '../../home-budget.models';
+import { HOME_BUDGET_CATEGORY_META } from '../../home-budget.const';
 import {
   HomeBudgetAddItemDialogComponent,
   HomeBudgetAddItemDialogData,

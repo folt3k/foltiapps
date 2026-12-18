@@ -1,11 +1,8 @@
 import { computed, Service, signal } from '@angular/core';
 import { HomeBudgetCategory, HomeBudgetItem, HomeBudgetPeriod } from '@api';
-import {
-  HOME_BUDGET_CATEGORIES,
-  HOME_BUDGET_CATEGORY_META,
-  formatPeriodLabel,
-  HomeBudgetCategoryMeta,
-} from './home-budget.models';
+import { HomeBudgetCategoryMeta } from './home-budget.models';
+import { HOME_BUDGET_CATEGORIES, HOME_BUDGET_CATEGORY_META } from './home-budget.const';
+import { formatPeriodLabel } from './home-budget.utils';
 
 export interface UiHomeBudgetItem extends HomeBudgetItem {
   loading?: boolean;
@@ -42,6 +39,11 @@ export class HomeBudgetStore {
 
   selectedIndex = computed(() => this._periods().findIndex((e) => e.id === this._selectedPeriodId()));
   selectedPeriod = computed<HomeBudgetPeriod | null>(() => this._periods()[this.selectedIndex()] ?? null);
+  latestPeriod = computed<HomeBudgetPeriod | null>(() => this._periods().at(-1) ?? null);
+  isLatestSelected = computed(() => {
+    const selected = this._selectedPeriodId();
+    return selected !== null && selected === this.latestPeriod()?.id;
+  });
   hasPeriods = computed(() => this._periods().length > 0);
   hasPrevious = computed(() => this.selectedIndex() > 0);
   hasNext = computed(() => {
@@ -111,6 +113,14 @@ export class HomeBudgetStore {
 
   addPeriod(period: HomeBudgetPeriod): void {
     this._periods.update((curr) => this.sortPeriods([...curr, period]));
+  }
+
+  replacePeriod(period: HomeBudgetPeriod): void {
+    this._periods.update((curr) => this.sortPeriods(curr.map((e) => (e.id === period.id ? period : e))));
+  }
+
+  removePeriod(periodId: number): void {
+    this._periods.update((curr) => curr.filter((e) => e.id !== periodId));
   }
 
   selectPeriod(periodId: number | null): void {

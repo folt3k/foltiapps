@@ -14,4 +14,6 @@ public interface HomeBudgetItemRepository extends JpaRepository<HomeBudgetItem, 
   Optional<HomeBudgetItem> findByIdAndFamilyId(Long id, Long familyId);
 
   void deleteByIdAndFamilyId(Long id, Long familyId);
+
+  void deleteAllByPeriodIdAndFamilyId(Long periodId, Long familyId);
 }

@@ -6,7 +6,7 @@ import { HomeBudgetApiService } from './home-budget-api.service';
 import { HomeBudgetStore, UiHomeBudgetItem } from './home-budget.store';
 import { UndoRemoveService } from '../../shared/services/undo-remove.service';
 import { nextTempId } from '../../shared/utils/temp-id';
-import { toIsoDate, toTuiDay } from './home-budget.models';
+import { toIsoDate, toTuiDay } from './home-budget.utils';
 
 @Service()
 export class HomeBudgetService {
@@ -61,6 +61,30 @@ export class HomeBudgetService {
         this.store.addPeriod(period);
         this.store.selectPeriod(period.id);
         this.store.setItems([]);
+      }),
+    );
+  }
+
+  editPeriod(periodId: number, range: TuiDayRange): Observable<HomeBudgetPeriod> {
+    return this.apiService
+      .editPeriod(periodId, { startDate: toIsoDate(range.from), endDate: toIsoDate(range.to) })
+      .pipe(
+        tap((period) => {
+          this.store.replacePeriod(period);
+        }),
+      );
+  }
+
+  removePeriod(periodId: number): Observable<HomeBudgetItem[]> {
+    return this.apiService.removePeriod(periodId).pipe(
+      tap(() => {
+        this.store.removePeriod(periodId);
+        this.store.selectPeriod(this.store.latestPeriod()?.id ?? null);
+        this.store.setItems([]);
+      }),
+      switchMap(() => {
+        const latest = this.store.latestPeriod();
+        return latest ? this.loadItems(latest.id).pipe(catchError(() => of([]))) : of([]);
       }),
     );
   }

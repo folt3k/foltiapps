@@ -7,7 +7,8 @@ import { TuiInputDateRange } from '@taiga-ui/kit';
 import { injectContext } from '@taiga-ui/polymorpheus';
 import { HomeBudgetService } from '../home-budget.service';
 import { HomeBudgetStore } from '../home-budget.store';
-import { toTuiDay } from '../home-budget.models';
+import { HOME_BUDGET_PERIOD_OVERLAP_MESSAGE } from '../home-budget.const';
+import { isDayInRanges, toDayRanges } from '../home-budget.utils';
 
 export interface HomeBudgetAddPeriodDialogData {
   initialRange: TuiDayRange | null;
@@ -30,10 +31,8 @@ export class HomeBudgetAddPeriodDialogComponent {
   error = signal<string | null>(null);
 
   disabledItemHandler = computed<TuiBooleanHandler<TuiDay>>(() => {
-    const ranges = this.store
-      .periods()
-      .map((e) => new TuiDayRange(toTuiDay(e.startDate), toTuiDay(e.endDate)));
-    return (day) => ranges.some((e) => e.from.daySameOrBefore(day) && day.daySameOrBefore(e.to));
+    const ranges = toDayRanges(this.store.periods());
+    return (day) => isDayInRanges(day, ranges);
   });
 
   submit(): void {
@@ -54,7 +53,7 @@ export class HomeBudgetAddPeriodDialogComponent {
         this.saving.set(false);
         this.error.set(
           error instanceof HttpErrorResponse && error.status === 409
-            ? 'Wybrany zakres nakłada się na istniejący okres.'
+            ? HOME_BUDGET_PERIOD_OVERLAP_MESSAGE
             : 'Nie udało się utworzyć okresu.',
         );
       },

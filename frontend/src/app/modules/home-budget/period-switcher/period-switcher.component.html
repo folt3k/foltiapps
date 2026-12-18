@@ -18,7 +18,19 @@
       tabindex="-1"
       aria-live="polite"
     >
-      {{ store.periodLabel() }}
+      @if (store.isLatestSelected()) {
+        <button
+          type="button"
+          class="inline-flex cursor-pointer items-center gap-2 rounded-md px-2 py-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-default"
+          [attr.aria-label]="'Edytuj okres ' + store.periodLabel()"
+          [disabled]="store.loading()"
+          (click)="openEdit()"
+        >
+          {{ store.periodLabel() }}
+        </button>
+      } @else {
+        {{ store.periodLabel() }}
+      }
     </h2>
 
     <button

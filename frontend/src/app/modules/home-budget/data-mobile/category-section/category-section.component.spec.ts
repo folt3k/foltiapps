@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideTaiga } from '@taiga-ui/core';
 import { HomeBudgetCategory, HomeBudgetItem } from '@api';
-import { HOME_BUDGET_CATEGORY_META } from '../../home-budget.models';
+import { HOME_BUDGET_CATEGORY_META } from '../../home-budget.const';
 import { HomeBudgetService } from '../../home-budget.service';
 import { HomeBudgetColumn, HomeBudgetStore } from '../../home-budget.store';
 import { HomeBudgetAddItemComponent } from '../../data-desktop/add-item/add-item.component';

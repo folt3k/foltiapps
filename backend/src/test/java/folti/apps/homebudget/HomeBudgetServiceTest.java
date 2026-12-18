@@ -1,6 +1,6 @@
 package folti.apps.homebudget;
 
-import folti.apps.homebudget.dto.CreateHomeBudgetPeriodDto;
+import folti.apps.homebudget.dto.UpsertHomeBudgetPeriodDto;
 import folti.apps.homebudget.dto.UpsertHomeBudgetItemDto;
 import folti.apps.homebudget.entity.HomeBudgetCategory;
 import folti.apps.homebudget.entity.HomeBudgetItem;
@@ -30,6 +30,7 @@ import java.util.TimeZone;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -116,7 +117,7 @@ class HomeBudgetServiceTest {
     when(periodRepository.existsByFamilyIdAndStartDateLessThanEqualAndEndDateGreaterThanEqual(FAMILY_ID, end, start)).thenReturn(false);
     when(periodRepository.save(any(HomeBudgetPeriod.class))).thenAnswer(inv -> inv.getArgument(0));
 
-    var result = service.createPeriod(new CreateHomeBudgetPeriodDto(start, end));
+    var result = service.createPeriod(new UpsertHomeBudgetPeriodDto(start, end));
 
     var captor = ArgumentCaptor.forClass(HomeBudgetPeriod.class);
     verify(periodRepository).save(captor.capture());
@@ -134,12 +135,134 @@ class HomeBudgetServiceTest {
     when(periodRepository.existsByFamilyIdAndStartDateLessThanEqualAndEndDateGreaterThanEqual(FAMILY_ID, end, start)).thenReturn(true);
 
     assertStatus(
-      () -> service.createPeriod(new CreateHomeBudgetPeriodDto(start, end)),
+      () -> service.createPeriod(new UpsertHomeBudgetPeriodDto(start, end)),
       HttpStatus.CONFLICT,
       "Okres nakłada się na istniejący okres."
     );
     verify(periodRepository).existsByFamilyIdAndStartDateLessThanEqualAndEndDateGreaterThanEqual(FAMILY_ID, end, start);
     verify(periodRepository, never()).save(any());
+  }
+
+  private void latestPeriodIs(HomeBudgetPeriod requested, HomeBudgetPeriod latest) {
+    when(periodRepository.findByIdAndFamilyId(requested.getId(), FAMILY_ID)).thenReturn(Optional.of(requested));
+    when(periodRepository.findFirstByFamilyIdOrderByStartDateDesc(FAMILY_ID)).thenReturn(Optional.of(latest));
+  }
+
+  @Test
+  void updatePeriodChangesDatesOfLatestPeriodWhenNoOverlap() {
+    var existing = period(PERIOD_ID, "2026-11-15", "2026-12-14");
+    existing.setFamilyId(FAMILY_ID);
+    latestPeriodIs(existing, existing);
+    var start = LocalDate.of(2026, 11, 16);
+    var end = LocalDate.of(2026, 12, 20);
+    when(
+      periodRepository.existsByFamilyIdAndIdNotAndStartDateLessThanEqualAndEndDateGreaterThanEqual(FAMILY_ID, PERIOD_ID, end, start)
+    ).thenReturn(false);
+    when(periodRepository.save(any(HomeBudgetPeriod.class))).thenAnswer(inv -> inv.getArgument(0));
+
+    var result = service.updatePeriod(PERIOD_ID, new UpsertHomeBudgetPeriodDto(start, end));
+
+    verify(periodRepository).save(existing);
+    assertThat(result).isSameAs(existing);
+    assertThat(result.getId()).isEqualTo(PERIOD_ID);
+    assertThat(result.getStartDate()).isEqualTo(start);
+    assertThat(result.getEndDate()).isEqualTo(end);
+    assertThat(result.getFamilyId()).isEqualTo(FAMILY_ID);
+    verify(periodRepository, never()).existsByFamilyIdAndStartDateLessThanEqualAndEndDateGreaterThanEqual(any(), any(), any());
+  }
+
+  @Test
+  void updatePeriodAllowsKeepingSameDates() {
+    var existing = period(PERIOD_ID, "2026-11-15", "2026-12-14");
+    latestPeriodIs(existing, existing);
+    var start = existing.getStartDate();
+    var end = existing.getEndDate();
+    when(
+      periodRepository.existsByFamilyIdAndIdNotAndStartDateLessThanEqualAndEndDateGreaterThanEqual(FAMILY_ID, PERIOD_ID, end, start)
+    ).thenReturn(false);
+    when(periodRepository.save(any(HomeBudgetPeriod.class))).thenAnswer(inv -> inv.getArgument(0));
+
+    var result = service.updatePeriod(PERIOD_ID, new UpsertHomeBudgetPeriodDto(start, end));
+
+    assertThat(result.getStartDate()).isEqualTo(start);
+    assertThat(result.getEndDate()).isEqualTo(end);
+  }
+
+  @Test
+  void updatePeriodReturnsConflictWhenOverlappingOtherPeriod() {
+    var existing = period(PERIOD_ID, "2026-11-15", "2026-12-14");
+    latestPeriodIs(existing, existing);
+    var start = LocalDate.of(2026, 11, 14);
+    var end = LocalDate.of(2026, 12, 14);
+    when(
+      periodRepository.existsByFamilyIdAndIdNotAndStartDateLessThanEqualAndEndDateGreaterThanEqual(FAMILY_ID, PERIOD_ID, end, start)
+    ).thenReturn(true);
+
+    assertStatus(
+      () -> service.updatePeriod(PERIOD_ID, new UpsertHomeBudgetPeriodDto(start, end)),
+      HttpStatus.CONFLICT,
+      "Okres nakłada się na istniejący okres."
+    );
+    verify(periodRepository, never()).save(any());
+    assertThat(existing.getStartDate()).isEqualTo(LocalDate.of(2026, 11, 15));
+    assertThat(existing.getEndDate()).isEqualTo(LocalDate.of(2026, 12, 14));
+  }
+
+  @Test
+  void updatePeriodReturnsConflictWhenPeriodIsNotLatest() {
+    var existing = period(PERIOD_ID, "2026-10-15", "2026-11-14");
+    latestPeriodIs(existing, period(8L, "2026-11-15", "2026-12-14"));
+
+    assertStatus(
+      () -> service.updatePeriod(PERIOD_ID, new UpsertHomeBudgetPeriodDto(LocalDate.of(2026, 10, 16), LocalDate.of(2026, 11, 14))),
+      HttpStatus.CONFLICT,
+      "Można edytować i usuwać tylko najnowszy okres."
+    );
+    verify(periodRepository, never()).existsByFamilyIdAndIdNotAndStartDateLessThanEqualAndEndDateGreaterThanEqual(any(), any(), any(), any());
+    verify(periodRepository, never()).save(any());
+  }
+
+  @Test
+  void updatePeriodReturnsNotFoundForMissingOrForeignPeriod() {
+    when(periodRepository.findByIdAndFamilyId(99L, FAMILY_ID)).thenReturn(Optional.empty());
+
+    assertThatThrownBy(() -> service.updatePeriod(99L, new UpsertHomeBudgetPeriodDto(LocalDate.of(2026, 11, 15), LocalDate.of(2026, 12, 14))))
+      .isInstanceOfSatisfying(ResponseStatusException.class, e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND));
+    verify(periodRepository, never()).findById(any());
+    verify(periodRepository, never()).save(any());
+  }
+
+  @Test
+  void deletePeriodRemovesItemsAndLatestPeriod() {
+    var existing = period(PERIOD_ID, "2026-11-15", "2026-12-14");
+    latestPeriodIs(existing, existing);
+
+    service.deletePeriod(PERIOD_ID);
+
+    var order = inOrder(itemRepository, periodRepository);
+    order.verify(itemRepository).deleteAllByPeriodIdAndFamilyId(PERIOD_ID, FAMILY_ID);
+    order.verify(periodRepository).delete(existing);
+    verify(periodRepository, never()).deleteById(any());
+  }
+
+  @Test
+  void deletePeriodReturnsConflictWhenPeriodIsNotLatest() {
+    var existing = period(PERIOD_ID, "2026-10-15", "2026-11-14");
+    latestPeriodIs(existing, period(8L, "2026-11-15", "2026-12-14"));
+
+    assertStatus(() -> service.deletePeriod(PERIOD_ID), HttpStatus.CONFLICT, "Można edytować i usuwać tylko najnowszy okres.");
+    verifyNoInteractions(itemRepository);
+    verify(periodRepository, never()).delete(any());
+  }
+
+  @Test
+  void deletePeriodReturnsNotFoundForMissingOrForeignPeriod() {
+    when(periodRepository.findByIdAndFamilyId(99L, FAMILY_ID)).thenReturn(Optional.empty());
+
+    assertThatThrownBy(() -> service.deletePeriod(99L))
+      .isInstanceOfSatisfying(ResponseStatusException.class, e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND));
+    verifyNoInteractions(itemRepository);
+    verify(periodRepository, never()).delete(any());
   }
 
   @Test
@@ -283,7 +406,7 @@ class HomeBudgetServiceTest {
     when(periodRepository.existsByFamilyIdAndStartDateLessThanEqualAndEndDateGreaterThanEqual(FAMILY_ID, end, start)).thenReturn(false);
     when(periodRepository.save(any(HomeBudgetPeriod.class))).thenAnswer(inv -> inv.getArgument(0));
 
-    service.createPeriod(new CreateHomeBudgetPeriodDto(start, end));
+    service.createPeriod(new UpsertHomeBudgetPeriodDto(start, end));
 
     verify(periodRepository).existsByFamilyIdAndStartDateLessThanEqualAndEndDateGreaterThanEqual(FAMILY_ID, end, start);
   }

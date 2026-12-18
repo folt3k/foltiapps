@@ -3,7 +3,7 @@ import { provideTaiga } from '@taiga-ui/core';
 import { of, throwError } from 'rxjs';
 import { HomeBudgetService } from '../home-budget.service';
 import { HomeBudgetStore } from '../home-budget.store';
-import { HOME_BUDGET_PERIOD_HEADING_ID } from '../home-budget.models';
+import { HOME_BUDGET_PERIOD_HEADING_ID } from '../home-budget.const';
 import { HomeBudgetPeriodSwitcherComponent } from './period-switcher.component';
 
 describe('HomeBudgetPeriodSwitcherComponent', () => {

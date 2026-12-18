@@ -10,6 +10,7 @@ import { HomeBudgetFilterComponent } from './filter/filter.component';
 import { HomeBudgetSkeletonComponent } from './skeleton/skeleton.component';
 import { HomeBudgetTableSkeletonComponent } from './table-skeleton/table-skeleton.component';
 import { DatePipe } from '@angular/common';
+import { HOME_BUDGET_EMPTY_ADD_PERIOD_ID } from './home-budget.const';
 
 @Component({
   selector: 'fa-home-budget',
@@ -31,6 +32,7 @@ export class HomeBudgetContainer implements OnInit {
   private service = inject(HomeBudgetService);
   public store = inject(HomeBudgetStore);
 
+  readonly emptyAddPeriodId = HOME_BUDGET_EMPTY_ADD_PERIOD_ID;
   loadError = signal(false);
 
   ngOnInit(): void {

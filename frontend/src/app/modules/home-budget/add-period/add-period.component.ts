@@ -1,9 +1,10 @@
-import { afterNextRender, Component, DOCUMENT, EnvironmentInjector, inject, input } from '@angular/core';
+import { Component, DOCUMENT, EnvironmentInjector, inject, input } from '@angular/core';
 import { TuiDay } from '@taiga-ui/cdk';
 import { TuiButton, TuiDialogService } from '@taiga-ui/core';
 import { PolymorpheusComponent } from '@taiga-ui/polymorpheus';
 import { HomeBudgetStore } from '../home-budget.store';
-import { HOME_BUDGET_PERIOD_HEADING_ID, suggestNextPeriodRange } from '../home-budget.models';
+import { suggestNextPeriodRange } from '../home-budget.utils';
+import { focusHeadingIfLost } from '../home-budget.utils';
 import {
   HomeBudgetAddPeriodDialogComponent,
   HomeBudgetAddPeriodDialogData,
@@ -18,6 +19,7 @@ const ADD_PERIOD_DIALOG = new PolymorpheusComponent(HomeBudgetAddPeriodDialogCom
 })
 export class HomeBudgetAddPeriodComponent {
   appearance = input('outline-grayscale');
+  buttonId = input<string | null>(null);
 
   private store = inject(HomeBudgetStore);
   private dialogs = inject(TuiDialogService);
@@ -30,20 +32,8 @@ export class HomeBudgetAddPeriodComponent {
     };
     this.dialogs.open<void>(ADD_PERIOD_DIALOG, { label: 'Nowy okres wydatkowy', size: 's', data }).subscribe({
       next: () => {
-        this.focusHeadingIfLost();
+        focusHeadingIfLost(this.document, this.environmentInjector);
       },
     });
-  }
-
-  private focusHeadingIfLost(): void {
-    afterNextRender(
-      () => {
-        const active = this.document.activeElement;
-        if (!active || active === this.document.body) {
-          this.document.getElementById(HOME_BUDGET_PERIOD_HEADING_ID)?.focus();
-        }
-      },
-      { injector: this.environmentInjector },
-    );
   }
 }

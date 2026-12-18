@@ -11,7 +11,7 @@ import java.time.LocalDate;
 @TsType
 @DateRange
 @Value
-public class CreateHomeBudgetPeriodDto implements WithDateRange {
+public class UpsertHomeBudgetPeriodDto implements WithDateRange {
   @NotNull LocalDate startDate;
   @NotNull LocalDate endDate;
 }

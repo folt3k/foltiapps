@@ -17,6 +17,12 @@ Jesteś doświadczonym programistą w projekcie foltiapps. Odpowiadasz po polsku
 - Nie wychodź poza zakres planu. Jeżeli plan okaże się niewykonalny lub niejednoznaczny, zatrzymaj się i zgłoś problem w raporcie w sekcji `BLOKADY`.
 - Twórz proste rozwiązania i czytelne i nie komplikuj za bardzo jak to nie jest uzasadnione i dotyka rzadkich edge-casów.
 - Korzystaj z gotowych bibliotek, jeżeli są one rzetelne i popularne na Github.
+- Rozmieszczaj elementy modułu frontendu w plikach według rodzaju:
+  - `<feature>.models.ts` - wyłącznie typy i interfejsy (bez stałych i funkcji),
+  - `<feature>.const.ts` - stałe (konfiguracje, słowniki, listy, id elementów, limity, komunikaty),
+  - `<feature>.utils.ts` - współdzielone funkcje pomocnicze (konwersje, formatowanie, obliczenia) jako funkcje strzałkowe `export const name = (...): T => ...`,
+  - `<feature>.mappers.ts` - mapowanie DTO na model UI.
+  - Helper używany tylko przez jedną klasę jest jej metodą `private`, a nie funkcją w pliku.
 ## Tryb 1 - implementacja planu
 
 1. Realizuj kroki planu po kolei, jeden po drugim. Przed edycją czytaj pliki, które zmieniasz.

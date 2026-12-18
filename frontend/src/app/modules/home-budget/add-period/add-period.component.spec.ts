@@ -6,7 +6,7 @@ import { EMPTY, of, Subject } from 'rxjs';
 import { HomeBudgetService } from '../home-budget.service';
 import { HomeBudgetStore } from '../home-budget.store';
 import { HomeBudgetAddPeriodDialogComponent } from '../add-period-dialog/add-period-dialog.component';
-import { HOME_BUDGET_PERIOD_HEADING_ID } from '../home-budget.models';
+import { HOME_BUDGET_PERIOD_HEADING_ID } from '../home-budget.const';
 import { HomeBudgetAddPeriodComponent } from './add-period.component';
 
 describe('HomeBudgetAddPeriodComponent', () => {

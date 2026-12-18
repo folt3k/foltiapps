@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { HomeBudgetCategory, HomeBudgetItem, HomeBudgetPeriod } from '@api';
 import { HomeBudgetStore } from './home-budget.store';
-import { HOME_BUDGET_CATEGORIES } from './home-budget.models';
+import { HOME_BUDGET_CATEGORIES } from './home-budget.const';
 
 function item(id: number, amount: number, category: HomeBudgetCategory): HomeBudgetItem {
   return { id, name: `Expense ${id}`, amount, category, spentOn: new Date('2026-11-16'), periodId: 1 };

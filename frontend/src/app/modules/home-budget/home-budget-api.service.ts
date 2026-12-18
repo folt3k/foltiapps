@@ -1,7 +1,7 @@
 import { inject, Service } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { CreateHomeBudgetPeriodDto, HomeBudgetItem, HomeBudgetPeriod, UpsertHomeBudgetItemDto } from '@api';
+import { HomeBudgetItem, HomeBudgetPeriod, UpsertHomeBudgetItemDto, UpsertHomeBudgetPeriodDto } from '@api';
 
 @Service()
 export class HomeBudgetApiService {
@@ -11,8 +11,16 @@ export class HomeBudgetApiService {
     return this.http.get<HomeBudgetPeriod[]>(`/home-budget/periods`);
   }
 
-  addPeriod(dto: CreateHomeBudgetPeriodDto): Observable<HomeBudgetPeriod> {
+  addPeriod(dto: UpsertHomeBudgetPeriodDto): Observable<HomeBudgetPeriod> {
     return this.http.post<HomeBudgetPeriod>(`/home-budget/periods`, dto);
+  }
+
+  editPeriod(periodId: number, dto: UpsertHomeBudgetPeriodDto): Observable<HomeBudgetPeriod> {
+    return this.http.put<HomeBudgetPeriod>(`/home-budget/periods/${periodId}`, dto);
+  }
+
+  removePeriod(periodId: number): Observable<void> {
+    return this.http.delete<void>(`/home-budget/periods/${periodId}`);
   }
 
   findItems(periodId: number): Observable<HomeBudgetItem[]> {

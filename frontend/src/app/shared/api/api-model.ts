@@ -11,11 +11,6 @@ export interface ApiErrorDto {
     status: number;
 }
 
-export interface CreateHomeBudgetPeriodDto {
-    endDate: string;
-    startDate: string;
-}
-
 export interface CreateNoteDto {
     content: { [index: string]: any };
     pinned: boolean;
@@ -142,6 +137,11 @@ export interface UpsertHomeBudgetItemDto {
     amount: number;
     category: HomeBudgetCategory;
     name: string;
+}
+
+export interface UpsertHomeBudgetPeriodDto {
+    endDate: string;
+    startDate: string;
 }
 
 export interface UpsertNoteDto {

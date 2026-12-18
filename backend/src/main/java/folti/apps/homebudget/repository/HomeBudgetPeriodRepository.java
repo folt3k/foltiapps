@@ -6,6 +6,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface HomeBudgetPeriodRepository extends JpaRepository<HomeBudgetPeriod, Long> {
@@ -17,5 +18,16 @@ public interface HomeBudgetPeriodRepository extends JpaRepository<HomeBudgetPeri
     LocalDate start
   );
 
+  boolean existsByFamilyIdAndIdNotAndStartDateLessThanEqualAndEndDateGreaterThanEqual(
+    Long familyId,
+    Long id,
+    LocalDate end,
+    LocalDate start
+  );
+
   boolean existsByIdAndFamilyId(Long id, Long familyId);
+
+  Optional<HomeBudgetPeriod> findByIdAndFamilyId(Long id, Long familyId);
+
+  Optional<HomeBudgetPeriod> findFirstByFamilyIdOrderByStartDateDesc(Long familyId);
 }

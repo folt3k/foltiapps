@@ -1,18 +1,13 @@
 import { TuiDay } from '@taiga-ui/cdk';
 import { HomeBudgetPeriod } from '@api';
-import {
-  formatPeriodLabel,
-  HOME_BUDGET_PERIOD_HEADING_ID,
-  suggestNextPeriodRange,
-  toIsoDate,
-  toTuiDay,
-} from './home-budget.models';
+import { HOME_BUDGET_PERIOD_HEADING_ID } from './home-budget.const';
+import { formatPeriodLabel, suggestNextPeriodRange, toIsoDate, toTuiDay } from './home-budget.utils';
 
 function period(id: number, startDate: string, endDate: string): HomeBudgetPeriod {
   return { id, startDate, endDate };
 }
 
-describe('home-budget.models', () => {
+describe('home-budget.utils', () => {
   it('toTuiDay and toIsoDate convert yyyy-MM-dd dates both ways', () => {
     const day = toTuiDay('2026-01-05');
     expect(day.year).toBe(2026);

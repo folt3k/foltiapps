@@ -12,7 +12,7 @@ import java.time.LocalDate;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-class CreateHomeBudgetPeriodDtoValidationTest {
+class UpsertHomeBudgetPeriodDtoValidationTest {
   private static Validator validator;
 
   @BeforeAll
@@ -31,15 +31,15 @@ class CreateHomeBudgetPeriodDtoValidationTest {
     "null, null"
   }, nullValues = "null")
   void rejectsMissingDates(LocalDate start, LocalDate end) {
-    assertThat(validator.validate(new CreateHomeBudgetPeriodDto(start, end)))
-      .extracting(CreateHomeBudgetPeriodDtoValidationTest::constraint)
+    assertThat(validator.validate(new UpsertHomeBudgetPeriodDto(start, end)))
+      .extracting(UpsertHomeBudgetPeriodDtoValidationTest::constraint)
       .isNotEmpty()
       .containsOnly("NotNull");
   }
 
   @Test
   void rejectsStartAfterEnd() {
-    assertThat(validator.validate(new CreateHomeBudgetPeriodDto(LocalDate.of(2026, 11, 15), LocalDate.of(2026, 11, 14))))
+    assertThat(validator.validate(new UpsertHomeBudgetPeriodDto(LocalDate.of(2026, 11, 15), LocalDate.of(2026, 11, 14))))
       .extracting(ConstraintViolation::getMessage)
       .containsExactly("Data początku musi być wcześniejsza lub równa dacie końca.");
   }
@@ -50,6 +50,6 @@ class CreateHomeBudgetPeriodDtoValidationTest {
     "2026-11-15, 2026-11-15"
   })
   void acceptsValidRange(LocalDate start, LocalDate end) {
-    assertThat(validator.validate(new CreateHomeBudgetPeriodDto(start, end))).isEmpty();
+    assertThat(validator.validate(new UpsertHomeBudgetPeriodDto(start, end))).isEmpty();
   }
 }

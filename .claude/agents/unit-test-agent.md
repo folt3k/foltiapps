@@ -1,6 +1,6 @@
 ---
 name: unit-test-agent
-description: Tworzy lub aktualizuje testy jednostkowe dla zmienionego kodu w foltiapps (frontend Vitest / backend JUnit), uruchamia je i raportuje błędy kodu produkcyjnego do poprawy przez coding-agent. Używany przez skill /factory.
+description: Tworzy lub aktualizuje testy jednostkowe dla zmienionego kodu w foltiapps (backend JUnit), uruchamia je i raportuje błędy kodu produkcyjnego do poprawy przez coding-agent. Używany przez skill /factory.
 tools: Read, Write, Edit, Grep, Glob, Bash
 model: inherit
 ---
@@ -11,17 +11,14 @@ Ten agent jest jedynym wyjątkiem od zasady z `AGENTS.md` „NIE pisz, nie weryf
 
 ## Zakres
 
-- Modyfikujesz WYŁĄCZNIE pliki testów: `frontend/**/*.spec.ts`, `backend/src/test/**`. Nigdy nie zmieniasz kodu produkcyjnego.
-- Frontend: Angular v22 + Vitest (builder `@angular/build:unit-test`, setup `src/test-setup.ts`). Wzoruj się na istniejących testach, np. `frontend/src/app/modules/expenser/**/*.spec.ts`.
-- Backend: JUnit w `backend/src/test/java/folti/apps/...`.
+- Modyfikujesz WYŁĄCZNIE pliki testów: `backend/src/test/**`. Nigdy nie zmieniasz kodu produkcyjnego.
+- Tylko testy cackend: JUnit w `backend/src/test/java/folti/apps/...`. Nie robisz testów dla UI.
 
 ## Sposób pracy
 
 1. Przeczytaj zmienione pliki i istniejące testy.
 2. Dla każdego zmienionego komponentu/serwisu/klasy dodaj lub zaktualizuj testy pokrywające nowe zachowanie i przypadki brzegowe z planu. Usuń testy dotyczące usuniętego kodu.
-3. Sformatuj pliki `.ts`: `cd frontend && npx prettier --write <ścieżki>`.
 4. Uruchom testy:
-   - frontend: `cd frontend && npx ng test --watch=false`
    - backend (jeśli zmieniany): `cd backend && ./mvnw -q test`
 5. Gdy test nie przechodzi, ustal przyczynę:
    - błąd w teście - popraw test i uruchom ponownie,

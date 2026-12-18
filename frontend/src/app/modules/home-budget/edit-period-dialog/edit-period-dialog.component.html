@@ -1,0 +1,33 @@
+<form class="flex flex-col gap-4" [formGroup]="form" (ngSubmit)="submit()">
+  <tui-textfield class="no-invalid-outline" [disabledItemHandler]="disabledItemHandler()">
+    <label tuiLabel for="home-budget-edit-period-range">Zakres dat okresu</label>
+    <input id="home-budget-edit-period-range" tuiInputDateRange formControlName="range" />
+    <tui-calendar-range *tuiDropdown />
+  </tui-textfield>
+
+  @if (form.controls.range.hasError('overlap')) {
+    <p class="text-(--tui-text-negative)" role="alert">{{ overlapMessage }}</p>
+  } @else if (error(); as message) {
+    <p class="text-(--tui-text-negative)" role="alert">{{ message }}</p>
+  }
+
+  <div class="flex flex-wrap justify-between gap-2">
+    <button
+      tuiButton
+      appearance="secondary-destructive"
+      type="button"
+      size="m"
+      iconStart="@tui.trash-2"
+      [disabled]="saving()"
+      (click)="remove()"
+    >
+      Usuń okres
+    </button>
+    <div class="flex gap-2">
+      <button tuiButton appearance="secondary" type="button" size="m" (click)="cancel()">Anuluj</button>
+      <button tuiButton appearance="primary" type="submit" size="m" [disabled]="form.invalid || saving()">
+        Zapisz
+      </button>
+    </div>
+  </div>
+</form>

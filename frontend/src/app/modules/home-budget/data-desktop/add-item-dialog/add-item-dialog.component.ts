@@ -19,7 +19,7 @@ import {
   HOME_BUDGET_MAX_AMOUNT,
   HOME_BUDGET_MAX_NAME_LENGTH,
   HOME_BUDGET_MIN_AMOUNT,
-} from '../../home-budget.models';
+} from '../../home-budget.const';
 import { CapitalizeInputMaskDirective } from '../../../../shared/directives/capitalize-input-mask/capitalize-input-mask.directive';
 
 export interface HomeBudgetAddItemDialogData {
